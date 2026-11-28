@@ -570,12 +570,20 @@
       btn.textContent = 'Enviando…';
       errorBox.style.display = 'none';
       try {
-        const res = await fetch('/api/approve-pedido', {
+        const aprovar = (extra) => fetch('/api/approve-pedido', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ client, pasta }),
+          body: JSON.stringify({ client, pasta, ...extra }),
         });
-        const data = await res.json();
+        let res = await aprovar({});
+        let data = await res.json();
+        // RJ Inox: conteúdo fora do nicho só publica se confirmar (lib/nicho-check.js)
+        if (res.status === 409 && data.foraDoNicho) {
+          const msg = '⚠️ Esse conteúdo não parece ser da RJ Inox' + (data.assunto ? ' (parece: ' + data.assunto + ')' : '') + '.\n\n' + (data.motivo || '') + '\n\nTem certeza que quer postar mesmo assim?';
+          if (!confirm(msg)) throw new Error('Não publiquei. Confira o vídeo/foto e, se estiver errado, rejeite o pedido.');
+          res = await aprovar({ confirmarForaDoNicho: true });
+          data = await res.json();
+        }
         if (!res.ok) throw new Error(data.error || 'Erro ao aprovar');
         approveWrap.style.display = 'none';
         if (data.projeto) {

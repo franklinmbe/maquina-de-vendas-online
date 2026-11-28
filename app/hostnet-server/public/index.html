@@ -8853,6 +8853,7 @@
           '<div class="pt-label"><span>✅ Pronto pra revisar!</span></div>' +
           (quotaNote ? '<p class="pt-note pt-error">⚠️ Você recebeu menos do que pediu porque bateu a cota do plano: ' + quotaNote + '</p>' : '') +
           (vendorNote ? '<p class="pt-note pt-error">🚫 ' + vendorNote + '</p>' : '') +
+          (avisoNicho[pasta] ? '<p class="pt-note pt-error" style="font-weight:700;border:2px solid currentColor;border-radius:10px;padding:10px;">⚠️ Atenção: esse conteúdo não parece ser da RJ Inox' + (avisoNicho[pasta].assunto ? ' (parece: ' + escHtml(avisoNicho[pasta].assunto) + ')' : '') + '. ' + escHtml(avisoNicho[pasta].motivo || '') + ' Confira se escolheu o vídeo/foto certo antes de aprovar.</p>' : '') +
           '<button type="button" class="pt-full-btn" id="pt-full-btn">🔍 Ver tudo em tela cheia</button>' +
           '<p class="pt-note">Não gostou de algum? Toque na lixeira pra descartar só ele — o resto fica aqui até você aprovar.</p>' +
           '<div id="pt-media-grid">' + grid + '</div>' +
@@ -8965,12 +8966,20 @@
           btn.disabled = true;
           btn.textContent = 'Publicando...';
           try {
-            const res = await fetch('/api/approve-pedido', {
+            const aprovar = (extra) => fetch('/api/approve-pedido', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ client, pasta }),
+              body: JSON.stringify({ client, pasta, ...extra }),
             });
-            const data = await res.json();
+            let res = await aprovar({});
+            let data = await res.json();
+            // RJ Inox: conteúdo fora do nicho só publica se confirmar (lib/nicho-check.js)
+            if (res.status === 409 && data.foraDoNicho) {
+              const msg = '⚠️ Esse conteúdo não parece ser da RJ Inox' + (data.assunto ? ' (parece: ' + data.assunto + ')' : '') + '.\n\n' + (data.motivo || '') + '\n\nTem certeza que quer postar mesmo assim?';
+              if (!confirm(msg)) throw new Error('Não publiquei. Confira o vídeo/foto e, se estiver errado, cancele o pedido.');
+              res = await aprovar({ confirmarForaDoNicho: true });
+              data = await res.json();
+            }
             if (!res.ok) throw new Error(data.error || 'Erro ao aprovar');
             // Pedido concluído: só agora a tela de postagem volta ao padrão.
             resetFormatSelection();
@@ -8999,6 +9008,7 @@
       }
 
       const revisaoVistaEm = {};
+      const avisoNicho = {}; // pasta -> aviso-nicho.json (RJ Inox, conteúdo fora do nicho)
       async function checkOnce(client, pasta) {
         const result = await fetchPedidoFolder(client, pasta);
         if (!result || !result.ok) return;
@@ -9063,6 +9073,8 @@
           stop();
           const texts = await loadPedidoTexts(root);
           const destinations = await loadPedidoDestinations(root);
+          const avisoEntry = root.find((e) => e.name === 'aviso-nicho.json');
+          avisoNicho[pasta] = avisoEntry ? await fetchJson(avisoEntry.download_url + '?t=' + Date.now()) : null;
           renderReadyToApprove(client, pasta, mediaEntries, buildQuotaUpgradeNote(genStatus), buildVendorBlocksNote(genStatus), texts, destinations);
           return;
         }

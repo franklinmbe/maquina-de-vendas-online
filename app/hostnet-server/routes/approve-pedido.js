@@ -2,6 +2,7 @@ const { putFileToGithub, listGithubFolder } = require('../lib/github');
 const { markProjeto } = require('../lib/projetos');
 const { publishApprovedPedido } = require('../lib/auto-publish');
 const { isProcessing } = require('../lib/auto-generate');
+const { AVISO_NICHO_FILE } = require('../lib/nicho-check');
 
 function safeSegment(value) {
   return String(value || '').replace(/[^a-zA-Z0-9._-]/g, '');
@@ -40,6 +41,22 @@ module.exports = async function handler(req, res) {
     return;
   }
 
+  // RJ Inox (Franklin, 28/11): conteúdo fora do nicho (aviso-nicho.json, ver
+  // lib/nicho-check.js) só publica se a pessoa confirmar no aviso.
+  const root = await listGithubFolder({ owner, repo, token, path: `.claude/skills/${client}/${pasta}` }).catch(() => []);
+  const avisoEntry = root.find((e) => e.name === AVISO_NICHO_FILE);
+  if (avisoEntry && req.body?.confirmarForaDoNicho !== true) {
+    let aviso = {};
+    try { aviso = await (await fetch(avisoEntry.download_url + '?t=' + Date.now())).json(); } catch { /* aviso genérico */ }
+    res.status(409).json({
+      foraDoNicho: true,
+      assunto: aviso.assunto || '',
+      motivo: aviso.motivo || '',
+      error: `⚠️ Esse conteúdo não parece ser da RJ Inox${aviso.assunto ? ` (parece: ${aviso.assunto})` : ''}. Nada foi publicado. Confira se escolheu o vídeo/foto certo.`,
+    });
+    return;
+  }
+
   const path = `.claude/skills/${client}/${pasta}/revisao/APROVADO.txt`;
   const content = `Aprovado pelo cliente em ${new Date().toISOString()}`;
 
@@ -60,7 +77,6 @@ module.exports = async function handler(req, res) {
   // Criado no Cut Estúdio (projeto.json): aprovar só guarda nos Projetos do
   // cliente; a publicação é feita depois, na tela Postar (Franklin,
   // 2026-10-19: criação separada da postagem).
-  const root = await listGithubFolder({ owner, repo, token, path: `.claude/skills/${client}/${pasta}` }).catch(() => []);
   if (root.some((e) => e.name === 'projeto.json')) {
     await markProjeto(client, pasta, { status: 'pronto' }, { tipo: 'aprovado', texto: '✅ Você aprovou. Pronta pra postar.' }).catch(() => {});
     res.status(200).json({ ok: true, projeto: true });

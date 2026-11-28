@@ -28,6 +28,7 @@ const { checkAndConsumeMedia, checkAndConsumeMotion, refundMotion, PLAN_CREDITS 
 const { checkRjinoxCubas, pickBestFrame, generateImage, generateTts, understandVideoUrl, planPedido, transcribeAudio, readTextFromImage, generateMotionVideo, writeExtendedNarration } = require('./gemini');
 const { sanitizeClientText, promptRulesFor, applyClientContentRules, isAttachmentLabel, findPriceInMediaText, isRjinoxClient, RJINOX_PRODUCT_RULES, RJINOX_MOTION_RULES } = require('./client-content-rules');
 const { detectMediaText, checkGeneratedImage, describeBlock } = require('./media-text-detection');
+const { checarNicho, AVISO_NICHO_FILE } = require('./nicho-check');
 const { extractSharpVideoFrames, buildMotionIntroVideo, motionIntroLayout, ffprobeDuration, prepareClientNarration, standardizeToCanvas, buildNarratedSlideshow, buildTransitionSlideshow, stabilizeVideo, mixMusicUnderVideo, narrateOverVideo, ensureReelsFormat, extractVideoFrame } = require('./media-pipeline');
 
 const IMAGE_EXT = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
@@ -505,6 +506,18 @@ async function doProcessPedido({ client, pasta }) {
     await uploadTextFile({ owner, repo, token, basePath, filename: 'texto-detectado.json', content: JSON.stringify(detection.record, null, 2) });
   } catch (error) {
     console.error(`[auto-generate] não consegui salvar texto-detectado.json em ${basePath}:`, error.message);
+  }
+  // RJ Inox: conteúdo de outro assunto (não inox/cozinha industrial) fica com
+  // aviso na aprovação e só publica se confirmarem — lib/nicho-check.js.
+  try {
+    const mediaText = [...detection.record.images, ...detection.record.videos].map((x) => x.text).filter(Boolean).join('\n');
+    const aviso = await checarNicho({ client, images: imagesForPlan, videoAnalysis, mediaText, instructionsText });
+    if (aviso) {
+      await uploadTextFile({ owner, repo, token, basePath, filename: AVISO_NICHO_FILE, content: JSON.stringify(aviso, null, 2) });
+      console.log(`[auto-generate] ${basePath}: fora do nicho (${aviso.assunto}) — aprovação vai pedir confirmação`);
+    }
+  } catch (error) {
+    console.error(`[auto-generate] conferência de nicho falhou em ${basePath} (segue sem aviso):`, error.message);
   }
   const blocks = [...detection.blocks];
   const blockedFiles = detection.blockedFiles;
