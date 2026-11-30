@@ -5199,13 +5199,53 @@
       if (inlineStatus) inlineStatus.hidden = true;
     }
 
-    document.getElementById('files-gallery').addEventListener('change', (e) => {
-      if (e.target.files.length) {
-        addFiles(e.target.files);
-        renderAttachmentInChat(e.target.files);
+    // Copia cada arquivo escolhido pra memória do app na hora da escolha
+    // (bug real 30/11/2026, Ale Prosperidade no Samsung Internet): a foto
+    // vinha do WhatsApp/galeria e, na hora do Publicar, o celular já não
+    // deixava o navegador ler o arquivo original. O envio morria em 0 s e o
+    // aviso falava em "conexão fraca" com 4G bom. Com a cópia em memória o
+    // envio não depende mais do arquivo original continuar acessível.
+    // Vídeo grande (>60 MB) fica sem cópia pra não estourar a memória de
+    // celular simples; se a cópia falhar por falta de memória, usa o original.
+    const LIMITE_COPIA_MEMORIA = 60 * 1024 * 1024;
+    async function copiarArquivosParaMemoria(arquivos) {
+      const ok = [];
+      const ilegiveis = [];
+      for (const f of arquivos) {
+        try {
+          if (f.size > LIMITE_COPIA_MEMORIA) {
+            await f.slice(0, 1024).arrayBuffer(); // só confere se dá pra ler
+            ok.push(f);
+            continue;
+          }
+          const bytes = await f.arrayBuffer();
+          ok.push(new File([bytes], f.name, { type: f.type, lastModified: f.lastModified }));
+        } catch (err) {
+          if (err && err.name === 'NotReadableError') ilegiveis.push(f);
+          else ok.push(f);
+        }
+      }
+      return { ok, ilegiveis };
+    }
+    function avisoArquivoIlegivel(qtd) {
+      return (qtd === 1 ? 'O celular não deixou o app abrir essa foto/vídeo' : `O celular não deixou o app abrir ${qtd} desses arquivos`)
+        + ' (acontece com arquivo do WhatsApp, da nuvem ou que foi movido/apagado). Salve de novo na galeria (ou tire um print) e escolha outra vez.';
+    }
+
+    document.getElementById('files-gallery').addEventListener('change', async (e) => {
+      const escolhidos = [...e.target.files];
+      e.target.value = '';
+      if (!escolhidos.length) return;
+      const { ok, ilegiveis } = await copiarArquivosParaMemoria(escolhidos);
+      if (ilegiveis.length) {
+        clientLog('anexo-ilegivel', { arquivos: descreverArquivos(ilegiveis) });
+        alert(avisoArquivoIlegivel(ilegiveis.length));
+      }
+      if (ok.length) {
+        addFiles(ok);
+        renderAttachmentInChat(ok);
         openReviewOverlay();
       }
-      e.target.value = '';
     });
 
     document.getElementById('review-back-btn').addEventListener('click', closeReviewOverlay);
@@ -8324,8 +8364,20 @@
       } catch (error) {
         const isNetworkError = error instanceof TypeError || error.name === 'AbortError';
         clientLog('envio-erro', { erro: `${error.name}: ${error.message}`, arquivos: descreverArquivos(typeof fileList !== 'undefined' ? fileList : []) });
+        // Antes de culpar a conexão, confere se o celular ainda deixa ler os
+        // arquivos (ver copiarArquivosParaMemoria) — se não deixa, o motivo
+        // real é esse e o cliente precisa escolher a foto de novo.
+        let qtdIlegiveis = 0;
+        if (isNetworkError && typeof fileList !== 'undefined') {
+          for (const f of fileList) {
+            try { await f.slice(0, 1024).arrayBuffer(); } catch { qtdIlegiveis++; }
+          }
+        }
+        if (qtdIlegiveis) clientLog('envio-arquivo-ilegivel', { qtd: qtdIlegiveis });
         log(
-          isNetworkError
+          qtdIlegiveis
+            ? `Erro: ${avisoArquivoIlegivel(qtdIlegiveis)} Toque no X da foto antes de escolher de novo.`
+            : isNetworkError
             ? 'Erro: não deu pra completar o envio depois de tentar de novo — a conexão está fraca ou instável demais nesse local. Tenta num lugar com wifi ou mais sinal; se o arquivo já tiver terminado de subir, reenviar não vai duplicar.'
             : `Erro: ${error.message || error}`
         );
