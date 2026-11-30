@@ -259,6 +259,14 @@ cron.schedule('30 3 * * *', () => {
     .catch((e) => console.error('[criacoes] limpeza falhou:', e.message));
 }, { timezone: 'America/Sao_Paulo' });
 
+// Cópias de segurança de anexos (_staging) que o cliente escolheu e nunca
+// publicou: às 03:45 apaga as com mais de 7 dias. Ver lib/limpar-staging.js.
+cron.schedule('45 3 * * *', () => {
+  require('./lib/limpar-staging').limparStagingAntigo()
+    .then((r) => console.log('[staging] faxina:', r.apagados, 'apagados'))
+    .catch((e) => console.error('[staging] faxina falhou:', e.message));
+}, { timezone: 'America/Sao_Paulo' });
+
 // Teste com prazo vencido (ex: 10 dias) perde o acesso sozinho — confere de
 // hora em hora e ao ligar. Ver lib/testes.js.
 function rodarCorteDeTestes() {
