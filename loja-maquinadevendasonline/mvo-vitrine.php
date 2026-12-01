@@ -19,9 +19,11 @@ function mvo_cat_icone($slug, $nome) {
     'relogio' => '<svg viewBox="0 0 40 40"><rect x="13" y="1" width="14" height="8" rx="2" fill="#f5c542"/><rect x="13" y="31" width="14" height="8" rx="2" fill="#f5c542"/><rect x="8" y="7" width="24" height="26" rx="6" fill="#1c1f24" stroke="#f5c542" stroke-width="2.5"/><rect x="11.5" y="10.5" width="17" height="19" rx="3" fill="#06121a"/><text x="20" y="21.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="7.5" font-weight="700" fill="#35d07f">02:05</text><rect x="13" y="25" width="5" height="2" rx="1" fill="#ff3b30"/><rect x="19" y="25" width="4" height="2" rx="1" fill="#22c1ee"/><rect x="24" y="25" width="3" height="2" rx="1" fill="#ffd60a"/><rect x="32" y="16" width="2.5" height="6" rx="1" fill="#f5c542"/></svg>',
     'alvo' => '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="none" stroke="#6b8e23" stroke-width="3"/><circle cx="20" cy="20" r="9" fill="none" stroke="#c2a16a" stroke-width="3"/><circle cx="20" cy="20" r="3.5" fill="#ff3b30"/><path d="M20 1v8M20 31v8M1 20h8M31 20h8" stroke="#6b8e23" stroke-width="2.5" stroke-linecap="round"/></svg>',
     'haltere' => '<svg viewBox="0 0 40 40"><rect x="2" y="15" width="5" height="10" rx="1.5" fill="#22c1ee"/><rect x="7" y="11" width="6" height="18" rx="2" fill="#1e90ff"/><rect x="27" y="11" width="6" height="18" rx="2" fill="#1e90ff"/><rect x="33" y="15" width="5" height="10" rx="1.5" fill="#22c1ee"/><rect x="13" y="18" width="14" height="4" rx="2" fill="#cfd6df"/><circle cx="31" cy="6" r="4" fill="#35d07f"/><path d="M29 6l1.5 1.5L33 5" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>',
+    'pote' => '<svg viewBox="0 0 40 40"><rect x="10" y="3" width="20" height="7" rx="2" fill="#2b2f36" stroke="#e9eef5" stroke-width="1.6"/><path d="M8 11h24v21a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5z" fill="#1c1f24" stroke="#e9eef5" stroke-width="1.6"/><rect x="8" y="16" width="24" height="14" fill="#ff3b30"/><path d="M21.5 17.5l-5 7h3.5l-1.5 5 5-7H20z" fill="#ffd60a"/></svg>',
     'capelo' => '<svg viewBox="0 0 40 40"><path d="M2 15l18-8 18 8-18 8z" fill="#a29bfe"/><path d="M10 19v8c0 3 5 6 10 6s10-3 10-6v-8l-10 4z" fill="#6c5ce7"/><path d="M34 16v10" stroke="#ffd60a" stroke-width="2"/><circle cx="34" cy="27" r="2.2" fill="#ffd60a"/></svg>',
   ];
   $map = [
+    'suplement' => 'pote', 'pre-treino' => 'pote', 'creatina' => 'pote', 'hipercalorico' => 'pote', 'aminoacido' => 'pote', 'termogenico' => 'pote', 'whey' => 'pote',
     'airsoft' => 'alvo', 'esporte' => 'haltere', 'treino' => 'haltere', 'fitness' => 'haltere', 'militar' => 'alvo', 'automoveis' => 'moto', 'moto' => 'moto', 'brinquedo' => 'urso', 'celular' => 'celular', 'computador' => 'mouse',
     'eletronico' => 'fone', 'luz' => 'lampada', 'ilumina' => 'lampada', 'moda' => 'oculos', 'relogio' => 'relogio',
     'treinamento' => 'capelo', 'tudo' => 'carrinho',
@@ -90,6 +92,8 @@ add_action('wp_head', function () {
 .mvo-sw button.img img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}
 .mvo-sw button.on{border-color:#ff5a36;box-shadow:0 0 0 1px #ff5a36}
 .mvo-sw button.off{opacity:.35;text-decoration:line-through}
+.mvo-sw button.esg{opacity:.38;filter:grayscale(1);position:relative}
+.mvo-sw button.esg.img::after{content:'Esgotado';position:absolute;left:0;right:0;bottom:0;font-size:.58rem;text-align:center;background:rgba(0,0,0,.65);color:#fff;border-radius:0 0 6px 6px}
 .mvo-sw-esc{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important}
 .variations .label label .mvo-val{font-weight:400;opacity:.85}
 @media (max-width:600px){.mvo-cat{width:72px}.mvo-cat .ic{width:46px;height:46px;font-size:1.35rem}}
@@ -114,6 +118,9 @@ add_action('wp_footer', function () {
       });
       Object.keys(fotoDe).forEach(function (k) { vistas[fotoDe[k]] = 1; });
       usaFoto = Object.keys(vistas).length > 1;
+      // sabor/opção sem nenhuma variação em estoque = fotinho apagada, igual TikTok (Franklin 29/11)
+      var temEst = {};
+      dados.forEach(function (v) { var val = v.attributes[nome]; if (v.is_in_stock) { if (val) temEst[val] = 1; else temEst['*'] = 1; } });
       var box = document.createElement('div'); box.className = 'mvo-sw';
       Array.prototype.forEach.call(sel.options, function (op) {
         if (!op.value) return;
@@ -136,6 +143,8 @@ add_action('wp_footer', function () {
           var opt = Array.prototype.find.call(sel.options, function (o) { return o.value === b.dataset.v; });
           b.classList.toggle('on', sel.value === b.dataset.v);
           b.classList.toggle('off', !opt || opt.disabled);
+          var esg = dados.length && !temEst[b.dataset.v] && !temEst['*'];
+          b.classList.toggle('esg', !!esg); if (esg) b.title = b.dataset.v + ' — esgotado';
         });
         span.textContent = sel.value ? ': ' + sel.options[sel.selectedIndex].text : '';
       }
@@ -236,6 +245,7 @@ add_shortcode('mvo_categorias_destaque', function () {
     'moda' => 'Óculos e acessórios com estilo e proteção.',
     'automoveis' => 'Peças e acessórios para deixar a sua moto do seu jeito.',
     'treinamento' => 'Aprenda a vender online com a Máquina de Vendas Online.',
+    'suplement' => 'Pré-treino, creatina, hipercalórico e mais, originais e com envio rápido.',
   ];
   $cats = get_terms(['taxonomy' => 'product_cat', 'parent' => 0, 'hide_empty' => true,
                      'exclude' => [get_option('default_product_cat')], 'orderby' => 'count', 'order' => 'DESC']);
@@ -273,6 +283,19 @@ add_action('wp_head', function () {
 @media (max-width:900px){.mh-dest,.mh-mp{grid-template-columns:1fr 1fr}}
 </style>
 <?php });
+
+// Páginas sem a barra de busca da loja (ex.: Treinamento) também têm o botão
+// de tema, grande e fixo no topo (Franklin, 30/11/2026: "principalmente, força a vista").
+add_action('wp_footer', function () {
+  if (is_admin() || mvo_eh_loja()) return; ?>
+<button type="button" class="mvo-tema mvo-tema-flut" onclick="mvoTema()" aria-label="Tema claro ou escuro"><span class="e">☀️ Modo claro</span><span class="c">🌙 Modo escuro</span></button>
+<style>
+.mvo-tema-flut{position:fixed;top:14px;right:14px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:10px 18px;min-height:48px;border-radius:999px;font-size:1rem;font-weight:800;cursor:pointer;background:#2a2f37;color:#e9ebee;border:2px solid #ff5a36;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+html[data-tema="claro"] .mvo-tema-flut{background:#fff;color:#15181d}
+.mvo-tema-flut:hover{filter:brightness(1.1)}
+body.admin-bar .mvo-tema-flut{top:46px}
+</style>
+<?php }, 60);
 
 // Tema claro / escuro (Franklin, 2026-11-23): botão ao lado da busca, lembra a escolha no aparelho.
 add_action('wp_head', function () { ?>
