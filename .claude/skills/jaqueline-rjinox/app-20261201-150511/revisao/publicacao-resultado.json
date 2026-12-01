@@ -1,0 +1,21 @@
+[
+  {
+    "channel": "facebook",
+    "name": "RJ INOX Cozinhas industriais  ",
+    "file": "1000439124.jpg",
+    "status": "erro",
+    "error": "Meta Graph API recusou /193486100512300/photos: Missing or invalid image file"
+  },
+  {
+    "channel": "facebook-stories",
+    "name": "RJ INOX Cozinhas industriais  ",
+    "file": "1000439124.jpg",
+    "status": "erro",
+    "error": "Meta Graph API recusou /193486100512300/photos: Missing or invalid image file"
+  },
+  {
+    "channel": "meta-ads",
+    "name": "Meta Ads",
+    "status": "pendente"
+  }
+]
