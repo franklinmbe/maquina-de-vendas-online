@@ -6545,6 +6545,9 @@
             { id: 'criar-campanha', icon: 'trafego', name: 'Criar campanha', sub: 'Meta e Google, com mapa e raio', admin: true },
             { id: 'cerebros', icon: 'cerebro', name: 'Cérebros dos clientes', sub: 'trajetória de cada um', admin: true },
             { id: 'mapa-cerebro', icon: 'cerebro', name: 'Mapa do cérebro', sub: 'o projeto inteiro ligado', admin: true },
+            // Franklin, 30/11/2026: a trajetória do Maestro, pra compartilhar. Por enquanto
+            // fica na página de Treinamento (#eugencia); vai virar página própria.
+            { id: 'historia', icon: 'treino', name: 'A História de um Empreendedor', sub: 'a trajetória do Maestro', admin: true },
           ]
         : [
             ...(fullReport ? [{ id: 'completo', icon: 'relatorio', name: 'Relatório completo', sub: 'orgânico e anúncios' }] : []),
@@ -6559,6 +6562,7 @@
             { id: 'planos', icon: 'recursos', name: 'Planos', sub: 'conheça e mude de plano' },
             { id: 'pilares', icon: 'pilares', name: 'Os 4 Pilares', sub: 'o que a empresa entrega' },
             { id: 'meu-cerebro', icon: 'cerebro', name: 'Meu cérebro', sub: 'sua trajetória com a IA' },
+            { id: 'treinamento-mvo', icon: 'recursos', name: 'Treinamento Máquina de Vendas Online', sub: 'tudo o que fazemos por você' },
           ];
       document.getElementById('area-admin-title').textContent = isAdmin
         ? 'Área administrativa — Máquina de Vendas'
@@ -6570,11 +6574,11 @@
         // Cliente também em grupos (Franklin, 2026-11-23: "igual você faz para mim").
         : [['anuncios', '📣 Anúncios e resultados'], ['empresa', '💼 Minha empresa'], ['operacao', '🧠 Meu crescimento']];
       const GRUPO = { 'pedidos-cadastro': 'clientes', liberar: 'clientes', clientes: 'clientes', completo: 'clientes', cerebros: 'clientes',
-        painel: 'empresa', extrato: 'empresa', recursos: 'empresa', pilares: 'empresa', cnpj: 'empresa', impostos: 'empresa', recibos: 'empresa', playstore: 'empresa', planos: 'empresa', links: 'empresa',
+        painel: 'empresa', extrato: 'empresa', recursos: 'empresa', pilares: 'empresa', cnpj: 'empresa', impostos: 'empresa', recibos: 'empresa', playstore: 'empresa', planos: 'empresa', links: 'empresa', historia: 'empresa',
         tarefas: 'operacao', fluxos: 'operacao', pendentes: 'operacao', 'config-globais': 'operacao', 'redes-cadastradas': 'operacao', trafego: 'operacao', 'virar-anuncio': 'clientes', 'minha-campanha': 'clientes', 'criar-campanha': 'clientes', 'mapa-cerebro': 'operacao',
         'loja-admin': 'loja', loja: 'loja', fornecedores: 'loja', afiliados: 'loja', 'estudo-remakes': 'estudos', 'custos-remakes': 'estudos' };
       const GRUPO_CLIENTE = { completo: 'anuncios', trafego: 'anuncios', 'virar-anuncio': 'anuncios', 'minha-campanha': 'anuncios', 'criar-campanha': 'anuncios',
-        'meu-painel': 'empresa', recursos: 'empresa', planos: 'empresa', marca: 'empresa', loja: 'empresa',
+        'meu-painel': 'empresa', recursos: 'empresa', planos: 'empresa', 'treinamento-mvo': 'empresa', marca: 'empresa', loja: 'empresa',
         pilares: 'operacao', 'meu-cerebro': 'operacao' };
       const adminBox = document.getElementById('area-admin-grid');
       const grupoDe = isAdmin ? GRUPO : GRUPO_CLIENTE;
@@ -6750,6 +6754,8 @@
       'estudio-meus': '/estudio.html#meus',
       'estudio-lab': '/estudio.html#lab',
       'estudio-guia': 'https://maquinadevendasonline.com.br/cut-estudio/',
+      historia: 'https://maquinadevendasonline.com.br/treinamento-maquina-de-vendas-online/#eugencia',
+      'treinamento-mvo': 'https://maquinadevendasonline.com.br/treinamento-maquina-de-vendas-online/',
       'loja-admin': '/trilha-wedrop.html',
       loja: '/conheca/site-ou-loja',
       'atd-painel': '/atendente-painel.html#visao',
