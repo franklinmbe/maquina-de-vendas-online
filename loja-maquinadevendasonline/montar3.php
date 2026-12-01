@@ -177,11 +177,11 @@ ob_start(); ?>
 <ul class="check">
 <li><b>1994 a 1996:</b> primeiro negócio, aos 16 anos: viagens ao Paraguai para comprar tênis, relógios, roupas e bonés para revender.</li>
 <li><b>1997 e 1998:</b> entregador de pizza que virou gerente de marketing da pizzaria. Montou equipes de panfletagem e os pedidos explodiram: ali nasceu a ideia de uma máquina de vendas.</li>
-<li><b>1999 e 2000:</b> curso "Como iniciar o seu primeiro negócio", informática, edição de imagens e vídeos. Conheceu o computador e a internet.</li>
+<li><b>1999 e 2000:</b> telemarketing, curso "Como iniciar o seu próprio negócio", informática, edição de imagens e vídeos. Conheceu o computador e a internet e concluiu o 2º grau.</li>
 <li><b>2001:</b> abriu com a família a Time Pizza (Três Irmãos Pizzaria), usando o marketing que aprendeu para fazer o telefone tocar sem parar.</li>
 <li><b>2002 a 2006:</b> faculdade de Administração de Empresas (formado em 2006), cursos de marketing pessoal e de falar em público. Abriu o New Pet Shop, divulgado no verso do panfleto da pizzaria.</li>
-<li><b>2007 a 2013:</b> lan house, montagem e manutenção de computadores, redes e web design. Em 2010, a primeira loja virtual (suplementos), depois loja física e virtual. Pós-graduação em marketing digital.</li>
-<li><b>2014 a 2016:</b> faculdade de Nutrição, nutrição aplicada aos esportes e cálculo de dietas, com consultas.</li>
+<li><b>2007 a 2013:</b> lan house, montagem e manutenção de computadores, redes (pós-graduação em redes) e web design. Em 2010, a primeira loja virtual de suplementos, depois loja física e virtual, e pós-graduação em marketing digital. Em 2013, fechou a lan house e voltou ao Paraguai para abastecer a loja de suplementos, que estava bombando.</li>
+<li><b>2014 a 2016:</b> faculdade de Nutrição, nutrição aplicada aos esportes e cálculo de dietas, com consultas. Com a concorrência cada vez mais forte, fechou a loja virtual em 2016 e partiu para o próximo passo.</li>
 <li><b>2017 e 2018:</b> youtuber e cursos online.</li>
 <li><b>Hoje:</b> Maestro da EUGÊNCIA e da Máquina de Vendas Online, o ecossistema que junta tudo isso com inteligência artificial para colocar outras empresas para vender pela internet.</li>
 </ul></div>
