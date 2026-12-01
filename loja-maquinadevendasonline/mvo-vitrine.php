@@ -290,11 +290,16 @@ add_action('wp_footer', function () {
   if (is_admin() || mvo_eh_loja()) return; ?>
 <button type="button" class="mvo-tema mvo-tema-flut" onclick="mvoTema()" aria-label="Tema claro ou escuro"><span class="e">☀️ Modo claro</span><span class="c">🌙 Modo escuro</span></button>
 <style>
-.mvo-tema-flut{position:fixed;top:14px;right:14px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:10px 18px;min-height:48px;border-radius:999px;font-size:1rem;font-weight:800;cursor:pointer;background:#2a2f37;color:#e9ebee;border:2px solid #ff5a36;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.mvo-tema-flut{position:fixed;top:14px;right:12px;z-index:9999;display:inline-flex;align-items:center;gap:4px;padding:6px 12px;min-height:36px;border-radius:999px;font-size:.85rem;font-weight:800;cursor:pointer;background:#2a2f37;color:#e9ebee;border:2px solid #ff5a36;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 html[data-tema="claro"] .mvo-tema-flut{background:#fff;color:#15181d}
 .mvo-tema-flut:hover{filter:brightness(1.1)}
-body.admin-bar .mvo-tema-flut{top:46px}
 </style>
+<script>
+// Fica sempre logo ABAIXO do menu do topo (Franklin, 01/12: grande e em cima, tampava o menu).
+(function(){var b=document.querySelector('.mvo-tema-flut');if(!b)return;
+function pos(){var h=document.querySelector('.wp-site-blocks > header, header.wp-block-template-part');var y=h?h.getBoundingClientRect().bottom:0;b.style.top=Math.max(y,0)+10+'px';}
+pos();addEventListener('scroll',pos,{passive:true});addEventListener('resize',pos);addEventListener('load',pos);})();
+</script>
 <?php }, 60);
 
 // Tema claro / escuro (Franklin, 2026-11-23): botão ao lado da busca, lembra a escolha no aparelho.
