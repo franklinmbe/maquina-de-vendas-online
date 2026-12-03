@@ -1,11 +1,11 @@
 {
-  "atualizadoEm": "2026-12-02",
+  "atualizadoEm": "2026-12-03",
   "conta": "1015471806745415",
   "fonte": "Conta de anúncios do Kleber, lida pelo Claude pela API da Meta. Resultado = conversa por mensagem iniciada no WhatsApp.",
   "vendedores": [],
   "periodos": {
     "7": {
-      "rotulo": "Últimos 7 dias (25/11 a 01/12/2026)",
+      "rotulo": "Últimos 7 dias (26/11 a 02/12/2026)",
       "campanhas": [
         {
           "nome": "Vendas P.A.M.D 10-10-2025",
@@ -103,7 +103,7 @@
       ]
     },
     "15": {
-      "rotulo": "Últimos 15 dias (17/11 a 01/12/2026)",
+      "rotulo": "Últimos 15 dias (18/11 a 02/12/2026)",
       "campanhas": [
         {
           "nome": "Vendas P.A.M.D 10-10-2025",
@@ -129,7 +129,7 @@
       }
     },
     "30": {
-      "rotulo": "Últimos 30 dias (02/11 a 01/12/2026)",
+      "rotulo": "Últimos 30 dias (03/11 a 02/12/2026)",
       "campanhas": [
         {
           "nome": "Vendas P.A.M.D 10-10-2025",
@@ -157,7 +157,7 @@
   },
   "sugestoes": [
     {
-      "quem": "Leitura de 02/12",
+      "quem": "Leitura de 03/12",
       "titulo": "Custo da conversa está estável",
       "texto": "Nos últimos 7 dias cada conversa custou R$ 3,56 (74 conversas, R$ 263,54 gastos), o mesmo valor dos últimos 30 dias (222 conversas). Vendas ficou em R$ 3,29 por conversa e Engajamento em R$ 3,87."
     },
