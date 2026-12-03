@@ -258,10 +258,14 @@ tr.me td{background:var(--accent-soft)}
         const gasto = cs.reduce((s, c) => s + c.gasto, 0);
         return { ...v, conversas, gasto, custo: conversas ? gasto / conversas : 0 };
       }).sort((a, b) => a.custo - b.custo);
-      const tags = [['good', 'Melhor da conta'], ['good', 'Muito bom'], ['warn', 'Acima da média'], ['bad', 'Mais cara da conta']];
-      html += `<section><span class="eyebrow">Resumo por vendedor</span><h2>Quem traz conversa mais barata</h2><div class="vendors">${
+      // Etiqueta pela posição e pela média da conta (gasto total ÷ conversas totais), para qualquer número de vendedores.
+      const totG = vs.reduce((s, v) => s + v.gasto, 0), totC = vs.reduce((s, v) => s + v.conversas, 0);
+      const media = totC ? totG / totC : 0;
+      const tag = (v, i) => i === 0 ? ['good', 'Melhor da conta'] : (i === vs.length - 1 && vs.length > 1) ? ['bad', 'Mais cara da conta']
+        : v.custo <= media ? ['good', 'Abaixo da média'] : ['warn', 'Acima da média'];
+      html += `<section><span class="eyebrow">Resumo por vendedor</span><h2>Quem traz conversa mais barata</h2><p style="opacity:.75;margin:0 0 12px">Custo por conversa = valor gasto ÷ número de conversas. Média da conta: <b>${brl(media)}</b> (${brl(totG)} ÷ ${int(totC)} conversas).</p><div class="vendors">${
         vs.map((v, i) => `<div class="vendor ${v.id === ME ? 'me' : ''}"><h3>${esc(v.nome)}${v.id === ME ? ' · você' : ''}</h3><span class="big">${brl(v.custo)}</span>
-        <small>por conversa · ${int(v.conversas)} conversas · ${brl(v.gasto)}</small><span class="pill ${(tags[i] || tags[1])[0]}">${(tags[i] || tags[1])[1]}</span></div>`).join('')
+        <small>por conversa · ${int(v.conversas)} conversas · ${brl(v.gasto)}</small><span class="pill ${tag(v, i)[0]}">${tag(v, i)[1]}</span></div>`).join('')
       }</div></section>`;
     }
 
