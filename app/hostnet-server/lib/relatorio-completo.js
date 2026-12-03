@@ -34,7 +34,19 @@ const CONVERSATION_ACTION = 'onsite_conversion.messaging_conversation_started_7d
 // chegam por arquivo (RJ Inox: Claude lê no Gerenciador; Kleber: rotina diária
 // na nuvem pelo conector de Ads) — ver loadAds.
 const CONTAS = {
-  rjinox: { nome: 'RJ Inox', pageId: '193486100512300' },
+  // RJ Inox (Franklin 03/12/2026: "atualização diária, todo dia às 6h", o dono
+  // Pujol confere no login dele): Franklin é admin da conta de anúncio desde
+  // 18/11, então o servidor lê com a conexão do Franklin (adsClient 'frank').
+  rjinox: {
+    nome: 'RJ Inox', pageId: '193486100512300', adAccount: 'act_240820228908164', adsClient: 'frank',
+    vendedores: [
+      { id: 'dudu', nome: 'Dudu (Eduardo)', prefixo: 'DUDU' },
+      { id: 'jack', nome: 'Jack (Jaqueline)', prefixo: 'JACK' },
+      { id: 'aline', nome: 'Aline', prefixo: 'ALINE' },
+      { id: 'dani', nome: 'Dani (Danielle)', prefixo: 'DANI' },
+      { id: 'ale', nome: 'Ale (Alessandra)', prefixo: 'ALE' },
+    ],
+  },
   kleber: { nome: 'Kleber Materiais de Construção', pageId: '620885647774784' },
   frank: { nome: 'Franklin Morais', pageId: '426448331104933', adAccount: 'act_100280640066364' },
   // Ale Prosperidade (Franklin 26/11/2026): conta de anúncio própria, lida com a conexão de anúncios DELA
@@ -277,38 +289,121 @@ const brDate = (d) => d.split('-').reverse().join('/');
 async function buildGraphAds(contaId) {
   const conta = CONTAS[contaId];
   if (!conta.adAccount) return null;
-  let token = null;
+  // Tokens possíveis, na ordem: conexão de anúncios do cliente dono
+  // (connections.meta.ads), token de usuário dele, token da Página. Usa o
+  // primeiro que a Meta aceitar pra essa conta de anúncio.
+  const tokens = [];
   if (conta.adsClient) {
-    // conta de anúncio do próprio cliente: usa a conexão de anúncios dele (connections.meta.ads)
     const u = (await loadUsers()).find((x) => x.client === conta.adsClient);
-    const ads = u && u.connections && u.connections.meta && u.connections.meta.ads;
-    if (ads && ads.userAccessToken) token = decryptToken(ads.userAccessToken);
-  } else {
-    const conn = await findPageConnection(conta.pageId);
-    if (conn) token = decryptToken(conn.page.pageAccessToken);
+    const meta = u && u.connections && u.connections.meta;
+    if (meta && meta.ads && meta.ads.userAccessToken) tokens.push(meta.ads.userAccessToken);
+    if (meta && meta.userAccessToken) tokens.push(meta.userAccessToken);
   }
-  if (!token) return null;
+  if (!conta.adsClient || conta.vendedores) {
+    const conn = await findPageConnection(conta.pageId);
+    if (conn && conn.page.pageAccessToken) tokens.push(conn.page.pageAccessToken);
+  }
+  if (tokens.length === 0) return null;
   const until = new Date(Date.now() - 3 * 3600000 - 86400000).toISOString().slice(0, 10);
+  const range = (days) => ({ since: new Date(Date.parse(`${until}T12:00:00Z`) - (days - 1) * 86400000).toISOString().slice(0, 10), until });
+  let token = null, lastError = null;
+  for (const enc of tokens) {
+    try {
+      const t = decryptToken(enc);
+      await graph(`${conta.adAccount}?fields=account_status`, t);
+      token = t; break;
+    } catch (e) { lastError = e; }
+  }
+  if (!token) throw lastError || new Error('sem token');
+  const vendedorDe = (nome) => {
+    const n = String(nome || '').toUpperCase();
+    const v = (conta.vendedores || []).find((x) => n.startsWith(x.prefixo + ' ') || n.includes(' ' + x.prefixo + ' '));
+    return v ? v.id : null;
+  };
+  const curtoDe = (nome) => {
+    const v = (conta.vendedores || []).find((x) => x.id === vendedorDe(nome));
+    return v ? `${v.prefixo} ${/vend/i.test(nome) ? 'Vendas' : 'Engajamento'}` : nome;
+  };
   const periodos = {};
   for (const days of PERIODS) {
-    const since = new Date(Date.parse(`${until}T12:00:00Z`) - (days - 1) * 86400000).toISOString().slice(0, 10);
+    const { since } = range(days);
     const json = await graph(`${conta.adAccount}/insights?level=campaign&fields=campaign_name,spend,reach,actions&time_range=${encodeURIComponent(JSON.stringify({ since, until }))}&limit=100`, token);
     const campanhas = (json.data || []).map((row) => {
       const conversas = Number((row.actions || []).find((a) => a.action_type === CONVERSATION_ACTION)?.value || 0);
       const gasto = Number(row.spend || 0);
-      return { nome: row.campaign_name, curto: row.campaign_name, conversas, gasto, custo: conversas ? +(gasto / conversas).toFixed(2) : 0, alcance: Number(row.reach || 0) };
-    });
+      const c = { nome: row.campaign_name, curto: curtoDe(row.campaign_name), conversas, gasto, custo: conversas ? +(gasto / conversas).toFixed(2) : 0, alcance: Number(row.reach || 0) };
+      if (conta.vendedores) c.vendedor = vendedorDe(row.campaign_name);
+      return c;
+    }).filter((c) => c.gasto > 0);
     const conversas = campanhas.reduce((s, c) => s + c.conversas, 0);
     const gasto = +campanhas.reduce((s, c) => s + c.gasto, 0).toFixed(2);
     periodos[days] = { rotulo: `Últimos ${days} dias (${brDate(since)} a ${brDate(until)})`, campanhas, total: { conversas, gasto, custo: conversas ? +(gasto / conversas).toFixed(2) : 0 } };
   }
-  return {
-    atualizadoEm: new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10),
+  const atualizadoEm = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+  const base = {
+    atualizadoEm,
     conta: conta.adAccount.replace('act_', ''),
     fonte: 'Lido automaticamente da conta de anúncios pela API da Meta. Resultado = conversa por mensagem iniciada.',
     vendedores: [],
     periodos,
     sugestoes: periodos[30].total.gasto === 0 ? [{ quem: 'Situação', titulo: 'Nenhuma campanha rodando', texto: 'Nos últimos 30 dias não houve investimento nessa conta de anúncios (campanhas pausadas).' }] : [],
+  };
+  if (!conta.vendedores) return base;
+  return { ...base, ...(await vendedoresExtras(conta, token, periodos, range(7), vendedorDe)) };
+}
+
+const reais = (v) => 'R$ ' + Number(v).toFixed(2).replace('.', ',');
+
+// Parte por vendedor (RJ Inox): anúncios ativos da semana com uma leitura
+// simples e sugestões montadas só com os números do dia — nunca inventa.
+async function vendedoresExtras(conta, token, periodos, semana, vendedorDe) {
+  const p7 = periodos[7], p30 = periodos[30];
+  const media = p7.total.custo;
+  let lista = [];
+  try {
+    const json = await graph(`${conta.adAccount}/insights?level=ad&fields=ad_id,ad_name,spend,actions&time_range=${encodeURIComponent(JSON.stringify(semana))}&limit=300`, token);
+    const rows = (json.data || []).filter((r) => Number(r.spend) >= 5);
+    const ativos = new Set();
+    try {
+      const st = await graph(`${conta.adAccount}/ads?fields=id&effective_status=${encodeURIComponent('["ACTIVE"]')}&limit=500`, token);
+      (st.data || []).forEach((a) => ativos.add(a.id));
+    } catch { /* sem a lista de ativos, mostra todos com gasto */ }
+    lista = rows.filter((r) => ativos.size === 0 || ativos.has(r.ad_id)).map((r) => {
+      const conversas = Number((r.actions || []).find((a) => a.action_type === CONVERSATION_ACTION)?.value || 0);
+      const gasto = +Number(r.spend).toFixed(2);
+      const custo = conversas ? +(gasto / conversas).toFixed(2) : null;
+      let leitura, tom;
+      if (gasto < 30) { leitura = 'Pouca verba ainda'; tom = 'warn'; }
+      else if (!custo) { leitura = 'Gastou sem trazer conversa'; tom = 'bad'; }
+      else if (custo <= media * 0.85) { leitura = 'Barato, segura o resultado'; tom = 'good'; }
+      else if (custo <= media * 1.25) { leitura = 'Na média'; tom = 'good'; }
+      else if (custo <= media * 1.6) { leitura = 'Acima da média'; tom = 'warn'; }
+      else { leitura = 'Caro para o que traz'; tom = 'bad'; }
+      return { nome: r.ad_name, vendedor: vendedorDe(r.ad_name), conversas, gasto, custo, leitura, tom };
+    }).sort((a, b) => b.gasto - a.gasto);
+  } catch { /* sem detalhe por anúncio, o resto do relatório sai igual */ }
+
+  const porVendedor = (camps) => conta.vendedores.map((v) => {
+    const cs = camps.filter((c) => c.vendedor === v.id);
+    const conversas = cs.reduce((s, c) => s + c.conversas, 0);
+    const gasto = cs.reduce((s, c) => s + c.gasto, 0);
+    return { ...v, conversas, gasto, custo: conversas ? gasto / conversas : 0 };
+  }).filter((v) => v.conversas > 0).sort((a, b) => a.custo - b.custo);
+  const vs = porVendedor(p7.campanhas);
+  const sugestoes = [{ quem: `Leitura de ${brDate(semana.until)}`, titulo: 'Custo por conversa da conta', texto: `Últimos 7 dias: ${p7.total.conversas} conversas a ${reais(p7.total.custo)} cada (${reais(p7.total.gasto)} investidos). Últimos 30 dias: ${p30.total.conversas} conversas a ${reais(p30.total.custo)}.` }];
+  if (vs.length >= 2) {
+    const melhor = vs[0], pior = vs[vs.length - 1];
+    sugestoes.push({ quem: 'Destaque da semana', titulo: `${melhor.nome} traz a conversa mais barata`, texto: `${reais(melhor.custo)} por conversa (${melhor.conversas} conversas). A mais cara da semana é ${pior.nome}: ${reais(pior.custo)} por conversa.` });
+  }
+  const caros = lista.filter((a) => a.tom === 'bad').slice(0, 3);
+  if (caros.length) sugestoes.push({ quem: 'Para avaliar', titulo: 'Anúncios mais caros da semana', texto: caros.map((a) => `${a.nome} (${reais(a.gasto)} investidos${a.custo ? `, ${reais(a.custo)} por conversa` : ', sem conversa'})`).join('; ') + '. Candidatos a troca por vídeo novo do mesmo vendedor, só com o OK do Franklin.' });
+  const parados = conta.vendedores.filter((v) => !p7.campanhas.some((c) => c.vendedor === v.id) && p30.campanhas.some((c) => c.vendedor === v.id));
+  if (parados.length) sugestoes.push({ quem: 'Sem anúncio rodando', titulo: parados.map((v) => v.nome).join(', '), texto: 'Aparece nos 30 dias, mas não teve investimento nos últimos 7 dias.' });
+  return {
+    fonte: `Gerenciador de Anúncios da RJ Inox, lido automaticamente pela API da Meta todo dia às 6h (dados até ${brDate(semana.until)}). Resultado = conversa iniciada no WhatsApp.`,
+    vendedores: conta.vendedores.filter((v) => p30.campanhas.some((c) => c.vendedor === v.id)).map(({ id, nome }) => ({ id, nome })),
+    anuncios: { periodo: `${brDate(semana.since)} a ${brDate(semana.until)}, só anúncios ativos com gasto a partir de R$ 5`, lista },
+    sugestoes,
   };
 }
 
