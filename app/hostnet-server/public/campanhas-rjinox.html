@@ -110,7 +110,7 @@ tr.me td{background:var(--accent-soft)}
     <section>
       <span class="eyebrow">Resumo por vendedor</span>
       <h2>Quem traz conversa mais barata</h2>
-      <p>Todos têm o mesmo orçamento (R$ 40 por dia em cada campanha). A diferença está em quantas conversas cada real traz.</p>
+      <p>Todos têm o mesmo orçamento por dia em cada campanha. A diferença está em quantas conversas cada real traz.</p>
       <div class="vendors" id="vendors"></div>
     </section>
 
@@ -125,17 +125,17 @@ tr.me td{background:var(--accent-soft)}
       <div class="tablebox"><table><thead><tr><th>Campanha</th><th class="r">Conversas</th><th class="r">Custo/conversa</th><th class="r">Investido</th><th class="r">Pessoas alcançadas</th></tr></thead><tbody id="tbody"></tbody></table></div>
     </section>
 
-    <section>
-      <span class="eyebrow">Análise · Alessandra</span>
-      <h2 id="ale-titulo">Anúncios da Ale</h2>
-      <p id="ale-resumo"></p>
-      <div class="tablebox"><table><thead><tr><th>Anúncio (Alessandra)</th><th class="r">Conversas</th><th class="r">Custo/conversa</th><th class="r">Investido</th><th>Leitura</th></tr></thead><tbody id="ale-tbody"></tbody></table></div>
-      <p class="foot" id="ale-periodo"></p>
+    <section id="ads-sec" hidden>
+      <span class="eyebrow">Anúncio por anúncio · últimos 7 dias</span>
+      <h2>Anúncios ativos de cada vendedor</h2>
+      <p>Do que mais gastou para o que menos gastou. A leitura compara com a média da conta na semana.</p>
+      <div class="tablebox"><table><thead><tr><th>Anúncio</th><th class="r">Conversas</th><th class="r">Custo/conversa</th><th class="r">Investido</th><th>Leitura</th></tr></thead><tbody id="ads-tbody"></tbody></table></div>
+      <p class="foot" id="ads-periodo"></p>
     </section>
 
-    <section>
-      <span class="eyebrow">Troca de anúncio · Alessandra</span>
-      <h2>O Reel novo do armário de pão entra, o anúncio mais fraco sai</h2>
+    <section id="swap-sec" hidden>
+      <span class="eyebrow">Troca de anúncio</span>
+      <h2>O anúncio novo entra, o mais fraco sai</h2>
       <div class="swap" id="swap"></div>
       <div class="status" id="swap-status"></div>
     </section>
@@ -165,7 +165,7 @@ tr.me td{background:var(--accent-soft)}
       const conversas = cs.reduce((s, c) => s + c.conversas, 0);
       const gasto = cs.reduce((s, c) => s + c.gasto, 0);
       return { ...v, conversas, gasto, custo: conversas ? gasto / conversas : 0 };
-    }).sort((a, b) => a.custo - b.custo);
+    }).filter((v) => v.conversas > 0).sort((a, b) => a.custo - b.custo);
   }
 
   function render() {
@@ -181,12 +181,12 @@ tr.me td{background:var(--accent-soft)}
        <div class="kpi"><span>Período</span><b style="font-size:1rem;font-family:inherit">${esc(p.rotulo)}</b></div>`;
 
     const vs = vendorStats(p.campanhas);
-    const tags = [['good', 'Melhor da conta'], ['good', 'Muito bom'], ['warn', 'Acima da média'], ['bad', 'Mais cara da conta']];
+    const tag = (v, i) => i === 0 ? ['good', 'Melhor da conta'] : i === vs.length - 1 ? ['bad', 'Mais cara da conta'] : v.custo <= p.total.custo ? ['good', 'Abaixo da média'] : ['warn', 'Acima da média'];
     document.getElementById('vendors').innerHTML = vs.map((v, i) =>
       `<div class="vendor ${v.id === ME ? 'me' : ''}"><h3>${esc(v.nome)}${v.id === ME ? ' · você' : ''}</h3><span class="big">${brl(v.custo)}</span>
-       <small>por conversa · ${int(v.conversas)} conversas · ${brl(v.gasto)}</small><span class="pill ${tags[i][0]}">${tags[i][1]}</span></div>`).join('');
+       <small>por conversa · ${int(v.conversas)} conversas · ${brl(v.gasto)}</small><span class="pill ${tag(v, i)[0]}">${tag(v, i)[1]}</span></div>`).join('');
 
-    const hl = ME || 'ale';
+    const hl = ME;
     const max = Math.max(...p.campanhas.map((c) => c.custo)) * 1.4;
     const chart = document.getElementById('chart');
     chart.innerHTML = '';
@@ -201,8 +201,8 @@ tr.me td{background:var(--accent-soft)}
     });
     const hlName = (DATA.vendedores.find((v) => v.id === hl) || {}).nome || '';
     document.getElementById('legend').innerHTML =
-      `<span class="key"><span class="sw" style="background:var(--accent)"></span>Campanhas ${ME ? 'suas' : 'da ' + esc(hlName)}</span>
-       <span class="key"><span class="sw" style="background:var(--steel)"></span>Outros vendedores</span>
+      (hl ? `<span class="key"><span class="sw" style="background:var(--accent)"></span>Campanhas suas</span>
+       <span class="key"><span class="sw" style="background:var(--steel)"></span>Outros vendedores</span>` : `<span class="key"><span class="sw" style="background:var(--steel)"></span>Campanhas</span>`) + `
        <span class="key"><span style="display:inline-block;width:14px;border-top:2px dashed var(--muted)"></span>Média da conta (${brl(p.total.custo)})</span>
        <span>Barra menor = conversa mais barata</span>`;
 
@@ -212,19 +212,21 @@ tr.me td{background:var(--accent-soft)}
 
   function renderStatic() {
     document.getElementById('fonte').textContent = DATA.fonte + ' Atualizado em ' + DATA.atualizadoEm.split('-').reverse().join('/') + '.';
-    const a = DATA.alessandra;
-    document.getElementById('ale-resumo').textContent = a.resumo;
-    if (a.titulo) document.getElementById('ale-titulo').textContent = a.titulo;
-    document.getElementById('ale-periodo').textContent = 'Detalhe dos anúncios: ' + a.periodo + '.';
-    document.getElementById('ale-tbody').innerHTML = a.anuncios.map((x) =>
-      `<tr><td>${esc(x.nome)}</td><td class="r">${x.conversas == null ? '—' : int(x.conversas)}</td><td class="r">${x.custo == null ? '—' : brl(x.custo)}</td><td class="r">${brl(x.gasto)}</td><td><span class="pill ${esc(x.tom)}">${esc(x.leitura)}</span></td></tr>`).join('');
+    const a = DATA.anuncios;
+    document.getElementById('ads-sec').hidden = !(a && a.lista && a.lista.length);
+    if (a && a.lista) {
+      document.getElementById('ads-periodo').textContent = 'Período: ' + a.periodo + '.';
+      document.getElementById('ads-tbody').innerHTML = a.lista.map((x) =>
+        `<tr class="${x.vendedor && x.vendedor === ME ? 'me' : ''}"><td>${esc(x.nome)}</td><td class="r">${x.conversas == null ? '—' : int(x.conversas)}</td><td class="r">${x.custo == null ? '—' : brl(x.custo)}</td><td class="r">${brl(x.gasto)}</td><td><span class="pill ${esc(x.tom)}">${esc(x.leitura)}</span></td></tr>`).join('');
+    }
     const t = DATA.troca;
-    document.getElementById('swap').innerHTML =
+    document.getElementById('swap-sec').hidden = !t;
+    if (t) document.getElementById('swap').innerHTML =
       `<div class="side out"><span class="pill bad">Sai (pausa, fica como modelo)</span><h3>${esc(t.sai.nome)}</h3><p class="mono">${esc(t.sai.detalhe)}</p><p>${esc(t.sai.motivo)}</p></div>
        <div class="arrow" aria-hidden="true">→</div>
        <div class="side in"><span class="pill good">Entra (anúncio novo)</span><h3>${esc(t.entra.nome)}</h3><p>${esc(t.entra.detalhe)}</p></div>`;
-    const st = { aguardando: IS_ADMIN ? 'Aguardando o seu OK. Como mexe em anúncio que gasta dinheiro, só é feito depois da sua confirmação.' : 'Proposta da equipe, aguardando aprovação do Franklin.', feito: 'Troca feita em 23/09: o anúncio antigo foi pausado e o Reel novo está no ar com botão para o WhatsApp.' };
-    document.getElementById('swap-status').textContent = st[t.status] || '';
+    const st = t && { aguardando: IS_ADMIN ? 'Aguardando o seu OK. Como mexe em anúncio que gasta dinheiro, só é feito depois da sua confirmação.' : 'Proposta da equipe, aguardando aprovação do Franklin.', feito: 'Troca feita em 23/09: o anúncio antigo foi pausado e o Reel novo está no ar com botão para o WhatsApp.' };
+    document.getElementById('swap-status').textContent = t ? (st[t.status] || '') : '';
     document.getElementById('sugs').innerHTML = DATA.sugestoes.map((s) =>
       `<div class="sug"><span class="who">${esc(s.quem)}</span><h3>${esc(s.titulo)}</h3><p>${esc(s.texto)}</p></div>`).join('');
   }

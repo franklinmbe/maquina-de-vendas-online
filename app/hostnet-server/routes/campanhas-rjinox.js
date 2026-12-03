@@ -1,14 +1,13 @@
-const fs = require('fs');
-const path = require('path');
 const { loadUsers, findUser, verifyPassword } = require('../lib/users');
 
 // Relatório das campanhas de Meta Ads da RJ Inox (pedido do Franklin,
 // 2026-09-23): admin (senha mestra ou frank) e os vendedores da RJ Inox
 // (clientes *-rjinox) podem ver — "todos precisam saber disso". Fica atrás do
-// login porque tem investimento e resultado de cada vendedor. Os números vêm
-// de lib/relatorios/campanhas-rjinox.json, atualizado pelo Claude a partir
-// do Gerenciador de Anúncios (o app não tem acesso de API a essa conta).
-const DATA_PATH = path.join(__dirname, '..', 'lib', 'relatorios', 'campanhas-rjinox.json');
+// login porque tem investimento e resultado de cada vendedor. Desde
+// 03/12/2026 os números são refeitos todo dia às 6h pela API da Meta
+// (lib/relatorio-completo.js, runDailyReports); loadAds pega o mais novo entre
+// esse arquivo do servidor, o da main no GitHub e o que veio na imagem.
+const { loadAds } = require('../lib/relatorio-completo');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -36,7 +35,8 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const data = JSON.parse(fs.readFileSync(DATA_PATH, 'utf-8'));
+    const data = await loadAds('rjinox');
+    if (!data) throw new Error('sem relatório');
     res.status(200).json({ ok: true, isAdmin, client, data });
   } catch (error) {
     res.status(500).json({ error: 'O relatório ainda não foi montado. Peça ao Claude pra atualizar.' });
