@@ -219,6 +219,10 @@
   /* Redes em lista (Franklin, 2026-10-16, modelo do app da Academia): uma
      embaixo da outra, com nome, "Conectado/Não conectado" e botão. */
   .social-networks-row.as-list { display: grid; justify-content: stretch; gap: 10px; width: 100%; max-width: 480px; margin: 0 auto 20px; }
+  /* Nomes compridos (ex: kleber_materiais_de_construcao) estouravam a tela no celular (Franklin, 04/12/2026). */
+  .social-networks-row.as-list { grid-template-columns: minmax(0, 1fr); }
+  .social-networks-row.as-list .social-item { min-width: 0; box-sizing: border-box; }
+  .social-status, .social-networks-row.as-list .social-label { overflow-wrap: anywhere; }
   .social-networks-row.as-list .social-connect { width: auto; margin: 0; }
   .area-redes { margin-bottom: 18px; }
   .area-group.area-redes .area-title { color: #FFC9E4; }
