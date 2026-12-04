@@ -70,11 +70,18 @@ function ehErroMusica(e) {
 }
 const MENSAGEM_MUSICA = 'O Meta não deixa anunciar esse vídeo por causa da música (ela tem direitos autorais e não é liberada para anúncio). Sua postagem normal continua no ar. Você quer anunciar sem a música, trocar por uma música liberada, ou não anunciar?';
 const PASTA_MUSICAS = path.join(__dirname, '..', 'public', 'audio', 'musicas');
+// Só as 15 músicas da biblioteca já testadas sem reivindicação de direitos
+// (lib/musicas-liberadas.js). As outras da pasta (Estúdio de Cinema) não
+// foram conferidas, então não entram aqui.
+const MUSICAS_ANUNCIO = [
+  'musica-Advertising-2.mp3', 'musica-Ambient-Chill.mp3', 'musica-Business-Corporate-Music.mp3',
+  'musica-Corporate-Business-Background.mp3', 'musica-Corporate.mp3', 'musica-Fly-By-Dream.mp3',
+  'musica-Luxury-Ambience.mp3', 'musica-Mellow-Melodies.mp3', 'musica-Project-Precision.mp3',
+  'musica-Real-Estate-Construction-1.mp3', 'musica-Real-Estate-Construction-2.mp3', 'musica-Real-Estate-Luxury.mp3',
+  'musica-Summer-Fashion-EDM.mp3', 'musica-Technology-Tech-Presentation.mp3', 'musica-The-Future-Beat.mp3',
+];
 function musicasLiberadas() {
-  const { BLOQUEADAS } = require('./musicas-liberadas');
-  try {
-    return require('fs').readdirSync(PASTA_MUSICAS).filter((f) => /\.mp3$/i.test(f) && !BLOQUEADAS[f]).sort();
-  } catch { return []; }
+  return MUSICAS_ANUNCIO.filter((f) => require('fs').existsSync(path.join(PASTA_MUSICAS, f)));
 }
 function respostaMusica() {
   return { ok: false, musica: true, mensagem: MENSAGEM_MUSICA, musicas: musicasLiberadas() };
