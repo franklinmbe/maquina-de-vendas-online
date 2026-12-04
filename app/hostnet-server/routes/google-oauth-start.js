@@ -1,3 +1,4 @@
+const { stateIdentifier } = require('../lib/users');
 const { resolveClient } = require('../lib/auth');
 const { signState } = require('../lib/oauth-state');
 const { buildAuthorizeUrl } = require('../lib/google');
@@ -21,7 +22,7 @@ module.exports = async function handler(req, res) {
     return;
   }
   try {
-    res.status(200).json({ url: buildAuthorizeUrl({ redirectUri: getRedirectUri(req), state: signState(identifier) }) });
+    res.status(200).json({ url: buildAuthorizeUrl({ redirectUri: getRedirectUri(req), state: signState(await stateIdentifier(identifier, client)) }) });
   } catch (error) {
     res.status(500).json({ error: error.message || 'Falha ao iniciar conexão com o Google' });
   }

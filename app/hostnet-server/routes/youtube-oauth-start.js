@@ -1,3 +1,4 @@
+const { stateIdentifier } = require('../lib/users');
 const { resolveClient } = require('../lib/auth');
 const { signState } = require('../lib/oauth-state');
 const { buildAuthorizeUrl } = require('../lib/youtube');
@@ -23,7 +24,7 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const state = signState(identifier);
+    const state = signState(await stateIdentifier(identifier, client));
     const url = buildAuthorizeUrl({ redirectUri: getRedirectUri(req), state, gerenciarCanal: client === 'frank' });
     res.status(200).json({ url });
   } catch (error) {

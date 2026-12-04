@@ -34,8 +34,12 @@ module.exports = async function handler(req, res) {
     return;
   }
   const users = await loadUsers();
-  const user = findUser(users, identifier);
-  if (!user || user.client !== client) {
+  // Login com a senha mestra (admin) pode vir com um identificador que não é
+  // o do cadastro do frank — antes dava 404 e o YouTube ficava "travado"
+  // (Franklin, 04/12/2026). Cai pro cadastro do próprio cliente resolvido.
+  let user = findUser(users, identifier);
+  if (!user || user.client !== client) user = users.find((u) => u.client === client);
+  if (!user) {
     res.status(404).json({ error: 'Usuário não encontrado' });
     return;
   }
