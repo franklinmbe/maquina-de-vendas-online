@@ -148,7 +148,18 @@ function recordGrowthSnapshot(user, pageId, counts) {
   return true;
 }
 
+// Identificador que vai no "state" do OAuth: o callback acha o usuário por
+// ele. Login com a senha mestra pode vir com um identificador que não é o do
+// cadastro (aí o callback dizia "Usuário não encontrado" e a rede ficava
+// travada — YouTube do frank, 04/12/2026). Nesse caso usa "cliente:<slug>".
+async function stateIdentifier(identifier, client) {
+  const users = await loadUsers();
+  const u = findUser(users, identifier);
+  return u && u.client === client ? identifier : `cliente:${client}`;
+}
+
 module.exports = {
+  stateIdentifier,
   hashPassword,
   verifyPassword,
   signImpersonation,
