@@ -65,6 +65,12 @@ p{margin:0}
 .msg{border-radius:12px;padding:14px 16px;font-size:.95rem}
 .msg.ok{background:var(--good-soft);color:var(--good)}
 .msg.warn{background:var(--warn-soft);color:var(--warn)}
+.musica-box{display:grid;gap:10px}
+.musica-lista{display:grid;gap:8px;max-height:260px;overflow:auto;padding-right:4px}
+.musica-item{display:flex;align-items:center;gap:8px;background:var(--ground);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.musica-item span{flex:1;font-size:.9rem}
+.musica-item button{font:inherit;font-weight:700;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:6px 10px;cursor:pointer}
+.musica-item button.usar{background:var(--accent);color:#06150C;border:0}
 .hist{display:grid;gap:8px}
 .hist div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.88rem}
 .hist small{color:var(--muted)}
@@ -199,11 +205,55 @@ select{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--
     $('nao').textContent = 'Agora não';
     $('sheet').hidden = false;
   });
-  $('nao').addEventListener('click', () => { $('sheet').hidden = true; });
+  $('nao').addEventListener('click', () => { pararMusica(); $('sheet').hidden = true; });
+  // Música que não pode ir para anúncio (Franklin, 04/12/2026): o Meta recusou
+  // pela música → pergunta: anunciar sem a música, trocar por uma liberada, ou não anunciar.
+  let tocando = null, tocandoNome = '';
+  const nomeMusica = (f) => String(f).replace(/^musica-/, '').replace(/\.mp3$/i, '').replace(/-/g, ' ');
+  function pararMusica() { if (tocando) { tocando.pause(); tocando = null; tocandoNome = ''; } }
+  function perguntarMusica(j) {
+    $('sim').hidden = true; $('nao').textContent = 'Não anunciar';
+    const lista = (j.musicas || []).map((f) => '<div class="musica-item"><span>🎵 ' + esc(nomeMusica(f)) + '</span><button type="button" data-ouvir="' + esc(f) + '">▶ Ouvir</button><button type="button" class="usar" data-usar="' + esc(f) + '">Usar</button></div>').join('');
+    $('sheet-msg').innerHTML = '<div class="musica-box"><div class="msg warn">🎵 ' + esc(j.mensagem) + '</div>'
+      + '<button type="button" class="btn main" data-usar="sem">🔇 Anunciar sem a música</button>'
+      + (lista ? '<button type="button" class="btn sec" id="ver-musicas">🎵 Trocar por uma música liberada</button><div class="musica-lista" id="musica-lista" hidden>' + lista + '</div>' : '')
+      + '</div>';
+  }
+  async function virarComAudio(audio) {
+    pararMusica();
+    $('sheet-msg').innerHTML = '<div class="msg ok">' + (audio === 'sem' ? 'Tirando a música do vídeo e colocando no Meta…' : 'Trocando a música e colocando no Meta…') + ' Pode levar até 2 minutos.</div>';
+    let j;
+    try { j = await api({ action: 'virar', mediaId: escolhido, audio }); } catch (e) { j = { ok: false, mensagem: 'Sem conexão agora. Tente de novo.' }; }
+    if (j.ok) {
+      $('sheet-msg').innerHTML = '<div class="msg ok">✅ Pronto! O anúncio foi criado ' + (audio === 'sem' ? 'sem a música' : 'com a música nova') + ' e já está indo para análise do Meta. Sua postagem normal continua igual.</div>';
+      $('nao').textContent = 'Fechar';
+      carregar();
+    } else {
+      $('sheet-msg').innerHTML = '<div class="msg warn">' + esc(j.mensagem || 'Não deu certo agora.') + '</div>';
+      $('nao').textContent = 'Fechar';
+    }
+  }
+  $('sheet-msg').addEventListener('click', (e) => {
+    const ver = e.target.closest('#ver-musicas');
+    if (ver) { $('musica-lista').hidden = !$('musica-lista').hidden; return; }
+    const ouvir = e.target.closest('[data-ouvir]');
+    if (ouvir) {
+      const f = ouvir.dataset.ouvir;
+      const era = tocandoNome === f;
+      pararMusica();
+      document.querySelectorAll('[data-ouvir]').forEach((b) => { b.textContent = '▶ Ouvir'; });
+      if (!era) { tocando = new Audio('/audio/musicas/' + encodeURIComponent(f)); tocandoNome = f; tocando.play().catch(() => {}); ouvir.textContent = '⏸ Parar'; }
+      return;
+    }
+    const usar = e.target.closest('[data-usar]');
+    if (usar) virarComAudio(usar.dataset.usar);
+  });
+
   $('sim').addEventListener('click', async () => {
     $('sim').disabled = true; $('sim').textContent = 'Colocando no Meta…';
     let j;
     try { j = await api({ action: 'virar', mediaId: escolhido }); } catch (e) { j = { ok: false, mensagem: 'Sem conexão agora. Tente de novo.' }; }
+    if (j.musica) { perguntarMusica(j); return; }
     if (j.ok) {
       $('sheet-msg').innerHTML = `<div class="msg ok">✅ Pronto! Sua postagem virou anúncio e já está indo para análise do Meta (costuma levar alguns minutos).${j.pausado ? '<br>Para abrir espaço, pausamos um anúncio antigo que estava rendendo menos.' : ''}</div>`;
       $('sim').hidden = true; $('nao').textContent = 'Fechar';

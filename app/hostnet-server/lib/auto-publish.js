@@ -938,6 +938,8 @@ async function doPublishApprovedPedido({ client, pasta }) {
     } catch (e) {
       r = { ok: false, mensagem: e.message };
     }
+    // Música proibida em anúncio (Franklin, 04/12): aqui não tem postagem no ar pra escolher depois.
+    if (r && r.musica) r.mensagem = 'O Meta não aceita esse vídeo em anúncio por causa da música (direitos autorais). Mande o vídeo de novo sem essa música, ou escolha uma música do aplicativo.';
     results = [{ channel: 'meta-ads', name: 'Meta Ads', status: r.ok ? 'ok' : 'erro', ...(r.ok ? { anuncioNome: r.anuncioNome, campanha: r.campanha } : { error: r.mensagem || 'Não deu para criar o anúncio' }) },
       ...(prep.anuncioOutras || []).map((x) => ({ channel: 'anuncio-' + x, name: NOME_ADS[x] || x, status: 'ok', aviso: 'Pedido enviado para a administração montar o anúncio.' }))];
     require('./avisar-admin').avisarAdmin(r.ok

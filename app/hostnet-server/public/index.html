@@ -8694,7 +8694,8 @@
               return;
             }
             if (st && st.status === 'erro') {
-              el.innerHTML = '❌ Meta Ads: não virou anúncio — ' + escHtml(st.mensagem || 'tente pelo painel Virar anúncio');
+              el.innerHTML = (st.musica ? '🎵 Meta Ads: ' : '❌ Meta Ads: não virou anúncio — ') + escHtml(st.mensagem || 'tente pelo painel Virar anúncio')
+                + (st.musica ? ' <a href="/virar-anuncio.html" style="display:inline-block;margin-top:6px;padding:8px 14px;border-radius:10px;background:#35D07F;color:#06150C;font-weight:800;text-decoration:none">Escolher agora</a>' : '');
               return;
             }
           } catch (e) { /* tenta de novo */ }

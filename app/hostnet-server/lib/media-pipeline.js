@@ -622,4 +622,31 @@ async function splitVideoForStories(buffer, name = 'video.mp4', maxSeconds = 59)
   }
 }
 
-module.exports = { splitVideoForStories, shrinkVideoForUpload, extractSharpVideoFrames, buildMotionIntroVideo, motionIntroLayout, MOTION_INTRO_MAX_SECONDS, extractVideoFrame, prepareClientNarration, standardizeToCanvas, buildNarratedSlideshow, buildTransitionSlideshow, ffprobeDuration, stabilizeVideo, mixMusicUnderVideo, narrateOverVideo, ensureReelsFormat, toJpeg };
+// Anúncio recusado pela música (Franklin, 04/12/2026): tira todo o áudio do
+// vídeo (musicPath null) ou troca o áudio inteiro por uma música liberada,
+// em loop até o fim do vídeo, com fade no final. A imagem não é re-encodada.
+async function replaceVideoAudio(buffer, musicPath = null) {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'troca-audio-'));
+  const inPath = path.join(dir, 'in.mp4');
+  const outPath = path.join(dir, 'out.mp4');
+  try {
+    await fs.writeFile(inPath, buffer);
+    if (!musicPath) {
+      await execFileAsync('ffmpeg', ['-y', '-i', inPath, '-map', '0:v:0', '-c:v', 'copy', '-an', '-movflags', '+faststart', outPath, '-loglevel', 'error']);
+    } else {
+      const dur = await ffprobeDuration(inPath).catch(() => 0);
+      const fade = dur > 3 ? `,afade=t=out:st=${(dur - 1.5).toFixed(2)}:d=1.5` : '';
+      await execFileAsync('ffmpeg', [
+        '-y', '-i', inPath, '-stream_loop', '-1', '-i', musicPath,
+        '-map', '0:v:0', '-map', '1:a:0', '-filter:a', `volume=0.7${fade}`,
+        '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart',
+        outPath, '-loglevel', 'error',
+      ]);
+    }
+    return await fs.readFile(outPath);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+module.exports = { replaceVideoAudio, splitVideoForStories, shrinkVideoForUpload, extractSharpVideoFrames, buildMotionIntroVideo, motionIntroLayout, MOTION_INTRO_MAX_SECONDS, extractVideoFrame, prepareClientNarration, standardizeToCanvas, buildNarratedSlideshow, buildTransitionSlideshow, ffprobeDuration, stabilizeVideo, mixMusicUnderVideo, narrateOverVideo, ensureReelsFormat, toJpeg };
