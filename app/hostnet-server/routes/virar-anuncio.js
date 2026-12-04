@@ -6,7 +6,7 @@ const { avisarAdmin } = require('../lib/avisar-admin');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
-  const { identifier, password, action, mediaId, client, teste, rede } = req.body || {};
+  const { identifier, password, action, mediaId, client, teste, rede, audio } = req.body || {};
   const fb = rede === 'facebook';
   // Janelas = redes que a pessoa tem conectadas (Franklin, 18/11)
   const redesConectadas = (u) => {
@@ -55,11 +55,21 @@ module.exports = async function handler(req, res) {
       return res.json({ ok: true, status: pasta ? await lerStatus(alvo.client, pasta) : null });
     }
     if (action === 'virar') {
-      const r = fb
-        ? await virarAnuncioFacebook(alvo, mediaId, { teste: Boolean(teste && isAdmin), users })
-        : await virarAnuncio(alvo, mediaId, { teste: Boolean(teste && isAdmin), users });
+      // audio: 'sem' ou música liberada — só depois que o Meta recusou pela música (Franklin, 04/12)
+      const opcoes = { teste: Boolean(teste && isAdmin), users, audio: audio ? String(audio) : undefined };
+      let r;
+      try {
+        r = fb ? await virarAnuncioFacebook(alvo, mediaId, opcoes) : await virarAnuncio(alvo, mediaId, opcoes);
+      } catch (e) {
+        const { ehErroMusica, musicasLiberadas } = require('../lib/virar-anuncio');
+        if (!audio && ehErroMusica(e)) {
+          r = { ok: false, musica: true, mensagem: 'O Meta não deixa anunciar esse vídeo por causa da música (ela tem direitos autorais e não é liberada para anúncio). Sua postagem normal continua no ar. Você quer anunciar sem a música, trocar por uma música liberada, ou não anunciar?', musicas: musicasLiberadas() };
+        } else throw e;
+      }
+      if (r.musica) avisarAdmin(`🎵 ${alvo.name || alvo.client}: o Meta recusou o anúncio por causa da música. O app perguntou se quer anunciar sem a música, trocar ou não anunciar.`).catch(() => {});
       if (r.ok && !r.teste) {
-        const extra = r.pausado ? ` Pausado para abrir espaço: "${r.pausado.nome}".` : '';
+        const extra = (r.pausado ? ` Pausado para abrir espaço: "${r.pausado.nome}".` : '')
+          + (r.audio ? (r.audio === 'sem' ? ' (vídeo SEM a música original)' : ` (música trocada por ${r.audio})`) : '');
         avisarAdmin(`📢 ${alvo.name || alvo.client} virou anúncio pelo app: "${r.anuncioNome}" na campanha "${r.campanha}".${extra} Post: ${r.link}`).catch(() => {});
       }
       return res.json(r);

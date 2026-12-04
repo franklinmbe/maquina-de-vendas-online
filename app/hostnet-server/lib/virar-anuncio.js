@@ -58,6 +58,58 @@ async function graph(method, p, params, token) {
   return j;
 }
 
+// Música que não pode ir para anúncio (Franklin, 04/12/2026 — vale para
+// TODOS os usuários): o Meta recusa vídeo com música da biblioteca do
+// Instagram ou com direitos autorais. Em vez de só falhar, o app pergunta:
+// anunciar sem a música, trocar por uma música liberada, ou não anunciar.
+// A postagem normal (orgânica) não é mexida.
+const ERRO_MUSICA = /m[uú]sica|music|copyright|direitos? autora|licen[cç]|licens|[áa]udio|soundtrack/i;
+function ehErroMusica(e) {
+  const m = (e && e.meta) || {};
+  return ERRO_MUSICA.test([e && e.message, m.error_user_title, m.error_user_msg].filter(Boolean).join(' '));
+}
+const MENSAGEM_MUSICA = 'O Meta não deixa anunciar esse vídeo por causa da música (ela tem direitos autorais e não é liberada para anúncio). Sua postagem normal continua no ar. Você quer anunciar sem a música, trocar por uma música liberada, ou não anunciar?';
+const PASTA_MUSICAS = path.join(__dirname, '..', 'public', 'audio', 'musicas');
+function musicasLiberadas() {
+  const { BLOQUEADAS } = require('./musicas-liberadas');
+  try {
+    return require('fs').readdirSync(PASTA_MUSICAS).filter((f) => /\.mp3$/i.test(f) && !BLOQUEADAS[f]).sort();
+  } catch { return []; }
+}
+function respostaMusica() {
+  return { ok: false, musica: true, mensagem: MENSAGEM_MUSICA, musicas: musicasLiberadas() };
+}
+// audio: 'sem' (tira a música) ou o nome de uma música liberada
+function audioValido(audio) {
+  if (!audio) return null;
+  if (audio === 'sem') return 'sem';
+  const nome = path.basename(String(audio));
+  return musicasLiberadas().includes(nome) ? nome : null;
+}
+async function baixarETrocarAudio(url, audio) {
+  const { replaceVideoAudio } = require('./media-pipeline');
+  const r = await fetch(url, { signal: AbortSignal.timeout(120000) });
+  if (!r.ok) throw new Error(`não consegui baixar o vídeo (HTTP ${r.status})`);
+  const buf = Buffer.from(await r.arrayBuffer());
+  return replaceVideoAudio(buf, audio === 'sem' ? null : path.join(PASTA_MUSICAS, audio));
+}
+// Sobe o vídeo (já sem a música) direto para a conta de anúncios
+async function subirVideoBuffer(conta, buf, nome, token) {
+  const fd = new FormData();
+  fd.append('access_token', token);
+  fd.append('name', nome);
+  fd.append('source', new Blob([buf], { type: 'video/mp4' }), 'video.mp4');
+  const r = await fetch(`${GRAPH}/act_${conta}/advideos`, { method: 'POST', body: fd, signal: AbortSignal.timeout(300000) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) {
+    const e = j.error || {};
+    const err = new Error(`${e.error_user_msg || e.message || `HTTP ${r.status}`}${e.code ? ` (#${e.code})` : ''}`);
+    err.meta = e;
+    throw err;
+  }
+  return j;
+}
+
 function hojeBR() {
   const p = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date());
   return p.replace(/\//g, '-');
@@ -138,6 +190,8 @@ async function listarPostagens(user, users) {
     limit: ctx.soPostsDoApp ? '100' : '30',
   }, ctx.pageToken);
   const emAnuncio = await midiasEmAnuncio(ctx).catch(() => new Set());
+  // anúncio feito com o vídeo sem a música não aponta pro post: confere no registro
+  (await lerLog()).filter((l) => l.client === user.client && l.ok && !l.teste && l.mediaId).forEach((l) => emAnuncio.add(String(l.mediaId)));
   const postagens = (media.data || [])
     .filter((m) => m.media_product_type !== 'STORY')
     .filter((m) => !meus || meus.has(String(m.id)))
@@ -197,7 +251,7 @@ async function listarPostagensFacebook(user, users) {
   return { ok: true, rede: 'facebook', postagens };
 }
 
-async function virarAnuncioFacebook(user, postId, { teste = false, users } = {}) {
+async function virarAnuncioFacebook(user, postId, { teste = false, users, audio } = {}) {
   const ctx = contexto(user, users);
   if (ctx.erro) return { ok: false, ...ctx };
   postId = String(postId || '').replace(/[^\d_]/g, '');
@@ -219,7 +273,15 @@ async function virarAnuncioFacebook(user, postId, { teste = false, users } = {})
     else m.video = false;
   }
   if (!url) return { ok: false, mensagem: 'Não consegui pegar a foto ou o vídeo dessa postagem.' };
-  const r = await anuncioSemPostar(user, [{ name: 'facebook-' + postId, download_url: url, video: m.video }], p.message || '', { teste, users, fbPostId: postId, link: p.permalink_url });
+  const item = { name: 'facebook-' + postId, download_url: url, video: m.video };
+  const troca = audioValido(audio);
+  if (audio && !troca) return { ok: false, mensagem: 'Essa música não está liberada. Escolha outra da lista.' };
+  if (troca && m.video) {
+    try { item.buffer = await baixarETrocarAudio(url, troca); } catch (e) {
+      return { ok: false, mensagem: `Não consegui tirar a música do vídeo agora: ${e.message}. Nada foi gasto.` };
+    }
+  }
+  const r = await anuncioSemPostar(user, [item], p.message || '', { teste, users, fbPostId: postId, link: p.permalink_url, audio: troca && m.video ? troca : undefined });
   return r;
 }
 
@@ -314,7 +376,7 @@ async function gravarLog(item) {
 }
 
 // `teste`: cria o anúncio PAUSADO e não pausa ninguém (conferência sem gastar)
-async function virarAnuncio(user, mediaId, { teste = false, users } = {}) {
+async function virarAnuncio(user, mediaId, { teste = false, users, audio } = {}) {
   const ctx = contexto(user, users);
   if (ctx.erro) return { ok: false, ...ctx };
   mediaId = String(mediaId || '').replace(/\D/g, '');
@@ -329,15 +391,29 @@ async function virarAnuncio(user, mediaId, { teste = false, users } = {}) {
   }
 
   // a postagem é mesmo desse Instagram?
-  const media = await graph('GET', `/${mediaId}`, { fields: 'id,media_type,media_product_type,permalink,owner' }, ctx.pageToken).catch(() => null);
+  const media = await graph('GET', `/${mediaId}`, { fields: 'id,media_type,media_product_type,media_url,caption,permalink,owner' }, ctx.pageToken).catch(() => null);
   if (!media || (media.owner && String(media.owner.id) !== String(ctx.igId))) {
     return { ok: false, mensagem: 'Essa postagem não é do seu Instagram.' };
   }
   if (ctx.soPostsDoApp && !(await midiasDoCliente(ctx.client)).has(mediaId)) {
     return { ok: false, mensagem: 'Só dá pra virar anúncio as postagens que você mandou pelo aplicativo.' };
   }
-  if (!teste && (await midiasEmAnuncio(ctx).catch(() => new Set())).has(mediaId)) {
+  if (!teste && (log.some((l) => l.client === user.client && l.ok && !l.teste && String(l.mediaId) === mediaId)
+    || (await midiasEmAnuncio(ctx).catch(() => new Set())).has(mediaId))) {
     return { ok: false, mensagem: 'Essa postagem já está nos seus anúncios.' };
+  }
+
+  // O cliente escolheu tirar/trocar a música: anúncio novo com o vídeo
+  // sem a música original (a postagem do Instagram continua como está).
+  if (audio) {
+    const troca = audioValido(audio);
+    if (!troca) return { ok: false, mensagem: 'Essa música não está liberada. Escolha outra da lista.' };
+    if (media.media_type !== 'VIDEO' || !media.media_url) return { ok: false, mensagem: 'Só dá pra tirar a música de vídeo.' };
+    let buffer;
+    try { buffer = await baixarETrocarAudio(media.media_url, troca); } catch (e) {
+      return { ok: false, mensagem: `Não consegui tirar a música do vídeo agora: ${e.message}. Nada foi gasto.` };
+    }
+    return anuncioSemPostar(user, [{ name: 'instagram-' + mediaId, buffer, video: true }], media.caption || '', { teste, users, mediaId, link: media.permalink, audio: troca });
   }
 
   const destino = await escolherDestino(ctx);
@@ -347,12 +423,18 @@ async function virarAnuncio(user, mediaId, { teste = false, users } = {}) {
   const { camp, conj, modelo } = destino;
   const nome = nomeComData(modelo.nome);
 
-  const { ad, pausado } = await criarAnuncio(ctx, destino, nome, {
-    object_id: ctx.pageId,
-    instagram_user_id: ctx.igId,
-    source_instagram_media_id: mediaId,
-    call_to_action: JSON.stringify(ctaDoModelo(modelo)),
-  }, teste);
+  let ad, pausado;
+  try {
+    ({ ad, pausado } = await criarAnuncio(ctx, destino, nome, {
+      object_id: ctx.pageId,
+      instagram_user_id: ctx.igId,
+      source_instagram_media_id: mediaId,
+      call_to_action: JSON.stringify(ctaDoModelo(modelo)),
+    }, teste));
+  } catch (e) {
+    if (media.media_type === 'VIDEO' && ehErroMusica(e)) return respostaMusica();
+    throw e;
+  }
 
   const item = {
     client: user.client, at: new Date().toISOString(), dia: hoje, ok: true, teste,
@@ -397,7 +479,7 @@ async function criarAnuncio(ctx, destino, nome, creativeFields, teste) {
 // vira anúncio direto (criativo novo, não post existente), na campanha que a
 // regra escolher, com o mesmo botão (WhatsApp etc.) do melhor anúncio dali.
 // Usa o 1º vídeo, senão a 1ª foto. `media`: [{ name, download_url, video }].
-async function anuncioSemPostar(user, media, texto, { teste = false, users, pasta, fbPostId, link } = {}) {
+async function anuncioSemPostar(user, media, texto, { teste = false, users, pasta, fbPostId, link, mediaId, audio } = {}) {
   const ctx = contexto(user, users);
   if (ctx.erro) return { ok: false, ...ctx };
   const item0 = (media || []).find((m) => m.video) || (media || [])[0];
@@ -419,9 +501,12 @@ async function anuncioSemPostar(user, media, texto, { teste = false, users, past
   const linkCta = (cta.value && cta.value.link) || 'https://api.whatsapp.com/send';
   const message = String(texto || '').slice(0, 2000);
 
-  let spec;
+  let spec, ad, pausado;
+  try {
   if (item0.video) {
-    const up = await graph('POST', `/act_${camp.conta}/advideos`, { file_url: item0.download_url, name: nome }, ctx.adsToken);
+    const up = item0.buffer
+      ? await subirVideoBuffer(camp.conta, item0.buffer, nome, ctx.adsToken)
+      : await graph('POST', `/act_${camp.conta}/advideos`, { file_url: item0.download_url, name: nome }, ctx.adsToken);
     let thumb = null;
     for (let i = 0; i < 24 && !thumb; i++) {
       await new Promise((r) => setTimeout(r, 5000));
@@ -440,9 +525,15 @@ async function anuncioSemPostar(user, media, texto, { teste = false, users, past
     spec = { page_id: ctx.pageId, instagram_user_id: ctx.igId, link_data: { image_hash: hash, link: linkCta, message, call_to_action: { ...cta, value: { ...(cta.value || {}), link: linkCta } } } };
   }
 
-  const { ad, pausado } = await criarAnuncio(ctx, destino, nome, { object_story_spec: JSON.stringify(spec) }, teste);
+  ({ ad, pausado } = await criarAnuncio(ctx, destino, nome, { object_story_spec: JSON.stringify(spec) }, teste));
+  } catch (e) {
+    // Vídeo recusado pela música: pergunta ao cliente (se já trocamos a
+    // música e ainda assim recusou, mostra o erro de verdade).
+    if (item0.video && !audio && ehErroMusica(e)) return respostaMusica();
+    throw e;
+  }
   const item = {
-    client: user.client, at: new Date().toISOString(), dia: hoje, ok: true, teste, somenteAnuncio: !fbPostId, pasta, fbPostId, link,
+    client: user.client, at: new Date().toISOString(), dia: hoje, ok: true, teste, somenteAnuncio: !fbPostId && !mediaId, pasta, fbPostId, mediaId, link, audio,
     arquivo: item0.name, conta: camp.conta, campanha: camp.nome, conjunto: conj.nome,
     anuncioId: ad.id, anuncioNome: nome, modelo: modelo.nome, pausado,
   };
@@ -494,7 +585,7 @@ async function virarDepoisDePublicar(client, results, pasta) {
   }
   await marcarStatus(client, pasta, { status: 'pendente' }).catch(() => {});
   const espera = (ms) => new Promise((r) => setTimeout(r, ms));
-  const parar = (r) => r.ok || r.erro || /já está|já colocou|não tem nenhuma campanha|só dá pra/i.test(r.mensagem || '');
+  const parar = (r) => r.ok || r.erro || r.musica || /já está|já colocou|não tem nenhuma campanha|só dá pra/i.test(r.mensagem || '');
   let r = null;
   for (const ms of [30000, 120000]) {
     await espera(ms);
@@ -518,6 +609,12 @@ async function virarDepoisDePublicar(client, results, pasta) {
   if (r && r.ok) {
     await marcarStatus(client, pasta, { status: 'ok', campanha: r.campanha, anuncioNome: r.anuncioNome }).catch(() => {});
     avisarAdmin(`📢 ${client}: postagem virou anúncio pela caixinha da postagem: "${r.anuncioNome}" na campanha "${r.campanha}".${r.pausado ? ` Pausado: "${r.pausado.nome}".` : ''} ${r.link || ''}`).catch(() => {});
+  } else if (r && r.musica) {
+    // Música que não pode ir para anúncio: o cliente escolhe no painel Virar anúncio
+    // (sem a música / trocar a música / não anunciar). Franklin, 04/12/2026.
+    await marcarStatus(client, pasta, { status: 'erro', musica: true, mensagem: 'o Meta não deixa anunciar esse vídeo por causa da música (direitos autorais). Abra "Virar anúncio" e escolha: anunciar sem a música, trocar a música ou não anunciar.' }).catch(() => {});
+    await gravarLog({ client, at: new Date().toISOString(), dia: hojeBR(), ok: false, musica: true, mediaId: ig ? ig.postId : undefined, fbPostId: ig ? undefined : fbIds[0], pasta, erro: 'música proibida em anúncio' }).catch(() => {});
+    avisarAdmin(`🎵 ${client}: a postagem saiu, mas o Meta recusou o anúncio por causa da MÚSICA. O cliente foi avisado para escolher no painel Virar anúncio (pedido ${pasta || '-'}, ${origem}).`).catch(() => {});
   } else {
     await marcarStatus(client, pasta, { status: 'erro', mensagem: (r && r.mensagem) || 'Não deu para criar o anúncio agora.' }).catch(() => {});
     await gravarLog({ client, at: new Date().toISOString(), dia: hojeBR(), ok: false, mediaId: ig ? ig.postId : undefined, fbPostId: ig ? undefined : fbIds[0], pasta, erro: (r && r.mensagem) || 'falhou' }).catch(() => {});
@@ -526,4 +623,4 @@ async function virarDepoisDePublicar(client, results, pasta) {
   return r;
 }
 
-module.exports = { listarPostagens, listarPostagensFacebook, virarAnuncio, virarAnuncioFacebook, virarDepoisDePublicar, anuncioSemPostar, historico, lerStatus, _interno: { escolherDestino, contexto, custo, nomeComData } };
+module.exports = { musicasLiberadas, ehErroMusica, listarPostagens, listarPostagensFacebook, virarAnuncio, virarAnuncioFacebook, virarDepoisDePublicar, anuncioSemPostar, historico, lerStatus, _interno: { escolherDestino, contexto, custo, nomeComData } };
