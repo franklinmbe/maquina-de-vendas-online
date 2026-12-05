@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caderno de Fiado</title>
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--line:#2a2f3a;--txt:#eef1f6;--sub:#9aa3b2;--verde:#35d07f;--amar:#ffd60a;--azul:#3483fa;--verm:#ff6b6b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:0 14px 60px}
+  .hero{max-width:900px;margin:0 auto;padding:28px 0 10px;text-align:center}
+  .badge{display:inline-block;border:1.5px solid var(--amar);color:var(--amar);border-radius:999px;padding:4px 12px;font-size:.8rem;font-weight:800;letter-spacing:.04em}
+  .hero .ic{font-size:2.8rem;filter:drop-shadow(0 0 12px rgba(255,214,10,.55));margin:10px 0 0}
+  h1{margin:6px 0 4px;font-size:1.9rem;color:#fff;text-shadow:0 0 14px rgba(255,214,10,.5)}
+  .hero p{color:var(--sub);margin:0 auto;max-width:620px}
+  .box{max-width:900px;margin:18px auto;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px}
+  .box h2{margin:0 0 10px;font-size:1.15rem}
+  label{display:block;font-size:.85rem;color:var(--sub);margin:10px 0 4px}
+  input{width:100%;background:#0f1218;color:var(--txt);border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit}
+  .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .linha{display:grid;grid-template-columns:2fr 1fr auto;gap:8px;align-items:end;margin-top:8px}
+  .linha.parc{grid-template-columns:1.2fr 1fr auto}
+  .x{background:none;border:0;color:var(--verm);font-size:1.2rem;cursor:pointer;padding:8px}
+  .btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:12px;padding:11px 16px;font:800 .95rem system-ui,sans-serif;cursor:pointer}
+  .b-verde{background:var(--verde);color:#08210f}.b-sec{background:#252a35;color:var(--txt)}.b-amar{background:var(--amar);color:#2b2300}.b-verm{background:transparent;border:1.5px solid var(--verm);color:var(--verm)}
+  .mini{padding:6px 10px;font-size:.8rem;border-radius:9px}
+  .acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:900px;margin:14px auto 0}
+  .resumo div{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+  .resumo b{display:block;font-size:1.35rem}.resumo span{color:var(--sub);font-size:.8rem}
+  .conta{border:1.5px solid var(--amar);border-radius:16px;padding:14px;margin-top:14px;background:#14171d}
+  .conta.quitada{border-color:var(--verde);opacity:.8}
+  .topo{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+  .nome{font-size:1.2rem;font-weight:900}.local{color:var(--sub);font-size:.9rem}
+  .saldo{font-weight:900;font-size:1.1rem;color:var(--amar)}.quitada .saldo{color:var(--verde)}
+  table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+  th,td{border-bottom:1px solid var(--line);padding:7px 5px;text-align:left;vertical-align:middle}
+  th{color:var(--sub);font-size:.78rem;font-weight:700}
+  td input{padding:6px 8px;font-size:.9rem}
+  .tot td{font-weight:900;border-bottom:0}
+  .st{font-size:.8rem;font-weight:800;border-radius:8px;padding:3px 7px;white-space:nowrap}
+  .st.ok{background:rgba(53,208,127,.15);color:var(--verde)}.st.atr{background:rgba(255,107,107,.15);color:var(--verm)}.st.ab{background:rgba(255,214,10,.12);color:var(--amar)}
+  .sec{margin-top:12px;font-weight:800;font-size:.9rem;color:var(--sub)}
+  #login{display:none}
+  @media (max-width:640px){.g3{grid-template-columns:1fr}.resumo b{font-size:1.1rem}.esc{display:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <span class="badge">LOJA FÍSICA · CONTROLE</span>
+  <div class="ic">📒</div>
+  <h1>Caderno de Fiado</h1>
+  <p>Quem comprou fiado, o que levou, quanto deve e as datas combinadas pra pagar. Altere datas e valores quando quiser e anote cada pagamento recebido.</p>
+</div>
+
+<div class="box" id="login">
+  <h2>Entrar</h2>
+  <label>Senha de administrador</label>
+  <input type="password" id="senha" placeholder="Senha">
+  <div class="acoes"><button class="btn b-verde" id="entrar">Entrar</button></div>
+</div>
+
+<div id="app" style="display:none">
+  <div class="resumo">
+    <div><b id="r-receber">—</b><span>falta receber</span></div>
+    <div><b id="r-semana">—</b><span>vence nos próximos 7 dias</span></div>
+    <div><b id="r-atraso">—</b><span>atrasado</span></div>
+  </div>
+
+  <div class="acoes" style="max-width:900px;margin:14px auto 0"><button class="btn b-amar" id="novo">➕ Novo fiado</button></div>
+
+  <div class="box" id="form" style="display:none">
+    <h2 id="form-tit">Novo fiado</h2>
+    <div class="g3">
+      <div><label>Data da compra</label><input type="date" id="f-data"></div>
+      <div><label>Nome de quem comprou</label><input id="f-cliente" placeholder="Ex.: Aluno BRT"></div>
+      <div><label>De onde (academia, bairro...)</label><input id="f-local" placeholder="Ex.: Academia VIP Saúde"></div>
+    </div>
+    <div class="sec">🛒 Produtos</div>
+    <div id="f-itens"></div>
+    <button class="btn b-sec mini" style="margin-top:8px" id="add-item">+ produto</button>
+    <div class="sec">📅 Datas combinadas pra pagar</div>
+    <div id="f-parcelas"></div>
+    <div class="acoes" style="margin-top:8px">
+      <button class="btn b-sec mini" id="add-parc">+ data</button>
+      <button class="btn b-sec mini" id="dividir">Dividir em parcelas semanais</button>
+    </div>
+    <div class="acoes">
+      <button class="btn b-verde" id="salvar">Salvar</button>
+      <button class="btn b-sec" id="cancelar">Cancelar</button>
+    </div>
+  </div>
+
+  <div style="max-width:900px;margin:0 auto" id="lista"></div>
+</div>
+
+<script>
+const brl = (v) => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const hoje = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const br = (d) => d ? d.split('-').reverse().join('/') : '—';
+const SEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const semana = (d) => d ? SEM[new Date(d + 'T12:00:00').getDay()] : '';
+const maisDias = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+let cred = null, contas = [], editando = null;
+
+function getCred() {
+  try { return JSON.parse(localStorage.getItem('mvo_report_handoff') || localStorage.getItem('mvo_admin_session') || localStorage.getItem('mvo_session') || 'null'); } catch (e) { return null; }
+}
+async function api(body) {
+  const r = await fetch('/api/fiado', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...cred, ...body }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'falha');
+  return j;
+}
+const pagoDe = (c) => c.parcelas.reduce((s, p) => s + (p.pago != null ? p.pago : 0), 0);
+const saldoDe = (c) => Math.round((c.total - pagoDe(c)) * 100) / 100;
+
+function render() {
+  let receber = 0, semanaV = 0, atraso = 0;
+  const h = hoje(), lim = maisDias(h, 7);
+  contas.forEach((c) => {
+    const s = saldoDe(c); if (s > 0) receber += s;
+    c.parcelas.forEach((p) => { if (p.pago == null && p.venc) { if (p.venc < h) atraso += p.valor; else if (p.venc <= lim) semanaV += p.valor; } });
+  });
+  document.getElementById('r-receber').textContent = brl(receber);
+  document.getElementById('r-semana').textContent = brl(semanaV);
+  document.getElementById('r-atraso').textContent = brl(atraso);
+
+  const ord = contas.slice().sort((a, b) => (saldoDe(a) <= 0) - (saldoDe(b) <= 0) || b.data.localeCompare(a.data));
+  document.getElementById('lista').innerHTML = ord.map((c) => {
+    const s = saldoDe(c), quit = s <= 0;
+    const itens = c.itens.map((i) => `<tr><td>${br(c.data)}<span class="esc"> (${semana(c.data)})</span></td><td>${esc(c.cliente)}</td><td>${esc(i.produto)}</td><td>${brl(i.valor)}</td></tr>`).join('');
+    const parc = c.parcelas.map((p, k) => {
+      const st = p.pago != null ? `<span class="st ok">pago ${brl(p.pago)}${p.pagoEm ? ' em ' + br(p.pagoEm) : ''}</span>` : (p.venc && p.venc < h ? '<span class="st atr">atrasado</span>' : '<span class="st ab">a receber</span>');
+      return `<tr><td>${k + 1}ª</td>
+        <td><input type="date" value="${p.venc}" onchange="mudar('${c.id}',${k},'venc',this.value)"></td>
+        <td><input inputmode="decimal" value="${String(p.valor).replace('.', ',')}" onchange="mudar('${c.id}',${k},'valor',this.value)" style="max-width:100px"></td>
+        <td>${st}</td>
+        <td>${p.pago != null ? `<button class="btn b-sec mini" onclick="desfazer('${c.id}',${k})">Desfazer</button>` : `<button class="btn b-verde mini" onclick="receber('${c.id}',${k})">Recebi</button>`}</td></tr>`;
+    }).join('');
+    return `<div class="conta ${quit ? 'quitada' : ''}">
+      <div class="topo"><div><span class="nome">${esc(c.cliente)}</span> <span class="local">${esc(c.local)}</span></div>
+        <div class="saldo">${quit ? '✅ Quitado' + (s < 0 ? ' (pagou ' + brl(-s) + ' a mais)' : '') : 'Deve ' + brl(s)}</div></div>
+      <table><tr><th>Data</th><th>Nome</th><th>Produto</th><th>Valor</th></tr>${itens}
+        <tr class="tot"><td colspan="3">Total</td><td>${brl(c.total)}</td></tr></table>
+      <div class="sec">📅 Datas combinadas pra pagar</div>
+      <table><tr><th>#</th><th>Data</th><th>Valor</th><th>Situação</th><th></th></tr>${parc || '<tr><td colspan="5">Sem data combinada.</td></tr>'}
+        <tr class="tot"><td colspan="2">Já pagou</td><td colspan="3">${brl(pagoDe(c))}</td></tr></table>
+      <div class="acoes"><button class="btn b-sec mini" onclick="editar('${c.id}')">✏️ Alterar</button>
+        <button class="btn b-verm mini" onclick="apagar('${c.id}')">🗑️ Tirar do caderno</button></div>
+    </div>`;
+  }).join('') || '<div class="box">Nenhum fiado anotado. 🎉</div>';
+}
+
+async function carregar() { contas = (await api({ acao: 'listar' })).contas || []; render(); }
+async function salvarConta(c) { const j = await api({ acao: 'salvar', conta: c }); const i = contas.findIndex((x) => x.id === j.conta.id); if (i >= 0) contas[i] = j.conta; else contas.push(j.conta); render(); }
+
+async function mudar(id, k, campo, v) {
+  const c = JSON.parse(JSON.stringify(contas.find((x) => x.id === id)));
+  c.parcelas[k][campo] = campo === 'valor' ? Number(String(v).replace(',', '.')) || 0 : v;
+  try { await salvarConta(c); } catch (e) { alert(e.message); }
+}
+async function receber(id, k) {
+  const c = JSON.parse(JSON.stringify(contas.find((x) => x.id === id)));
+  const v = prompt('Quanto ' + c.cliente + ' pagou? (pode ser menos ou mais que o combinado)', String(c.parcelas[k].valor).replace('.', ','));
+  if (v == null) return;
+  const n = Number(String(v).replace(',', '.'));
+  if (!Number.isFinite(n) || n < 0) return alert('Valor inválido');
+  c.parcelas[k].pago = n; c.parcelas[k].pagoEm = hoje();
+  try { await salvarConta(c); } catch (e) { alert(e.message); }
+}
+async function desfazer(id, k) {
+  const c = JSON.parse(JSON.stringify(contas.find((x) => x.id === id)));
+  c.parcelas[k].pago = null; c.parcelas[k].pagoEm = '';
+  try { await salvarConta(c); } catch (e) { alert(e.message); }
+}
+async function apagar(id) {
+  const c = contas.find((x) => x.id === id);
+  if (!confirm('Tirar o fiado de ' + c.cliente + ' do caderno?' + (saldoDe(c) > 0 ? '\n\nAtenção: ainda deve ' + brl(saldoDe(c)) + '.' : ''))) return;
+  try { await api({ acao: 'apagar', id }); contas = contas.filter((x) => x.id !== id); render(); } catch (e) { alert(e.message); }
+}
+
+function linhaItem(v = {}) {
+  const d = document.createElement('div'); d.className = 'linha';
+  d.innerHTML = `<input class="ip" placeholder="Produto" value="${esc(v.produto)}"><input class="iv" inputmode="decimal" placeholder="Valor (R$)" value="${v.valor != null ? String(v.valor).replace('.', ',') : ''}"><button class="x" title="Tirar">✕</button>`;
+  d.querySelector('.x').onclick = () => d.remove();
+  document.getElementById('f-itens').appendChild(d);
+}
+function linhaParc(v = {}) {
+  const d = document.createElement('div'); d.className = 'linha parc'; d.dataset.id = v.id || ''; d.dataset.pago = v.pago != null ? v.pago : ''; d.dataset.pagoEm = v.pagoEm || '';
+  d.innerHTML = `<input type="date" class="pv" value="${v.venc || ''}"><input class="pl" inputmode="decimal" placeholder="Valor (R$)" value="${v.valor != null ? String(v.valor).replace('.', ',') : ''}"><button class="x" title="Tirar">✕</button>`;
+  d.querySelector('.x').onclick = () => d.remove();
+  document.getElementById('f-parcelas').appendChild(d);
+}
+const nVal = (v) => Number(String(v).replace(',', '.')) || 0;
+function abrirForm(c) {
+  editando = c ? c.id : null;
+  document.getElementById('form-tit').textContent = c ? 'Alterar fiado de ' + c.cliente : 'Novo fiado';
+  document.getElementById('f-data').value = c ? c.data : hoje();
+  document.getElementById('f-cliente').value = c ? c.cliente : '';
+  document.getElementById('f-local').value = c ? c.local : '';
+  document.getElementById('f-itens').innerHTML = ''; document.getElementById('f-parcelas').innerHTML = '';
+  (c ? c.itens : [{}]).forEach(linhaItem);
+  (c ? c.parcelas : []).forEach(linhaParc);
+  document.getElementById('form').style.display = '';
+  document.getElementById('form').scrollIntoView({ behavior: 'smooth' });
+}
+function editar(id) { abrirForm(contas.find((x) => x.id === id)); }
+document.getElementById('novo').onclick = () => abrirForm(null);
+document.getElementById('cancelar').onclick = () => { document.getElementById('form').style.display = 'none'; };
+document.getElementById('add-item').onclick = () => linhaItem();
+document.getElementById('add-parc').onclick = () => linhaParc();
+document.getElementById('dividir').onclick = () => {
+  const total = [...document.querySelectorAll('#f-itens .iv')].reduce((s, i) => s + nVal(i.value), 0);
+  const n = Number(prompt('Em quantas semanas?', '4'));
+  if (!n || n < 1) return;
+  const base = document.getElementById('f-data').value || hoje();
+  const v = Math.round(total / n * 100) / 100;
+  document.getElementById('f-parcelas').innerHTML = '';
+  for (let k = 1; k <= n; k++) linhaParc({ venc: maisDias(base, 7 * k), valor: k === n ? Math.round((total - v * (n - 1)) * 100) / 100 : v });
+};
+document.getElementById('salvar').onclick = async () => {
+  const conta = {
+    id: editando || undefined,
+    data: document.getElementById('f-data').value,
+    cliente: document.getElementById('f-cliente').value,
+    local: document.getElementById('f-local').value,
+    itens: [...document.querySelectorAll('#f-itens .linha')].map((d) => ({ produto: d.querySelector('.ip').value, valor: nVal(d.querySelector('.iv').value) })),
+    parcelas: [...document.querySelectorAll('#f-parcelas .linha')].map((d) => ({ id: d.dataset.id, venc: d.querySelector('.pv').value, valor: nVal(d.querySelector('.pl').value), pago: d.dataset.pago === '' ? null : Number(d.dataset.pago), pagoEm: d.dataset.pagoEm })),
+  };
+  try { await salvarConta(conta); document.getElementById('form').style.display = 'none'; } catch (e) { alert(e.message); }
+};
+
+async function iniciar() {
+  try { await carregar(); document.getElementById('login').style.display = 'none'; document.getElementById('app').style.display = ''; }
+  catch (e) { document.getElementById('login').style.display = ''; document.getElementById('app').style.display = 'none'; }
+}
+document.getElementById('entrar').onclick = () => { cred = { passphrase: document.getElementById('senha').value }; iniciar(); };
+cred = getCred();
+if (cred) iniciar(); else document.getElementById('login').style.display = '';
+</script>
+</body>
+</html>
