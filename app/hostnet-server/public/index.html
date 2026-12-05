@@ -2854,6 +2854,11 @@
           <svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM9 20v-6h6v6"/></svg>
           <span class="tile-name">Painel da loja</span><span class="tile-sub">produtos, pedidos, estoque</span>
         </a>
+        <!-- Caderno de Fiado (Franklin, 04/12/2026): fica AQUI, no controle da loja (só aqui, sem repetir na Área administrativa). -->
+        <a class="tile" href="/caderno-fiado.html" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M4 7h4M4 12h4M4 17h4M10 8h6M10 12h6"/></svg>
+          <span class="tile-name">📒 Caderno de Fiado</span><span class="tile-sub">quem deve, quanto e quando paga</span>
+        </a>
         <!-- "Ver a loja" cai direto nos produtos (/loja/); o site inteiro é outro botão (Franklin, 2026-11-23). -->
         <a class="tile" href="https://maquinadevendasonline.com.br/loja/" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7zM9 7a3 3 0 0 1 6 0"/></svg>
@@ -6541,8 +6546,6 @@
             { id: 'cnpj', icon: 'cnpj', name: 'Obrigações CNPJ / MEI', sub: 'pendências na Receita', admin: true },
             { id: 'impostos', icon: 'cnpj', name: 'Tributos e Impostos', sub: 'impostos, encargos e taxas da operação', admin: true },
             { id: 'recibos', icon: 'extrato', name: 'Recibos de Venda', sub: 'recibo do estoque próprio + controle de vendas', admin: true },
-            // Franklin, 04/12/2026: quem comprou fiado na loja física e as datas de pagar.
-            { id: 'fiado', icon: 'extrato', name: 'Caderno de Fiado', sub: 'quem deve, quanto e quando paga', admin: true },
             { id: 'playstore', icon: 'recursos', name: 'Projeto Play Store', sub: 'passo a passo para vender o app', admin: true },
             { id: 'pendentes', icon: 'pendentes', name: 'Tarefas pendentes', sub: 'o que falta fazer', admin: true },
             { id: 'trafego', icon: 'trafego', name: 'Fluxo 2 — todos os clientes', sub: 'tráfego dia a dia', admin: true },
@@ -6581,7 +6584,7 @@
       const GRUPO = { 'pedidos-cadastro': 'clientes', liberar: 'clientes', clientes: 'clientes', completo: 'clientes', cerebros: 'clientes',
         painel: 'empresa', extrato: 'empresa', recursos: 'empresa', pilares: 'empresa', cnpj: 'empresa', impostos: 'empresa', recibos: 'empresa', playstore: 'empresa', planos: 'empresa', links: 'empresa', 'treinamento-mvo': 'empresa',
         tarefas: 'operacao', fluxos: 'operacao', pendentes: 'operacao', 'config-globais': 'operacao', 'redes-cadastradas': 'operacao', trafego: 'operacao', 'virar-anuncio': 'clientes', 'minha-campanha': 'clientes', 'criar-campanha': 'clientes', 'mapa-cerebro': 'operacao',
-        'loja-admin': 'loja', loja: 'loja', fiado: 'loja', fornecedores: 'loja', afiliados: 'loja', 'estudo-remakes': 'estudos', 'custos-remakes': 'estudos' };
+        'loja-admin': 'loja', loja: 'loja', fornecedores: 'loja', afiliados: 'loja', 'estudo-remakes': 'estudos', 'custos-remakes': 'estudos' };
       const GRUPO_CLIENTE = { completo: 'anuncios', trafego: 'anuncios', 'virar-anuncio': 'anuncios', 'minha-campanha': 'anuncios', 'criar-campanha': 'anuncios',
         'meu-painel': 'empresa', recursos: 'empresa', planos: 'empresa', 'treinamento-mvo': 'empresa', marca: 'empresa', loja: 'empresa',
         pilares: 'operacao', 'meu-cerebro': 'operacao' };
@@ -6743,7 +6746,6 @@
       cnpj: '/obrigacoes-cnpj.html',
       impostos: '/impostos.html',
       recibos: '/recibos.html',
-      fiado: '/caderno-fiado.html',
       playstore: '/play-store.html',
       pendentes: '/fluxos.html#pendencias',
       cerebros: '/mapa-cerebro.html?modo=usuario',
