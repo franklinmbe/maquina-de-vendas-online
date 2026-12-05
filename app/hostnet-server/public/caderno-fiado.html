@@ -41,6 +41,12 @@
   .st{font-size:.8rem;font-weight:800;border-radius:8px;padding:3px 7px;white-space:nowrap}
   .st.ok{background:rgba(53,208,127,.15);color:var(--verde)}.st.atr{background:rgba(255,107,107,.15);color:var(--verm)}.st.ab{background:rgba(255,214,10,.12);color:var(--amar)}
   .sec{margin-top:12px;font-weight:800;font-size:.9rem;color:var(--sub)}
+  .pr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+  .pr .pn{font-weight:900;min-width:26px}
+  .pr input[type=date]{flex:1 1 150px;width:auto;padding:6px 8px}
+  .pr input.pvl{width:90px;padding:6px 8px}
+  .pst{display:flex;flex:1 1 100%;gap:8px;align-items:center;justify-content:space-between}
+  .pag{display:flex;justify-content:space-between;font-weight:900;padding-top:8px}
   #login{display:none}
   @media (max-width:640px){.g3{grid-template-columns:1fr}.resumo b{font-size:1.1rem}.esc{display:none}}
 </style>
@@ -133,11 +139,10 @@ function render() {
     const itens = c.itens.map((i) => `<tr><td>${br(c.data)}<span class="esc"> (${semana(c.data)})</span></td><td>${esc(c.cliente)}</td><td>${esc(i.produto)}</td><td>${brl(i.valor)}</td></tr>`).join('');
     const parc = c.parcelas.map((p, k) => {
       const st = p.pago != null ? `<span class="st ok">pago ${brl(p.pago)}${p.pagoEm ? ' em ' + br(p.pagoEm) : ''}</span>` : (p.venc && p.venc < h ? '<span class="st atr">atrasado</span>' : '<span class="st ab">a receber</span>');
-      return `<tr><td>${k + 1}ª</td>
-        <td><input type="date" value="${p.venc}" onchange="mudar('${c.id}',${k},'venc',this.value)"></td>
-        <td><input inputmode="decimal" value="${String(p.valor).replace('.', ',')}" onchange="mudar('${c.id}',${k},'valor',this.value)" style="max-width:100px"></td>
-        <td>${st}</td>
-        <td>${p.pago != null ? `<button class="btn b-sec mini" onclick="desfazer('${c.id}',${k})">Desfazer</button>` : `<button class="btn b-verde mini" onclick="receber('${c.id}',${k})">Recebi</button>`}</td></tr>`;
+      return `<div class="pr"><span class="pn">${k + 1}ª</span>
+        <input type="date" value="${p.venc}" onchange="mudar('${c.id}',${k},'venc',this.value)">
+        <input class="pvl" inputmode="decimal" value="${String(p.valor).replace('.', ',')}" onchange="mudar('${c.id}',${k},'valor',this.value)" title="Valor combinado">
+        <div class="pst">${st}${p.pago != null ? `<button class="btn b-sec mini" onclick="desfazer('${c.id}',${k})">Desfazer</button>` : `<button class="btn b-verde mini" onclick="receber('${c.id}',${k})">Recebi</button>`}</div></div>`;
     }).join('');
     return `<div class="conta ${quit ? 'quitada' : ''}">
       <div class="topo"><div><span class="nome">${esc(c.cliente)}</span> <span class="local">${esc(c.local)}</span></div>
@@ -145,8 +150,8 @@ function render() {
       <table><tr><th>Data</th><th>Nome</th><th>Produto</th><th>Valor</th></tr>${itens}
         <tr class="tot"><td colspan="3">Total</td><td>${brl(c.total)}</td></tr></table>
       <div class="sec">📅 Datas combinadas pra pagar</div>
-      <table><tr><th>#</th><th>Data</th><th>Valor</th><th>Situação</th><th></th></tr>${parc || '<tr><td colspan="5">Sem data combinada.</td></tr>'}
-        <tr class="tot"><td colspan="2">Já pagou</td><td colspan="3">${brl(pagoDe(c))}</td></tr></table>
+      ${parc || '<p class="local">Sem data combinada.</p>'}
+      <div class="pag"><span>Já pagou</span><span>${brl(pagoDe(c))}</span></div>
       <div class="acoes"><button class="btn b-sec mini" onclick="editar('${c.id}')">✏️ Alterar</button>
         <button class="btn b-verm mini" onclick="apagar('${c.id}')">🗑️ Tirar do caderno</button></div>
     </div>`;
