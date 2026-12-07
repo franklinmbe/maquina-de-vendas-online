@@ -1,0 +1,14 @@
+{
+  "formats": [
+    "post",
+    "reels",
+    "stories"
+  ],
+  "formatNetworks": {
+    "post": [],
+    "reels": [],
+    "stories": []
+  },
+  "virarAnuncio": true,
+  "somenteAnuncio": true
+}
