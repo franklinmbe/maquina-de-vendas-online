@@ -15,6 +15,7 @@ function popupResponseHtml({ ok, message }) {
 <p>${ok ? 'Google conectado! Pode fechar esta janela.' : `Erro: ${message || 'falha desconhecida'}`}</p>
 <script>
   if (window.opener) { window.opener.postMessage(${payload}, '*'); }
+  if (!window.opener) { /* aberto na mesma aba (iPhone): volta pro app */ document.body.insertAdjacentHTML('beforeend', '<p style="position:fixed;bottom:30px;left:0;right:0"><a href="/contas-conectadas.html" style="color:#7fd1ff;font-size:1.1rem">Voltar para o aplicativo</a></p>'); ${ok ? "setTimeout(function () { location.href = '/contas-conectadas.html'; }, 1500);" : ''} }
   ${ok ? 'setTimeout(function () { window.close(); }, 1500);' : ''}
 </script>
 </body></html>`;
