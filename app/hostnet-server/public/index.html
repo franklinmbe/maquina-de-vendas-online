@@ -7223,8 +7223,19 @@
       }
     });
 
+    // iPhone/Safari (Franklin, 2026-12-07): o Safari só deixa abrir janela no
+    // MESMO instante do toque. Antes a janela abria depois do fetch e era
+    // bloqueada em silêncio (Jaqueline Representante tocou ~30 vezes sem nada
+    // abrir). Agora a janela abre vazia no toque e recebe o endereço depois;
+    // se mesmo assim for bloqueada, o Facebook/Google abre na própria aba e a
+    // página de retorno traz o cliente de volta pro app.
     async function connectPlatform(platform) {
       statusEl.classList.add('show');
+      let popup = null;
+      try { popup = openCenteredPopup('', 'conectar-rede-social'); } catch { popup = null; }
+      if (popup) {
+        try { popup.document.write('<p style="font-family:sans-serif;text-align:center;margin-top:40vh">Abrindo…</p>'); } catch {}
+      }
       try {
         const response = await fetch(`/api/${platform}/oauth-start`, {
           method: 'POST',
@@ -7233,11 +7244,17 @@
         });
         const result = await response.json();
         if (!response.ok) {
+          if (popup) try { popup.close(); } catch {}
           log(`Erro ao iniciar conexão: ${result.error || 'falha desconhecida'}`);
           return;
         }
-        openCenteredPopup(result.url, 'conectar-rede-social');
+        if (popup && !popup.closed) {
+          popup.location.href = result.url;
+        } else {
+          window.location.href = result.url;
+        }
       } catch (error) {
+        if (popup) try { popup.close(); } catch {}
         log(`Erro ao iniciar conexão: ${error.message || error}`);
       }
     }
