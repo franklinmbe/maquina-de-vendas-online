@@ -1,0 +1,30 @@
+[
+  {
+    "channel": "facebook-stories",
+    "name": "Ales Lux Representante",
+    "file": "VID-20261207-WA0028.mp4",
+    "status": "ok",
+    "postId": "993286636843389"
+  },
+  {
+    "channel": "facebook",
+    "name": "Ales Lux Representante",
+    "file": "VID-20261207-WA0028.mp4",
+    "status": "ok",
+    "postId": "122116417863521115"
+  },
+  {
+    "channel": "instagram-stories",
+    "name": "alesluxrepresentantecomercial",
+    "file": "VID-20261207-WA0028.mp4",
+    "status": "ok",
+    "postId": "17900590689414533"
+  },
+  {
+    "channel": "instagram",
+    "name": "alesluxrepresentantecomercial",
+    "file": "VID-20261207-WA0028.mp4",
+    "status": "erro",
+    "error": "Instagram recusou o processamento da mídia"
+  }
+]
