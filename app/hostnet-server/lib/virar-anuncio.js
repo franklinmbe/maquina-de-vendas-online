@@ -263,12 +263,14 @@ async function virarAnuncioFacebook(user, postId, { teste = false, users, audio 
   if (ctx.erro) return { ok: false, ...ctx };
   postId = String(postId || '').replace(/[^\d_]/g, '');
   if (!postId) return { ok: false, mensagem: 'Escolha uma postagem.' };
+  // Id sem o número da Página na frente (ex.: Reels publicado pelo app) a Meta recusa (#12); completa com pageId_.
+  if (!postId.includes('_')) postId = `${ctx.pageId}_${postId}`;
   const p = await graph('GET', `/${postId}`, { fields: 'id,message,full_picture,permalink_url,from,attachments{media_type,media,target,subattachments.limit(1){media_type,media,target}}' }, ctx.pageToken).catch(() => null);
   if (!p || (p.from && String(p.from.id) !== String(ctx.pageId))) return { ok: false, mensagem: 'Essa postagem não é da sua Página.' };
   if (ctx.soPostsDoApp && !fbEhDoCliente(await postsFbDoCliente(ctx.client), p)) {
     return { ok: false, mensagem: 'Só dá pra virar anúncio as postagens que você mandou pelo aplicativo.' };
   }
-  if (!teste && (await lerLog()).some((l) => l.client === user.client && l.ok && !l.teste && String(l.fbPostId) === postId)) {
+  if (!teste && (await lerLog()).some((l) => l.client === user.client && l.ok && !l.teste && l.fbPostId && String(l.fbPostId).split('_').pop() === postId.split('_').pop())) {
     return { ok: false, mensagem: 'Essa postagem já está nos seus anúncios.' };
   }
   const m = midiaDoPostFb(p);
