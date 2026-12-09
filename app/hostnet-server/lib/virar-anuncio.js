@@ -124,6 +124,7 @@ function hojeBR() {
 
 function nomeComData(nome) {
   const d = hojeBR();
+  nome = String(nome || '').replace(/\s*[—–-]\s*C[óo]pia(\s*\d+)?\s*$/i, '').trim(); // regra: nunca "— Cópia" no nome
   return /\d{2}-\d{2}-\d{4}/.test(nome) ? nome.replace(/\d{2}-\d{2}-\d{4}/, d) : `${nome} ${d}`;
 }
 
