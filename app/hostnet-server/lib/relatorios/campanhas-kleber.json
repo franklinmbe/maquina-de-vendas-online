@@ -1,11 +1,11 @@
 {
-  "atualizadoEm": "2026-12-09",
+  "atualizadoEm": "2026-12-10",
   "conta": "1015471806745415",
   "fonte": "Conta de anúncios do Kleber, lida pelo Claude pela API da Meta. Resultado = conversa por mensagem iniciada no WhatsApp.",
   "vendedores": [],
   "periodos": {
     "7": {
-      "rotulo": "Últimos 7 dias (02/12 a 08/12/2026)",
+      "rotulo": "Últimos 7 dias (03/12 a 09/12/2026)",
       "campanhas": [
         {
           "nome": "Vendas P.A.M.D 10-10-2025",
@@ -103,7 +103,7 @@
       ]
     },
     "15": {
-      "rotulo": "Últimos 15 dias (24/11 a 08/12/2026)",
+      "rotulo": "Últimos 15 dias (25/11 a 09/12/2026)",
       "campanhas": [
         {
           "nome": "Vendas P.A.M.D 10-10-2025",
@@ -129,7 +129,7 @@
       }
     },
     "30": {
-      "rotulo": "Últimos 30 dias (09/11 a 08/12/2026)",
+      "rotulo": "Últimos 30 dias (10/11 a 09/12/2026)",
       "campanhas": [
         {
           "nome": "Vendas P.A.M.D 10-10-2025",
@@ -142,24 +142,24 @@
         {
           "nome": "Engajamento P.A.M.D 2KM 05-02-2026",
           "curto": "Engajamento",
-          "conversas": 126,
+          "conversas": 125,
           "gasto": 400.41,
-          "custo": 3.18,
+          "custo": 3.2,
           "alcance": 13205
         }
       ],
       "total": {
-        "conversas": 239,
+        "conversas": 238,
         "gasto": 790.65,
-        "custo": 3.31
+        "custo": 3.32
       }
     }
   },
   "sugestoes": [
     {
-      "quem": "Leitura de 09/12",
+      "quem": "Leitura de 10/12",
       "titulo": "Custo da conversa nos últimos 7 dias",
-      "texto": "Nos últimos 7 dias cada conversa custou R$ 2,93 (90 conversas, R$ 263,54 gastos); nos últimos 30 dias foi R$ 3,31 (239 conversas). Na semana, Vendas ficou em R$ 2,79 e Engajamento em R$ 3,08: a semana foi mais barata que o mês."
+      "texto": "Nos últimos 7 dias cada conversa custou R$ 2,93 (90 conversas, R$ 263,54 gastos); nos últimos 30 dias foi R$ 3,32 (238 conversas). Na semana, Vendas ficou em R$ 2,79 e Engajamento em R$ 3,08: a semana foi mais barata que o mês."
     },
     {
       "quem": "Destaques",
