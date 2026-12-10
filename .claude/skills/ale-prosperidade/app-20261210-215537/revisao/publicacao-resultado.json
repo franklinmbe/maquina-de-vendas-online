@@ -1,0 +1,35 @@
+[
+  {
+    "channel": "facebook",
+    "name": "Ales Lux Representante",
+    "file": "VID_20261210_134722_085.mp4",
+    "status": "ok",
+    "postId": "122117110653521115"
+  },
+  {
+    "channel": "facebook-stories",
+    "name": "Ales Lux Representante",
+    "file": "VID_20261210_134722_085.mp4",
+    "status": "ok",
+    "postId": "2305650956668000"
+  },
+  {
+    "channel": "instagram-stories",
+    "name": "alesluxrepresentantecomercial",
+    "file": "VID_20261210_134722_085.mp4",
+    "status": "ok",
+    "postId": "18125912105601623"
+  },
+  {
+    "channel": "instagram",
+    "name": "alesluxrepresentantecomercial",
+    "file": "VID_20261210_134722_085.mp4",
+    "status": "ok",
+    "postId": "18145719529615690"
+  },
+  {
+    "channel": "meta-ads",
+    "name": "Meta Ads",
+    "status": "pendente"
+  }
+]
