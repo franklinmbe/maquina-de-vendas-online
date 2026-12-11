@@ -123,18 +123,24 @@
   <p class="small">👀 O que os clientes veem é outra página: <a href="/conheca/atendente-whatsapp.html">Atendente de WhatsApp (em breve)</a>.</p>
 
   <div class="status-banner">
-    <div class="tag">Onde estamos · atualizado em 08/11/2026</div>
+    <div class="tag">Onde estamos · atualizado em 11/12/2026</div>
+    <p><b>Decidido em 11/12 (nosso teste):</b> um atendente só, no WhatsApp do Franklin, <b>21 99905-9608</b>, em coexistência (o WhatsApp Business continua no celular). Ele atende os três negócios: <b>Máquina de Vendas</b> (planos do app), <b>loja</b> (produtos do site) e <b>Academia VIP Saúde</b> (app e mensalidade). Primeiro descobre o assunto, depois manda o link certo. Os anúncios do Meta, TikTok, Google e YouTube levam todos para esse número. Instagram Direct e Messenger entram depois, no mesmo robô.</p>
+    <p><b>Pessoal fica fora (11/12):</b> amigos, família e clientes antigos vão para a lista de contatos que o robô não atende (importada de uma vez). E o robô passa a perceber sozinho quando a conversa é pessoal: não responde e avisa o Franklin. O Franklin entra em qualquer conversa pelo celular ou pelo painel, o robô para só nela, e o botão "Devolver para a IA" faz ele voltar.</p>
     <p><b>Decidido:</b> vamos construir o nosso próprio atendente dentro do app, usando o WhatsApp oficial da Meta. O primeiro teste é na nossa agência, sem nenhum cliente real.</p>
     <p><b>O que descobri olhando o nosso código:</b> o app já tem a entrada do WhatsApp oficial pronta, feita em setembro. Ela recebe e envia texto, mas nunca foi ligada no servidor, e o robô que está lá só consulta status de ficha, sem IA. A conversa inteligente é o que falta construir.</p>
     <p><b>Também definido:</b> cada empresa terá um <a href="#painel">dashboard</a> para acompanhar os atendimentos e treinar o robô. O atendente poderá <a href="#compra">enviar links</a>, e a empresa decide se a compra termina no site ou com um vendedor.</p>
     <p><b>Cobrança definida em 08/11:</b> R$ 100 por mês a mais, em qualquer plano, com até 12.000 respostas. Passou disso, R$ 0,02 por resposta, de forma automática. O WhatsApp o empresário paga direto à Meta. Detalhes nas seções <a href="#custos">11</a> e <a href="#vender">12</a>.</p>
     <p><b>Treinamento definido em 08/11:</b> quem treina é o próprio cliente, pelo app, com a ajuda do robô de suporte. Se ele preferir, nós montamos por R$ 500, uma vez só. O serviço já aparece nos planos, marcado "em breve".</p>
     <div class="next"><b>Sistema construído, falta só o telefone.</b> O <a href="/atendente-painel.html">Painel do Atendente</a> já treina e testa com a IA de verdade, por enquanto só para o administrador. Nenhum WhatsApp foi ligado, e os clientes ainda não têm acesso ao painel.
-      <br><br><b>Continuar em 09/11:</b>
+      <br><br><b>Próximo, com o Franklin no computador (12/12):</b>
       <ol style="margin:6px 0 0">
-        <li>Validar o certificado digital por vídeo (a identidade nova já saiu).</li>
-        <li>Mostrar ao dono da RJ Inox a <a href="/conheca/atendente-whatsapp.html">página do serviço</a> e a <a href="/atendente-painel-demo.html">demonstração do painel</a>, só para ele conhecer. Nada é ligado nem testado com ele.</li>
-        <li>Teste com o número da Meta, feito por nós, por último: criar o app da Meta, com o Franklin entrando na conta, e conversar com o robô pelo telefone dele.</li>
+        <li>Criar o app da Meta só para o WhatsApp (o Franklin entra na conta; nunca o app que publica nas redes).</li>
+        <li>Ligar o 21 99905-9608 em coexistência (QR Code no WhatsApp Business do celular).</li>
+        <li>Ligar no servidor: chaves do WhatsApp, recepção das mensagens e eco do celular.</li>
+        <li>Aprovar na Meta a mensagem modelo de aviso.</li>
+        <li>Importar os contatos pessoais e antigos do Franklin para a lista "não atender".</li>
+        <li>Treinar o robô com os três negócios e os links (montado por nós a partir do que já está no app, o Franklin confere).</li>
+        <li>Testar de outro celular e só então ativar.</li>
       </ol>
       <br><b>Objetivo:</b> deixar o serviço disponível para todos os usuários do aplicativo. <b>Depois do teste:</b> limitar cada cliente à própria empresa e liberar o painel; colocar a cobrança dos R$ 100 e do excedente; aprovar a mensagem modelo do aviso aos vendedores; pedir a aprovação da Meta para a coexistência e a conexão feita pelo próprio cliente. Cada empresa, inclusive a RJ Inox se quiser, decide na conversa se usa número novo ou antigo. O texto para pedir a autorização ao dono da RJ Inox está <a href="#dono">mais abaixo</a>, para quando chegar a hora.</div>
   </div>
@@ -464,6 +470,7 @@
     <li><b>Só envia links cadastrados.</b> Nunca monta um endereço por conta própria.</li>
     <li><b>Pediu uma pessoa, chamou uma pessoa.</b> Vale em qualquer regra de compra.</li>
     <li><b>Não entra em negociação antiga, a não ser que a empresa escolha.</b> Em número que já tem clientes, o padrão é atender só conversas novas.</li>
+    <li><b>Assunto pessoal não é com ele.</b> Contato da lista "não atender" ou conversa que não é de negócio: o robô não responde e avisa o dono do número.</li>
     <li><b>Não finge ser humano.</b> Pode ter nome, mas diz que é assistente virtual se perguntarem.</li>
     <li><b>O humano manda.</b> Assumiu a conversa, a IA para na hora.</li>
     <li><b>Sem disparo em massa sem autorização.</b> Isso queima o número e custa caro.</li>
@@ -587,6 +594,7 @@ Se o teste ficar bom, conversamos sobre um número próprio e o valor do serviç
 
   <h2>Registro</h2>
   <div class="status-banner" style="border-color:var(--border);background:var(--panel)"><ul class="log">
+    <li><span class="d">11/12/2026</span><div>Franklin decidiu o nosso teste: um robô só, no 21 99905-9608 (coexistência), atendendo Máquina de Vendas, loja e Academia VIP Saúde. Anúncios de todas as plataformas apontam para esse número. Contatos pessoais e antigos ficam na lista "não atender", e o robô também deve perceber sozinho assunto pessoal, não responder e avisar. Ligação marcada para 12/12, com ele no computador.</div></li>
     <li><span class="d">08/11/2026</span><div>Franklin: em 09/11 o dono da RJ Inox só vai conhecer a página e a demonstração. O teste com telefone é nosso, para depois oferecer o serviço a todos os usuários. Número novo ou antigo se define na conversa com cada empresa.</div></li>
     <li><span class="d">08/11/2026</span><div>Fim do dia: tudo salvo. Sem certificado, um cliente já pode entrar com o número ligado por nós, na ligação comum. Antes de liberar para outros usuários, ainda faltam o teste com telefone, a separação do painel por empresa e a cobrança. Planos seguem como "Em breve".</div></li>
     <li><span class="d">08/11/2026</span><div>Construído o sistema real: atendente com IA, travas de link, preço e telefone, memória da conversa, rodízio, "Só conversas novas", coexistência preparada, webhook com assinatura e o Painel do Atendente. Falta só a parte do telefone, a pedido do Franklin. Ainda não feitos: cobrança automática do excedente, acesso dos clientes ao painel e conexão feita pelo próprio cliente.</div></li>
