@@ -1,170 +1,170 @@
 {
-  "atualizadoEm": "2026-12-11",
+  "atualizadoEm": "2026-12-12",
   "conta": "1015471806745415",
   "fonte": "Conta de anúncios do Kleber, lida pelo Claude pela API da Meta. Resultado = conversa por mensagem iniciada no WhatsApp.",
   "vendedores": [],
   "periodos": {
     "7": {
-      "rotulo": "Últimos 7 dias (04/12 a 10/12/2026)",
+      "rotulo": "Últimos 7 dias (05/12 a 11/12/2026)",
       "campanhas": [
         {
           "nome": "Vendas P.A.M.D 10-10-2025",
           "curto": "Vendas",
-          "conversas": 40,
-          "gasto": 99.7,
-          "custo": 2.49,
-          "alcance": 5708
+          "conversas": 37,
+          "gasto": 78.33,
+          "custo": 2.12,
+          "alcance": 4815
         },
         {
           "nome": "Engajamento P.A.M.D 2KM 05-02-2026",
           "curto": "Engajamento",
-          "conversas": 34,
-          "gasto": 99.44,
-          "custo": 2.92,
-          "alcance": 5046
+          "conversas": 31,
+          "gasto": 83.04,
+          "custo": 2.68,
+          "alcance": 4257
         }
       ],
       "total": {
-        "conversas": 74,
-        "gasto": 199.14,
-        "custo": 2.69
+        "conversas": 68,
+        "gasto": 161.37,
+        "custo": 2.37
       },
       "anuncios": [
         {
           "nome": "Engajamento P.ABERTO 17-04-2026",
           "ativo": true,
-          "conversas": 26,
-          "gasto": 61.29,
-          "custo": 2.36
+          "conversas": 22,
+          "gasto": 57.13,
+          "custo": 2.6
         },
         {
           "nome": "Vendas P.M.D 25-08-2026",
           "ativo": true,
-          "conversas": 22,
-          "gasto": 53.83,
-          "custo": 2.45
+          "conversas": 26,
+          "gasto": 53.07,
+          "custo": 2.04
         },
         {
           "nome": "Engajamento P.A.M.D 2KM 30-01-2026",
           "ativo": true,
-          "conversas": 5,
-          "gasto": 24.71,
-          "custo": 4.94
+          "conversas": 3,
+          "gasto": 16.09,
+          "custo": 5.36
         },
         {
           "nome": "Vendas P.A.M.D 30-01-2026",
           "ativo": true,
-          "conversas": 3,
-          "gasto": 13.09,
-          "custo": 4.36
+          "conversas": 4,
+          "gasto": 8.67,
+          "custo": 2.17
         },
         {
           "nome": "Vendas - Telha terracota foto 2026-10-15",
           "ativo": true,
-          "conversas": 6,
-          "gasto": 11.81,
-          "custo": 1.97
-        },
-        {
-          "nome": "Engajamento - Telha Eternit vídeo 21-10-2026",
-          "ativo": true,
-          "conversas": 0,
-          "gasto": 7.2,
-          "custo": 0
-        },
-        {
-          "nome": "Vendas P.M.D 13-05-2026",
-          "ativo": true,
           "conversas": 3,
-          "gasto": 6.98,
-          "custo": 2.33
-        },
-        {
-          "nome": "Vendas P.M.D 29-04-2026",
-          "ativo": true,
-          "conversas": 5,
-          "gasto": 6.07,
-          "custo": 1.21
+          "gasto": 4.82,
+          "custo": 1.61
         },
         {
           "nome": "Vendas - Telha Eternit vídeo 21-10-2026",
           "ativo": true,
           "conversas": 1,
-          "gasto": 4.54,
-          "custo": 4.54
+          "gasto": 4.1,
+          "custo": 4.1
         },
         {
-          "nome": "Engajamento P.A.M.D 13-11-2025",
+          "nome": "Engajamento - Telha Eternit vídeo 21-10-2026",
+          "ativo": true,
+          "conversas": 1,
+          "gasto": 3.25,
+          "custo": 3.25
+        },
+        {
+          "nome": "Engajamento - Telha terracota foto 2026-10-15",
+          "ativo": true,
+          "conversas": 3,
+          "gasto": 2.92,
+          "custo": 0.97
+        },
+        {
+          "nome": "Vendas P.M.D 13-05-2026",
           "ativo": true,
           "conversas": 0,
-          "gasto": 3.37,
+          "gasto": 2.85,
           "custo": 0
+        },
+        {
+          "nome": "Vendas P.M.D 29-04-2026",
+          "ativo": true,
+          "conversas": 3,
+          "gasto": 2.69,
+          "custo": 0.9
         }
       ]
     },
     "15": {
-      "rotulo": "Últimos 15 dias (26/11 a 10/12/2026)",
+      "rotulo": "Últimos 15 dias (27/11 a 11/12/2026)",
       "campanhas": [
         {
           "nome": "Vendas P.A.M.D 10-10-2025",
           "curto": "Vendas",
-          "conversas": 86,
-          "gasto": 259.27,
-          "custo": 3.01,
-          "alcance": 9906
+          "conversas": 98,
+          "gasto": 287.82,
+          "custo": 2.94,
+          "alcance": 10596
         },
         {
           "nome": "Engajamento P.A.M.D 2KM 05-02-2026",
           "curto": "Engajamento",
-          "conversas": 78,
-          "gasto": 267.81,
-          "custo": 3.43,
-          "alcance": 9832
+          "conversas": 89,
+          "gasto": 301.27,
+          "custo": 3.39,
+          "alcance": 10624
         }
       ],
       "total": {
-        "conversas": 164,
-        "gasto": 527.08,
-        "custo": 3.21
+        "conversas": 187,
+        "gasto": 589.09,
+        "custo": 3.15
       }
     },
     "30": {
-      "rotulo": "Últimos 30 dias (11/11 a 10/12/2026)",
+      "rotulo": "Últimos 30 dias (12/11 a 11/12/2026)",
       "campanhas": [
         {
           "nome": "Vendas P.A.M.D 10-10-2025",
           "curto": "Vendas",
-          "conversas": 113,
-          "gasto": 390.24,
-          "custo": 3.45,
-          "alcance": 14037
+          "conversas": 125,
+          "gasto": 418.79,
+          "custo": 3.35,
+          "alcance": 14622
         },
         {
           "nome": "Engajamento P.A.M.D 2KM 05-02-2026",
           "curto": "Engajamento",
-          "conversas": 125,
-          "gasto": 400.41,
-          "custo": 3.2,
-          "alcance": 13205
+          "conversas": 136,
+          "gasto": 433.87,
+          "custo": 3.19,
+          "alcance": 13938
         }
       ],
       "total": {
-        "conversas": 238,
-        "gasto": 790.65,
-        "custo": 3.32
+        "conversas": 261,
+        "gasto": 852.66,
+        "custo": 3.27
       }
     }
   },
   "sugestoes": [
     {
-      "quem": "Leitura de 11/12",
+      "quem": "Leitura de 12/12",
       "titulo": "Custo da conversa nos últimos 7 dias",
-      "texto": "Nos últimos 7 dias cada conversa custou R$ 2,69 (74 conversas, R$ 199,14 gastos); nos últimos 30 dias foi R$ 3,32 (238 conversas). Na semana, Vendas ficou em R$ 2,49 e Engajamento em R$ 2,92: a semana foi mais barata que o mês."
+      "texto": "Nos últimos 7 dias cada conversa custou R$ 2,37 (68 conversas, R$ 161,37 gastos); nos últimos 30 dias foi R$ 3,27 (261 conversas). Na semana, Vendas ficou em R$ 2,12 e Engajamento em R$ 2,68: a semana foi mais barata que o mês."
     },
     {
       "quem": "Destaques",
       "titulo": "Anúncios com conversa mais barata",
-      "texto": "Na última semana os mais baratos foram: Vendas P.M.D 29-04 (R$ 1,21, 5 conversas), Vendas Telha terracota foto (R$ 1,97, 6 conversas) e Engajamento P.ABERTO 17-04 (R$ 2,36, 26 conversas). O anúncio de Telha Eternit em vídeo (Engajamento) gastou R$ 7,20 e não trouxe conversa."
+      "texto": "Na última semana os mais baratos foram: Vendas P.M.D 29-04 (R$ 0,90, 3 conversas), Engajamento Telha terracota foto (R$ 0,97, 3 conversas) e Vendas Telha terracota foto (R$ 1,61, 3 conversas). São poucas conversas cada, mas vale observar."
     },
     {
       "quem": "Agenda",
