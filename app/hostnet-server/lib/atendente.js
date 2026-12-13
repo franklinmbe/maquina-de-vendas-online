@@ -386,7 +386,7 @@ async function processarCliente(ev) {
     registrar(c, 'cliente', msg);
     c.ultimoCliente = new Date().toISOString();
 
-    const antigo = estado.regras.alcance === 'novas' && ehContatoAntigo(estado, ev.from);
+    const antigo = estado.whatsapp.modo !== 'teste' && estado.regras.alcance === 'novas' && ehContatoAntigo(estado, ev.from);
     if (antigo && c.status === 'ia') {
       c.status = 'humano';
       c.etapa = 'Cliente antigo';
@@ -674,6 +674,12 @@ async function listaEmpresas() {
   return [...mapa.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
+// Acesso do número, só para uso interno do servidor.
+function acessoWhatsapp(estado) {
+  if (!estado.whatsapp || !estado.whatsapp.wabaId) throw new Error('Conecte o número primeiro.');
+  return { wabaId: estado.whatsapp.wabaId, accessToken: decryptToken(estado.whatsapp.accessToken) };
+}
+
 // Ligar o número (só com a senha mestra, no dia do teste do telefone).
 function conectarWhatsapp(estado, w) {
   if (!w || !w.phoneNumberId || !w.accessToken) throw new Error('Faltam phoneNumberId e accessToken.');
@@ -682,7 +688,7 @@ function conectarWhatsapp(estado, w) {
     wabaId: w.wabaId ? String(w.wabaId) : '',
     numero: w.numero ? String(w.numero) : '',
     accessToken: encryptToken(String(w.accessToken).trim()),
-    modo: w.modo === 'coexistencia' ? 'coexistencia' : 'comum',
+    modo: ['coexistencia', 'teste'].includes(w.modo) ? w.modo : 'comum',
     templateAviso: w.templateAviso ? String(w.templateAviso).trim() : '',
     templateIdioma: w.templateIdioma ? String(w.templateIdioma).trim() : 'pt_BR',
   };
@@ -690,6 +696,6 @@ function conectarWhatsapp(estado, w) {
 
 module.exports = {
   LIMITE_RESPOSTAS, VALOR_EXTRA, comEstado, ler, empresaDe, slug, visaoPublica, aplicarFicha, aplicarLinks, aplicarRegras, aplicarEquipe,
-  testar, responderComoHumano, gerarRascunho, listaEmpresas, conectarWhatsapp, processarWebhook, temEmpresaNoPayload, anotarDesconhecida,
+  testar, responderComoHumano, gerarRascunho, listaEmpresas, conectarWhatsapp, acessoWhatsapp, processarWebhook, temEmpresaNoPayload, anotarDesconhecida,
   limparResposta, ehContatoAntigo, sistemaDoAtendente, progresso,
 };

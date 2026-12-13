@@ -47,7 +47,7 @@ async function graph(caminho, { method = 'GET', token, params, json } = {}) {
 
 function statusPublico() {
   const c = lerConfig();
-  return { appId: c.appId || '', configId: c.configId || '', temChave: !!segredo(), webhook: !!c.webhookEm, pronto: !!(c.appId && c.configId && segredo() && c.webhookEm) };
+  return { appId: c.appId || '', configId: c.configId || '', temChave: !!segredo(), teste: !!c.teste, webhook: !!c.webhookEm, pronto: !!(c.appId && c.configId && segredo() && c.webhookEm) };
 }
 
 // Confere a chave na Meta e já registra a "portaria" (webhook) do app.
@@ -88,6 +88,33 @@ async function concluirConexao({ code, wabaId, phoneNumberId }) {
   return { accessToken: token, wabaId: waba, phoneNumberId: n.id, numero: n.display_phone_number || '', modo: n.is_on_biz_app ? 'coexistencia' : 'comum' };
 }
 
+// Número de teste que a Meta dá de graça (só fala com até 5 telefones
+// cadastrados lá). A chave gerada na Meta dura 1 dia: trocamos por uma de ~60.
+async function conectarTeste(chave) {
+  const c = lerConfig();
+  if (!c.teste || !c.appId || !segredo()) throw new Error('O número de teste ainda não foi configurado.');
+  const s = String(chave || '').trim();
+  if (!/^EAA[A-Za-z0-9]{40,}$/.test(s)) throw new Error('Essa chave não parece certa. Ela começa com EAA e é bem comprida.');
+  const { access_token: token } = await graph('oauth/access_token', { method: 'POST', params: { grant_type: 'fb_exchange_token', client_id: c.appId, client_secret: segredo(), fb_exchange_token: s } });
+  if (!token) throw new Error('A Meta não devolveu a autorização.');
+  const n = await graph(c.teste.phoneNumberId, { token, params: { fields: 'id,display_phone_number' } });
+  await graph(`${c.teste.wabaId}/subscribed_apps`, { method: 'POST', token });
+  return { accessToken: token, wabaId: c.teste.wabaId, phoneNumberId: n.id, numero: n.display_phone_number || '', modo: 'teste' };
+}
+
+// Modelos de mensagem (a Meta aprova cada um antes do uso).
+async function listarModelos({ accessToken, wabaId }) {
+  const { data = [] } = await graph(`${wabaId}/message_templates`, { token: accessToken, params: { fields: 'name,status,language,category,components', limit: '50' } });
+  return data.map((m) => ({ nome: m.name, situacao: m.status, idioma: m.language, texto: ((m.components || []).find((x) => x.type === 'BODY') || {}).text || '' }));
+}
+async function criarModelo({ accessToken, wabaId }, { nome, texto }) {
+  const name = String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60);
+  const text = String(texto || '').trim();
+  if (!name || !text) throw new Error('Escreva o nome e o texto do modelo.');
+  if (text.length > 1024) throw new Error('O texto pode ter até 1.024 letras.');
+  await graph(`${wabaId}/message_templates`, { method: 'POST', token: accessToken, json: { name, language: 'pt_BR', category: 'UTILITY', components: [{ type: 'BODY', text }] } });
+}
+
 // Pede a agenda e os números das conversas antigas (só na coexistência, uma
 // vez, em até 24 h). Guardamos só os telefones, nunca o texto das conversas.
 async function pedirSincronizacao({ accessToken, phoneNumberId }) {
@@ -103,4 +130,4 @@ async function pedirSincronizacao({ accessToken, phoneNumberId }) {
   return avisos;
 }
 
-module.exports = { lerConfig, gravarConfig, segredo, verifyToken, statusPublico, salvarChave, concluirConexao, pedirSincronizacao };
+module.exports = { lerConfig, gravarConfig, segredo, verifyToken, statusPublico, salvarChave, concluirConexao, conectarTeste, listarModelos, criarModelo, pedirSincronizacao };

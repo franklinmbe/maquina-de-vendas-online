@@ -95,6 +95,22 @@ module.exports = async function handler(req, res) {
         await salvar(() => ({ numero: w.numero, modo: w.modo, faltou }));
         return;
       }
+      case 'conectarTeste': {
+        const w = await Conexao.conectarTeste(body.chave);
+        await salvar((e) => {
+          if (e.whatsapp && e.whatsapp.modo !== 'teste') throw new Error('O número de verdade já está conectado.');
+          A.conectarWhatsapp(e, w);
+          e.ativo = false;
+        });
+        return;
+      }
+      case 'modelos':
+      case 'criarModelo': {
+        const acesso = A.acessoWhatsapp(A.ler(empresa) || {});
+        if (action === 'criarModelo') await Conexao.criarModelo(acesso, body);
+        res.json({ modelos: await Conexao.listarModelos(acesso) });
+        return;
+      }
       case 'ativar':
         await salvar((e) => {
           if (!e.whatsapp) throw new Error('Conecte o número antes de ativar o atendente.');
