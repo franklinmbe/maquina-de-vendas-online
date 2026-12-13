@@ -22,10 +22,11 @@
   </div>
   <div class="app-head">
     <div>
-      <h1>Atendente de WhatsApp</h1>
+      <h1 id="titulo">Atendente de WhatsApp</h1>
       <p id="nome-empresa"></p>
     </div>
-    <select class="emp" id="empresa" aria-label="Empresa"></select>
+    <select class="emp" id="empresa" aria-label="Escolha o cliente" hidden></select>
+    <a class="top-link" id="trocar" hidden></a>
   </div>
   <p class="empty" id="erro" hidden></p>
 
@@ -150,6 +151,10 @@
   const { esc, api: post, session, brl } = window.Charts;
   const params = new URLSearchParams(location.search);
   let empresa = params.get('empresa') || '';
+  // O atendente do admin tem entrada própria (?empresa=frank) e fica fora da
+  // lista de clientes (Franklin, 2026-12-13).
+  const MEU = 'frank';
+  const ehMeu = empresa === MEU;
   let E = null;
   let convAberta = params.get('conversa') || '';
   let simHist = [];
@@ -378,7 +383,14 @@
   $('empresa').addEventListener('change', (e) => { abrir(e.target.value).catch(fail); });
   (async function () {
     if (!session()) throw new Error('Entre no aplicativo com a conta de administrador para abrir este painel.');
-    const { empresas } = await post('/api/atendente', { action: 'empresas' });
+    const todas = (await post('/api/atendente', { action: 'empresas' })).empresas;
+    const empresas = todas.filter((x) => (x.empresa === MEU) === ehMeu);
+    if (!empresas.length) throw new Error('Nenhuma empresa encontrada.');
+    $('titulo').textContent = document.title = ehMeu ? 'Meu atendente' : 'Atendentes dos clientes';
+    $('empresa').hidden = ehMeu;
+    $('trocar').hidden = false;
+    $('trocar').textContent = ehMeu ? '👥 Atendentes dos clientes' : '🤖 Meu atendente';
+    $('trocar').href = ehMeu ? '/atendente-painel.html' : '/atendente-painel.html?empresa=' + MEU;
     if (!empresas.some((x) => x.empresa === empresa)) empresa = (empresas.find((x) => x.empresa === 'rjinox') || empresas[0]).empresa;
     $('empresa').innerHTML = empresas.map((x) => `<option value="${esc(x.empresa)}"${x.empresa === empresa ? ' selected' : ''}>${esc(x.nome)}</option>`).join('');
     await abrir(empresa);
