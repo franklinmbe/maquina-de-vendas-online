@@ -1,5 +1,6 @@
 const { resolveClient } = require('../lib/auth');
 const A = require('../lib/atendente');
+const Conexao = require('../lib/whatsapp-conexao');
 
 // Painel do Atendente de WhatsApp (ver lib/atendente.js). Por enquanto só o
 // admin entra (Franklin, 2026-11-08): os clientes veem a demonstração até o
@@ -30,6 +31,9 @@ module.exports = async function handler(req, res) {
 
     const empresas = await A.listaEmpresas();
     if (action === 'empresas') { res.json({ empresas }); return; }
+
+    if (action === 'conexao') { res.json(Conexao.statusPublico()); return; }
+    if (action === 'salvarChaveApp') { await Conexao.salvarChave(body.chave); res.json(Conexao.statusPublico()); return; }
 
     const empresa = A.slug(body.empresa);
     const item = empresas.find((x) => x.empresa === empresa);
@@ -77,6 +81,18 @@ module.exports = async function handler(req, res) {
           e.aprendido = [`${r.totalPedidos} pedidos no aplicativo`, ...r.aprendizado];
           return { rascunho: { usados: r.usados, totalPedidos: r.totalPedidos } };
         });
+        return;
+      }
+      case 'conectarNumero': {
+        // Termina desligado: o robô só responde depois do "ativar".
+        const w = await Conexao.concluirConexao(body);
+        await A.comEstado(empresa, item.nome, async (e) => {
+          A.conectarWhatsapp(e, w);
+          e.ativo = false;
+          if (w.modo === 'coexistencia') e.regras.alcance = 'novas';
+        });
+        const faltou = w.modo === 'coexistencia' ? await Conexao.pedirSincronizacao(w) : [];
+        await salvar(() => ({ numero: w.numero, modo: w.modo, faltou }));
         return;
       }
       case 'ativar':

@@ -5,9 +5,10 @@ const { sendMessage, extractInboundMessage } = require('../lib/whatsapp');
 const { buildReply } = require('../lib/whatsapp-agent');
 const crypto = require('crypto');
 const Atendente = require('../lib/atendente');
+const Conexao = require('../lib/whatsapp-conexao');
 
 function assinaturaValida(req) {
-  const segredo = process.env.WHATSAPP_APP_SECRET;
+  const segredo = Conexao.segredo();
   const recebida = String(req.headers['x-hub-signature-256'] || '');
   if (!segredo || !req.rawBody || !recebida) return false;
   const esperada = `sha256=${crypto.createHmac('sha256', segredo).update(req.rawBody).digest('hex')}`;
@@ -30,8 +31,8 @@ module.exports = async function handler(req, res) {
     if (
       mode === 'subscribe' &&
       token &&
-      process.env.WHATSAPP_VERIFY_TOKEN &&
-      token === process.env.WHATSAPP_VERIFY_TOKEN
+      Conexao.verifyToken() &&
+      token === Conexao.verifyToken()
     ) {
       res.status(200).send(challenge);
       return;

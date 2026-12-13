@@ -99,13 +99,15 @@ function comEstado(empresa, nome, fn) {
   return atual;
 }
 
-function empresaPorNumero(phoneNumberId) {
-  if (!phoneNumberId || !fs.existsSync(pasta())) return null;
+const empresaPorNumero = (id) => empresaPor('phoneNumberId', id);
+const empresaPorWaba = (id) => empresaPor('wabaId', id);
+function empresaPor(campo, id) {
+  if (!id || !fs.existsSync(pasta())) return null;
   for (const nome of fs.readdirSync(pasta())) {
     if (!nome.endsWith('.json')) continue;
     try {
       const e = JSON.parse(fs.readFileSync(path.join(pasta(), nome), 'utf-8'));
-      if (e.whatsapp && e.whatsapp.phoneNumberId === String(phoneNumberId)) return e.empresa;
+      if (e.whatsapp && e.whatsapp[campo] === String(id)) return e.empresa;
     } catch { /* arquivo ilegível não derruba o webhook */ }
   }
   return null;
@@ -280,12 +282,18 @@ function extrairEventos(payload) {
   for (const entry of (payload && payload.entry) || []) {
     for (const change of entry.changes || []) {
       const v = change.value || {};
+      if (change.field === 'account_update' && v.event === 'PARTNER_REMOVED') eventos.push({ tipo: 'desligado', wabaId: String(entry.id || '') });
       const phoneNumberId = v.metadata && v.metadata.phone_number_id;
       if (!phoneNumberId) continue;
       const nomes = {};
       for (const c of v.contacts || []) nomes[c.wa_id] = c.profile && c.profile.name;
       for (const m of v.messages || []) eventos.push({ tipo: 'cliente', phoneNumberId, from: m.from, nome: nomes[m.from] || '', id: m.id, mensagem: m });
       // Coexistência: o que a pessoa escreveu pelo WhatsApp Business do celular.
+      const telefones = [
+        ...(v.state_sync || []).filter((s) => s.type === 'contact' && s.action !== 'remove').map((s) => s.contact && s.contact.phone_number),
+        ...(v.history || []).flatMap((h) => (h.threads || []).map((t) => t.id)),
+      ].map(digitos).filter((d) => d.length >= 10 && d.length <= 15);
+      if (telefones.length) eventos.push({ tipo: 'contatos', phoneNumberId, telefones });
       for (const m of v.message_echoes || []) eventos.push({ tipo: 'eco', phoneNumberId, to: m.to, id: m.id, mensagem: m });
     }
   }
@@ -361,6 +369,9 @@ async function processarCliente(ev) {
     if (!estado.whatsapp || !estado.ativo) return { ignorado: 'inativo' };
     if (estado.processados.includes(ev.id)) return { ignorado: 'repetida' };
     estado.processados = [...estado.processados, ev.id].slice(-800);
+    // Na coexistência o dono já vê a mensagem no celular: contato da agenda não
+    // é lido, guardado nem avisado.
+    if (estado.whatsapp.modo === 'coexistencia' && !estado.conversas[ev.from] && estado.regras.alcance === 'novas' && ehContatoAntigo(estado, ev.from)) return { ignorado: 'contato-antigo' };
 
     let msg = '';
     try {
@@ -422,12 +433,39 @@ async function processarCliente(ev) {
   });
 }
 
+// Agenda e conversas antigas do celular: entram na lista "não atender". Depois
+// de ligado, contato novo salvo na agenda também entra.
+async function processarContatos(ev) {
+  const empresa = empresaPorNumero(ev.phoneNumberId);
+  if (!empresa) return { ignorado: 'sem-empresa' };
+  return comEstado(empresa, '', async (estado) => {
+    estado.regras.contatosAntigos = [...new Set([...(estado.regras.contatosAntigos || []), ...ev.telefones])].slice(0, 20000);
+    return { acao: 'contatos', total: estado.regras.contatosAntigos.length };
+  });
+}
+
+// O dono desligou a conexão pelo WhatsApp Business do celular.
+async function processarDesligado(ev) {
+  const empresa = empresaPorWaba(ev.wabaId);
+  if (!empresa) return { ignorado: 'sem-empresa' };
+  return comEstado(empresa, '', async (estado) => {
+    estado.whatsapp = null;
+    estado.ativo = false;
+    await avisarAdmin(`📴 Atendente (${estado.ficha.nome || empresa}): o número foi desconectado pelo celular.`);
+    return { acao: 'desligado' };
+  });
+}
+
 async function processarEco(ev) {
   const empresa = empresaPorNumero(ev.phoneNumberId);
   if (!empresa) return { ignorado: 'sem-empresa' };
   return comEstado(empresa, '', async (estado) => {
+    // Com o robô desligado, as conversas do dono não são guardadas.
+    if (!estado.ativo) return { ignorado: 'inativo' };
     if (estado.processados.includes(ev.id)) return { ignorado: 'repetida' };
     estado.processados = [...estado.processados, ev.id].slice(-800);
+    // Contato da agenda: conversa particular não entra no painel.
+    if (!estado.conversas[ev.to] && estado.regras.alcance === 'novas' && ehContatoAntigo(estado, ev.to)) return { ignorado: 'contato-antigo' };
     const c = conversaDe(estado, ev.to, '');
     const msg = ev.mensagem.type === 'text' ? texto(ev.mensagem.text && ev.mensagem.text.body, MAX_TEXTO) : '[mensagem enviada pelo WhatsApp Business]';
     registrar(c, 'humano', msg, 'WhatsApp Business');
@@ -441,7 +479,8 @@ async function processarWebhook(payload) {
   const resultados = [];
   for (const ev of extrairEventos(payload)) {
     try {
-      resultados.push(ev.tipo === 'eco' ? await processarEco(ev) : await processarCliente(ev));
+      const processar = { eco: processarEco, contatos: processarContatos, desligado: processarDesligado }[ev.tipo] || processarCliente;
+      resultados.push(await processar(ev));
     } catch (e) {
       console.error(`[atendente] falha ao processar mensagem: ${e.message}`);
     }
@@ -450,7 +489,7 @@ async function processarWebhook(payload) {
 }
 
 function temEmpresaNoPayload(payload) {
-  return extrairEventos(payload).some((ev) => empresaPorNumero(ev.phoneNumberId));
+  return extrairEventos(payload).some((ev) => (ev.tipo === 'desligado' ? empresaPorWaba(ev.wabaId) : empresaPorNumero(ev.phoneNumberId)));
 }
 
 // ---------- Painel ----------
@@ -481,6 +520,7 @@ function visaoPublica(estado) {
   return {
     ...resto,
     conectado: !!whatsapp,
+    numeroConectado: whatsapp ? whatsapp.numero || '' : '',
     modoConexao: whatsapp ? whatsapp.modo || 'comum' : null,
     conversas: Object.values(conversas)
       .sort((a, b) => new Date(b.msgs.at(-1)?.em || b.criadaEm) - new Date(a.msgs.at(-1)?.em || a.criadaEm))
@@ -639,6 +679,8 @@ function conectarWhatsapp(estado, w) {
   if (!w || !w.phoneNumberId || !w.accessToken) throw new Error('Faltam phoneNumberId e accessToken.');
   estado.whatsapp = {
     phoneNumberId: String(w.phoneNumberId).trim(),
+    wabaId: w.wabaId ? String(w.wabaId) : '',
+    numero: w.numero ? String(w.numero) : '',
     accessToken: encryptToken(String(w.accessToken).trim()),
     modo: w.modo === 'coexistencia' ? 'coexistencia' : 'comum',
     templateAviso: w.templateAviso ? String(w.templateAviso).trim() : '',

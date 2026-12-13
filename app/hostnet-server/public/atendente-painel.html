@@ -35,6 +35,7 @@
     <main id="main">
       <section class="tab" id="tab-visao" style="padding:0;border:0">
         <h2>Visão geral</h2>
+        <div class="panel" id="fone"></div>
         <div class="kpis" id="kpis"></div>
         <div class="panel"><div class="panel-head"><h3>Pessoas que chamaram por dia</h3></div><div id="chart-dias"></div><p class="empty" id="chart-vazio" hidden>Os números aparecem aqui quando o telefone for conectado.</p></div>
         <div class="panel">
@@ -260,13 +261,68 @@
     $('nome-empresa').textContent = E.ficha.nome || '';
     const v = E.visao;
     $('kpis').innerHTML = `<div class="kpi"><span>Pessoas que chamaram</span><b>${v.chamaram}</b><small>últimos 14 dias</small></div><div class="kpi"><span>Atendidas pela IA</span><b>${v.ia}</b><small>últimos 14 dias</small></div><div class="kpi"><span>Passadas ao vendedor</span><b>${v.vendedor}</b><small>últimos 14 dias</small></div><div class="kpi"><span>Treinamento</span><b>${E.progresso.pct}%</b><small>${E.progresso.feitos} de ${E.progresso.total} itens</small></div>`;
-    renderConversas(); renderLeads(); renderTreino(); renderLinks(); renderRegras(); renderEquipe(); renderConsumo(); drawVisao();
+    renderConversas(); renderLeads(); renderTreino(); renderLinks(); renderRegras(); renderEquipe(); renderConsumo(); renderFone(); drawVisao();
+  }
+
+  // ---------- Telefone ----------
+  let CX = null;
+  let sdk = false;
+  let sessaoWa = null;
+  let ocupado = '';
+  function carregarSdk() {
+    if (sdk || !CX || !CX.pronto || E.conectado) return;
+    sdk = true;
+    window.fbAsyncInit = () => { window.FB.init({ appId: CX.appId, autoLogAppEvents: false, xfbml: false, version: 'v23.0' }); renderFone(); };
+    const s = document.createElement('script');
+    s.src = 'https://connect.facebook.net/pt_BR/sdk.js';
+    s.async = true; s.crossOrigin = 'anonymous';
+    document.head.appendChild(s);
+  }
+  // A Meta avisa por aqui qual conta e qual número foram ligados.
+  window.addEventListener('message', (ev) => {
+    let host = '';
+    try { host = new URL(ev.origin).hostname; } catch (e) { return; }
+    if (host !== 'facebook.com' && !host.endsWith('.facebook.com')) return;
+    try {
+      const d = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data;
+      if (d && d.type === 'WA_EMBEDDED_SIGNUP') sessaoWa = d;
+    } catch (e) { /* outras mensagens do Facebook */ }
+  });
+  function conectarNumero() {
+    sessaoWa = null;
+    window.FB.login((resp) => {
+      const code = resp && resp.authResponse && resp.authResponse.code;
+      (async () => {
+        for (let i = 0; i < 20 && !(sessaoWa && sessaoWa.data && sessaoWa.data.waba_id); i += 1) await new Promise((r) => setTimeout(r, 250));
+        const d = (sessaoWa && sessaoWa.data) || {};
+        if (!code) throw new Error(d.error_message ? 'A Meta recusou: ' + d.error_message : 'A conexão não foi concluída. Nada mudou no seu WhatsApp pelo nosso lado.');
+        ocupado = 'Ligando o número…'; renderFone();
+        const r = await acao('conectarNumero', { code, wabaId: d.waba_id, phoneNumberId: d.phone_number_id });
+        alert('Número ' + r.numero + ' conectado! O robô continua desligado até você colocar no ar.' + (r.faltou.length ? ' Atenção: não deu para ler ' + r.faltou.join(' e ') + '. Avise o suporte antes de ativar.' : ''));
+      })().catch(fail).finally(() => { ocupado = ''; renderFone(); });
+    }, { config_id: CX.configId, response_type: 'code', override_default_response_type: true, extras: { setup: {}, featureType: 'whatsapp_business_app_onboarding', sessionInfoVersion: '3' } });
+  }
+  function renderFone() {
+    if (!E || !CX || (document.activeElement && document.activeElement.id === 'fone-chave')) return;
+    let h = '<h3>📱 Telefone do atendente</h3>';
+    if (E.conectado) {
+      h += `<p class="sub">Número <b>${esc(E.numeroConectado || 'conectado')}</b>. ${E.ativo ? 'O robô está respondendo.' : 'O robô está desligado e não responde ninguém.'}</p><button class="act${E.ativo ? ' alt' : ''}" type="button" id="fone-ativar">${E.ativo ? 'Pausar o robô' : 'Colocar o robô no ar'}</button>`;
+    } else if (ocupado) h += `<p class="sub">${esc(ocupado)}</p>`;
+    else if (!CX.appId) h += '<p class="sub">A conexão do WhatsApp ainda está sendo preparada.</p>';
+    else if (!CX.temChave || !CX.webhook) h += '<p class="sub">Cole aqui a chave secreta do app da Meta. Ela fica guardada cifrada no servidor.</p><div class="row"><input type="password" id="fone-chave" autocomplete="off" aria-label="Chave secreta do app" placeholder="Chave secreta do app" /><button class="act" id="fone-salvar" type="button">Guardar</button></div>';
+    else if (!CX.configId) h += '<p class="sub">Chave guardada. Falta terminar a configuração na Meta.</p>';
+    else h += `<p class="sub">O número continua no WhatsApp Business do celular. Tenha o celular na mão para ler o QR Code.</p><button class="act" type="button" id="fone-conectar"${window.FB ? '' : ' disabled'}>Conectar o meu WhatsApp</button>`;
+    $('fone').innerHTML = h;
+    carregarSdk();
   }
 
   // ---------- Ações ----------
   document.addEventListener('click', async (e) => {
     try {
       const t = e.target;
+      if (t.id === 'fone-conectar') { conectarNumero(); return; }
+      if (t.id === 'fone-ativar') { if (!E.ativo && !confirm('Colocar o robô no ar? Ele começa a responder os clientes no seu WhatsApp.')) return; await acao('ativar', { ativo: !E.ativo }); return; }
+      if (t.id === 'fone-salvar') { const v = $('fone-chave').value.trim(); if (!v) return; t.disabled = true; try { CX = await api('salvarChaveApp', { chave: v }); $('fone-chave').value = ''; $('fone-chave').blur(); renderFone(); } finally { t.disabled = false; } return; }
       const c = t.closest('[data-c]');
       if (c) { convAberta = c.dataset.c; renderConversas(); return; }
       if (t.id === 'conv-toggle') { const a = E.conversas.find((x) => x.tel === convAberta); await acao(a.status === 'ia' ? 'assumir' : 'devolver', { tel: convAberta }); return; }
@@ -376,6 +432,7 @@
     formSujo = false;
     resetSim();
     const r = await api('carregar');
+    CX = await api('conexao');
     E = r.estado;
     $('layout').hidden = false;
     render();
