@@ -306,18 +306,20 @@
   let modelos = null;
   function htmlModelos() {
     const lista = modelos ? (modelos.length ? modelos.map((m) => `<div class="item"><div><b>${esc(m.nome)}</b><span>${esc(m.texto)}</span></div><span>${esc(SITUACAO[m.situacao] || m.situacao)}</span></div>`).join('') : '<p class="empty">Nenhum modelo ainda.</p>') : '<button class="act alt" type="button" id="fone-modelos">Ver meus modelos</button>';
-    return `<h3 style="margin-top:18px">📝 Modelos de mensagem</h3><p class="sub">Mensagem pronta para falar com o cliente depois de 24 horas. A Meta aprova cada uma antes.</p><div class="row"><input id="fone-mnome" aria-label="Nome do modelo" placeholder="Nome, ex.: lembrete de aula" /></div><div class="row"><input id="fone-mtexto" aria-label="Texto do modelo" placeholder="Texto da mensagem" /><button class="act" type="button" id="fone-mcriar">Criar modelo</button></div>${lista}`;
+    return `<h3 style="margin-top:18px">📝 Modelos de mensagem</h3><p class="sub">Mensagem pronta para falar com o cliente depois de 24 horas. A Meta aprova cada uma antes.</p><div class="row"><input id="fone-mnome" autocomplete="off" aria-label="Nome do modelo" placeholder="Nome, ex.: lembrete de aula" /></div><div class="row"><input id="fone-mtexto" autocomplete="off" aria-label="Texto do modelo" placeholder="Texto da mensagem" /><button class="act" type="button" id="fone-mcriar">Criar modelo</button></div>${lista}`;
   }
   const htmlConectar = () => `<p class="sub">O número continua no WhatsApp Business do celular. Tenha o celular na mão para ler o QR Code.</p><button class="act" type="button" id="fone-conectar"${window.FB ? '' : ' disabled'}>Conectar o meu WhatsApp</button>`;
-  const htmlTeste = () => `<h3 style="margin-top:18px">🧪 Número de teste</h3><p class="sub">Cole aqui a chave que a Meta gerou no botão "Gerar token". Seu número de verdade não muda.</p><div class="row"><input type="password" id="fone-tchave" autocomplete="off" aria-label="Chave do número de teste" placeholder="Chave que começa com EAA" /><button class="act" id="fone-teste" type="button">Ligar o teste</button></div>`;
+  const htmlTeste = () => `<h3 style="margin-top:18px">🧪 Número de teste</h3><p class="sub">Cole aqui a chave que a Meta gerou no botão "Gerar token". Seu número de verdade não muda.</p><div class="row"><input type="password" id="fone-tchave" autocomplete="new-password" aria-label="Chave do número de teste" placeholder="Chave que começa com EAA" /><button class="act" id="fone-teste" type="button">Ligar o teste</button></div>`;
   function renderFone() {
     const foco = document.activeElement;
     if (!E || !CX || (foco && foco.tagName === 'INPUT' && $('fone').contains(foco))) return;
     let h = '<h3>📱 Telefone do atendente</h3>';
     if (E.conectado) {
       h += `<p class="sub">Número ${E.modoConexao === 'teste' ? 'de teste ' : ''}<b>${esc(E.numeroConectado || 'conectado')}</b>. ${E.ativo ? 'O robô está respondendo.' : 'O robô está desligado e não responde ninguém.'}</p><button class="act${E.ativo ? ' alt' : ''}" type="button" id="fone-ativar">${E.ativo ? 'Pausar o robô' : 'Colocar o robô no ar'}</button>`;
-      h += htmlModelos();
+      const aberto = !!document.querySelector('#fone-mais[open]');
+      h += `<details id="fone-mais" style="margin-top:16px"${aberto ? ' open' : ''}><summary>Mais opções (não precisa mexer)</summary>` + htmlModelos();
       if (E.modoConexao === 'teste') h += htmlTeste().replace('Seu número de verdade não muda.', 'Só precisa colar de novo se o teste parar.') + '<h3 style="margin-top:18px">Meu número de verdade</h3>' + htmlConectar();
+      h += '</details>';
     } else if (ocupado) h += `<p class="sub">${esc(ocupado)}</p>`;
     else if (!CX.appId) h += '<p class="sub">A conexão do WhatsApp ainda está sendo preparada.</p>';
     else if (!CX.temChave || !CX.webhook) h += '<p class="sub">Cole aqui a chave secreta do app da Meta. Ela fica guardada cifrada no servidor.</p><div class="row"><input type="password" id="fone-chave" autocomplete="off" aria-label="Chave secreta do app" placeholder="Chave secreta do app" /><button class="act" id="fone-salvar" type="button">Guardar</button></div>';
