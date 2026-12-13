@@ -254,7 +254,7 @@
     $('c-txt').textContent = `${c.respostas.toLocaleString('pt-BR')} de ${c.limite.toLocaleString('pt-BR')}`;
     $('c-bar').style.width = Math.min(100, (c.respostas / c.limite) * 100) + '%';
     $('bill').innerHTML = `<tr><td>Atendente e painel</td><td>${brl(c.mensalidade)}</td></tr><tr><td>Respostas acima de 12.000</td><td>${brl(c.extra)}</td></tr><tr><td>Estimativa na Meta (${c.metaCobradas.toLocaleString('pt-BR')} mensagens × R$ 0,035, no cartão da empresa)</td><td>${brl(c.metaEstimada)}</td></tr>`;
-    $('conexao').innerHTML = E.conectado ? `<b>Número conectado</b> (${E.modoConexao === 'coexistencia' ? 'coexistência' : 'ligação comum'}). ${E.ativo ? 'Atendendo.' : 'Atendente pausado.'}` : '<b>Telefone ainda não conectado.</b> Os clientes só serão atendidos depois dessa etapa.';
+    $('conexao').innerHTML = E.conectado ? `<b>Número conectado</b> (${E.modoConexao === 'teste' ? 'número de teste' : E.modoConexao === 'coexistencia' ? 'coexistência' : 'ligação comum'}). ${E.ativo ? 'Atendendo.' : 'Atendente pausado.'}` : '<b>Telefone ainda não conectado.</b> Os clientes só serão atendidos depois dessa etapa.';
   }
   function render() {
     $('ribbon').textContent = E.conectado ? (E.ativo ? '🟢 Atendente no ar' : '⏸️ Número conectado, atendente pausado') : '🧪 Telefone ainda não conectado · o teste já usa a IA de verdade';
@@ -270,7 +270,7 @@
   let sessaoWa = null;
   let ocupado = '';
   function carregarSdk() {
-    if (sdk || !CX || !CX.pronto || E.conectado) return;
+    if (sdk || !CX || !CX.pronto || (E.conectado && E.modoConexao !== 'teste')) return;
     sdk = true;
     window.fbAsyncInit = () => { window.FB.init({ appId: CX.appId, autoLogAppEvents: false, xfbml: false, version: 'v23.0' }); renderFone(); };
     const s = document.createElement('script');
@@ -302,16 +302,27 @@
       })().catch(fail).finally(() => { ocupado = ''; renderFone(); });
     }, { config_id: CX.configId, response_type: 'code', override_default_response_type: true, extras: { version: 'v4', setup: {}, featureType: 'whatsapp_business_app_onboarding', sessionInfoVersion: '3' } });
   }
+  const SITUACAO = { APPROVED: '✅ Aprovado', PENDING: '🕐 Em análise na Meta', REJECTED: '❌ Recusado' };
+  let modelos = null;
+  function htmlModelos() {
+    const lista = modelos ? (modelos.length ? modelos.map((m) => `<div class="item"><div><b>${esc(m.nome)}</b><span>${esc(m.texto)}</span></div><span>${esc(SITUACAO[m.situacao] || m.situacao)}</span></div>`).join('') : '<p class="empty">Nenhum modelo ainda.</p>') : '<button class="act alt" type="button" id="fone-modelos">Ver meus modelos</button>';
+    return `<h3 style="margin-top:18px">📝 Modelos de mensagem</h3><p class="sub">Mensagem pronta para falar com o cliente depois de 24 horas. A Meta aprova cada uma antes.</p><div class="row"><input id="fone-mnome" aria-label="Nome do modelo" placeholder="Nome, ex.: lembrete de aula" /></div><div class="row"><input id="fone-mtexto" aria-label="Texto do modelo" placeholder="Texto da mensagem" /><button class="act" type="button" id="fone-mcriar">Criar modelo</button></div>${lista}`;
+  }
+  const htmlConectar = () => `<p class="sub">O número continua no WhatsApp Business do celular. Tenha o celular na mão para ler o QR Code.</p><button class="act" type="button" id="fone-conectar"${window.FB ? '' : ' disabled'}>Conectar o meu WhatsApp</button>`;
+  const htmlTeste = () => `<h3 style="margin-top:18px">🧪 Número de teste</h3><p class="sub">Cole aqui a chave que a Meta gerou no botão "Gerar token". Seu número de verdade não muda.</p><div class="row"><input type="password" id="fone-tchave" autocomplete="off" aria-label="Chave do número de teste" placeholder="Chave que começa com EAA" /><button class="act" id="fone-teste" type="button">Ligar o teste</button></div>`;
   function renderFone() {
-    if (!E || !CX || (document.activeElement && document.activeElement.id === 'fone-chave')) return;
+    const foco = document.activeElement;
+    if (!E || !CX || (foco && foco.tagName === 'INPUT' && $('fone').contains(foco))) return;
     let h = '<h3>📱 Telefone do atendente</h3>';
     if (E.conectado) {
-      h += `<p class="sub">Número <b>${esc(E.numeroConectado || 'conectado')}</b>. ${E.ativo ? 'O robô está respondendo.' : 'O robô está desligado e não responde ninguém.'}</p><button class="act${E.ativo ? ' alt' : ''}" type="button" id="fone-ativar">${E.ativo ? 'Pausar o robô' : 'Colocar o robô no ar'}</button>`;
+      h += `<p class="sub">Número ${E.modoConexao === 'teste' ? 'de teste ' : ''}<b>${esc(E.numeroConectado || 'conectado')}</b>. ${E.ativo ? 'O robô está respondendo.' : 'O robô está desligado e não responde ninguém.'}</p><button class="act${E.ativo ? ' alt' : ''}" type="button" id="fone-ativar">${E.ativo ? 'Pausar o robô' : 'Colocar o robô no ar'}</button>`;
+      h += htmlModelos();
+      if (E.modoConexao === 'teste') h += htmlTeste().replace('Seu número de verdade não muda.', 'Só precisa colar de novo se o teste parar.') + '<h3 style="margin-top:18px">Meu número de verdade</h3>' + htmlConectar();
     } else if (ocupado) h += `<p class="sub">${esc(ocupado)}</p>`;
     else if (!CX.appId) h += '<p class="sub">A conexão do WhatsApp ainda está sendo preparada.</p>';
     else if (!CX.temChave || !CX.webhook) h += '<p class="sub">Cole aqui a chave secreta do app da Meta. Ela fica guardada cifrada no servidor.</p><div class="row"><input type="password" id="fone-chave" autocomplete="off" aria-label="Chave secreta do app" placeholder="Chave secreta do app" /><button class="act" id="fone-salvar" type="button">Guardar</button></div>';
     else if (!CX.configId) h += '<p class="sub">Chave guardada. Falta terminar a configuração na Meta.</p>';
-    else h += `<p class="sub">O número continua no WhatsApp Business do celular. Tenha o celular na mão para ler o QR Code.</p><button class="act" type="button" id="fone-conectar"${window.FB ? '' : ' disabled'}>Conectar o meu WhatsApp</button>`;
+    else h += htmlConectar() + (CX.teste ? htmlTeste() : '');
     $('fone').innerHTML = h;
     carregarSdk();
   }
@@ -321,7 +332,10 @@
     try {
       const t = e.target;
       if (t.id === 'fone-conectar') { conectarNumero(); return; }
-      if (t.id === 'fone-ativar') { if (!E.ativo && !confirm('Colocar o robô no ar? Ele começa a responder os clientes no seu WhatsApp.')) return; await acao('ativar', { ativo: !E.ativo }); return; }
+      if (t.id === 'fone-ativar') { if (!E.ativo && !confirm(E.modoConexao === 'teste' ? 'Colocar o robô no ar no número de teste?' : 'Colocar o robô no ar? Ele começa a responder os clientes no seu WhatsApp.')) return; await acao('ativar', { ativo: !E.ativo }); return; }
+      if (t.id === 'fone-teste') { const v = $('fone-tchave').value.trim(); if (!v) return; t.disabled = true; try { await acao('conectarTeste', { chave: v }); modelos = null; renderFone(); } finally { t.disabled = false; } return; }
+      if (t.id === 'fone-modelos') { modelos = (await api('modelos')).modelos; renderFone(); return; }
+      if (t.id === 'fone-mcriar') { t.disabled = true; try { modelos = (await api('criarModelo', { nome: $('fone-mnome').value, texto: $('fone-mtexto').value })).modelos; renderFone(); } finally { t.disabled = false; } return; }
       if (t.id === 'fone-salvar') { const v = $('fone-chave').value.trim(); if (!v) return; t.disabled = true; try { CX = await api('salvarChaveApp', { chave: v }); $('fone-chave').value = ''; $('fone-chave').blur(); renderFone(); } finally { t.disabled = false; } return; }
       const c = t.closest('[data-c]');
       if (c) { convAberta = c.dataset.c; renderConversas(); return; }
