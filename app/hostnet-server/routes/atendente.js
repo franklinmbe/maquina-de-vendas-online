@@ -68,6 +68,7 @@ module.exports = async function handler(req, res) {
           const c = e.conversas[String(body.tel)];
           if (!c) throw new Error('Conversa não encontrada.');
           c.status = action === 'assumir' ? 'humano' : 'ia';
+          c.aguardando = false;
           c.etapa = action === 'assumir' ? 'Com vendedor' : 'Em atendimento';
         });
         return;

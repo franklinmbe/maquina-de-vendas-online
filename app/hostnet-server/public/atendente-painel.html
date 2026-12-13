@@ -48,7 +48,7 @@
 
       <section class="tab" id="tab-conversas" style="padding:0;border:0">
         <h2>Conversas</h2>
-        <p class="tab-intro">Quando uma pessoa entra na conversa, a IA para de responder.</p>
+        <p class="tab-intro">Quando o cliente pede uma pessoa, você é avisado e a IA continua tirando as dúvidas dele. Ela só para quando você entra na conversa.</p>
         <div id="conv-area"></div>
       </section>
 
@@ -206,7 +206,7 @@
     if (!lista.some((c) => c.tel === convAberta)) convAberta = lista[0].tel;
     const c = lista.find((x) => x.tel === convAberta);
     const rascunho = $('conv-input') ? $('conv-input').value : '';
-    area.innerHTML = `<div class="conv-wrap"><div class="conv-list">${lista.map((x) => `<button class="conv${x.tel === convAberta ? ' on' : ''}" type="button" data-c="${esc(x.tel)}"><b>${esc(x.nome || x.tel)}</b><span>${esc((x.msgs[x.msgs.length - 1] || {}).texto || '')}</span><em class="tag ${x.status === 'ia' ? 'ia' : 'hum'}" style="font-style:normal">${x.status === 'ia' ? 'Com a IA' : esc(x.vendedor ? 'Com ' + x.vendedor : 'Com vendedor')}</em></button>`).join('')}</div>
+    area.innerHTML = `<div class="conv-wrap"><div class="conv-list">${lista.map((x) => `<button class="conv${x.tel === convAberta ? ' on' : ''}" type="button" data-c="${esc(x.tel)}"><b>${esc(x.nome || x.tel)}</b><span>${esc((x.msgs[x.msgs.length - 1] || {}).texto || '')}</span><em class="tag ${x.status === 'ia' && !x.aguardando ? 'ia' : 'hum'}" style="font-style:normal">${x.status === 'ia' ? (x.aguardando ? '🔔 Esperando você' : 'Com a IA') : esc(x.vendedor ? 'Com ' + x.vendedor : 'Com vendedor')}</em></button>`).join('')}</div>
       <div class="chat"><div class="chat-head"><span>${esc(c.nome || c.tel)}</span><button class="act" id="conv-toggle" type="button">${c.status === 'ia' ? 'Assumir conversa' : 'Devolver para a IA'}</button></div><div class="msgs" id="conv-msgs" aria-live="polite"></div>
       ${c.status !== 'ia' ? `<div class="row"><input type="text" id="conv-input" aria-label="Sua mensagem" placeholder="${c.podeResponder ? 'Escreva como vendedor' : 'Passaram 24 horas da última mensagem do cliente'}" ${c.podeResponder ? '' : 'disabled'} /><button class="act" id="conv-btn" type="button" ${c.podeResponder ? '' : 'disabled'}>Enviar</button></div>` : ''}</div></div>`;
     const box = $('conv-msgs');
