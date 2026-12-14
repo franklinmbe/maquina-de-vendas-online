@@ -523,10 +523,11 @@
                 <div class="name">${item.nome}</div>
                 <div class="note">${item.categoria} · ${item.nota || ''}${autoRenovNota}${pagoNota}</div>
                 ${item.oQueE ? `<div class="oque"><b>O que é:</b> ${item.oQueE}</div>` : ''}
+                ${item.valorEditavel ? `<div class="note">Valor informado em ${fmtData(item.valorEm)}</div><button type="button" class="valor-btn" data-id="${item.id}" data-nome="${item.nome}" style="margin-top:8px; padding:10px 14px; font-size:0.95rem; width:auto;">✏️ Atualizar valor</button>` : ''}
               </div>
               <div class="right">
                 <div class="value">${valorLabel}</div>
-                <div class="cycle">${item.ciclo} · dia ${fmtData(item.proximaData)}</div>
+                <div class="cycle">${item.parcelaAtual ? `parcela ${item.parcelaAtual} de ${item.parcelas.total}` : item.ciclo} · dia ${fmtData(item.proximaData)}</div>
                 <div class="countdown ${cd.classe}">${cd.texto}</div>
               </div>
             </div>
@@ -581,17 +582,40 @@
         .join('');
     }
 
-    async function loadReport(passphrase) {
+    let senhaAtual = '';
+
+    // Conta de valor variável (fatura do cartão): troca o valor na hora.
+    document.getElementById('recorrentes-area').addEventListener('click', async (e) => {
+      const btn = e.target.closest('.valor-btn');
+      if (!btn) return;
+      const texto = window.prompt(`Novo valor de ${btn.dataset.nome} (exemplo: 475,00)`);
+      if (texto == null || !texto.trim()) return;
+      let limpo = texto.replace(/[^0-9.,]/g, '');
+      if (limpo.includes(',')) limpo = limpo.replace(/\./g, '').replace(',', '.');
+      else if (/^\d{1,3}(\.\d{3})+$/.test(limpo)) limpo = limpo.replace(/\./g, '');
+      const valor = Number(limpo);
+      if (!limpo || !Number.isFinite(valor)) {
+        window.alert('Não entendi o valor. Digite só o número, por exemplo 475,00.');
+        return;
+      }
+      btn.disabled = true;
+      await loadReport(senhaAtual, { action: 'atualizar-valor', id: btn.dataset.id, valor });
+      btn.disabled = false;
+    });
+
+    async function loadReport(passphrase, extra) {
+      senhaAtual = passphrase;
       statusEl.className = '';
       try {
         const response = await fetch('/api/extrato-operacao', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ passphrase }),
+          body: JSON.stringify({ passphrase, ...extra }),
         });
         const result = await response.json();
         if (!response.ok) {
           showError(`Erro: ${result.error || 'falha desconhecida'}`);
+          if (extra) return;
           manualLoginEl.style.display = 'block';
           return;
         }

@@ -1,4 +1,4 @@
-const { calcularExtrato } = require('../lib/custos-operacao');
+const { calcularExtrato, atualizarValor } = require('../lib/custos-operacao');
 
 // Extrato da Operação — custos e vencimentos de toda ferramenta paga do
 // projeto (Hostinger, Claude, Postiz, Hostnet, etc). Admin-only, mesma
@@ -15,6 +15,15 @@ module.exports = async function handler(req, res) {
   if (!process.env.APP_PASSPHRASE || passphrase !== process.env.APP_PASSPHRASE) {
     res.status(401).json({ error: 'Senha mestra incorreta' });
     return;
+  }
+
+  if (req.body.action === 'atualizar-valor') {
+    try {
+      atualizarValor(req.body.id, req.body.valor);
+    } catch (error) {
+      res.status(400).json({ error: error.message });
+      return;
+    }
   }
 
   const extrato = calcularExtrato();
