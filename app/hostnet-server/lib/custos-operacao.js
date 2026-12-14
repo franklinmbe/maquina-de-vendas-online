@@ -65,6 +65,7 @@ const RECORRENTES_MENSAIS = [
     moeda: 'BRL',
     diaVencimento: 15,
     autoRenovacao: null,
+    ultimoPagamento: { referencia: '2026-12', informadoEm: '2026-12-14' },
   },
   // `valorEditavel`: o valor muda todo mês; Franklin troca pelo botão da
   // página e fica guardado em DATA_DIR/contas-valores.json (vale por cima
