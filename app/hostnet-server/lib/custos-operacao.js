@@ -6,6 +6,9 @@
 // este arquivo é o único lugar que precisa mudar; o dashboard recalcula os
 // dias-até-vencer sozinho a cada carregamento, nunca precisa editar datas.
 
+const fs = require('fs');
+const path = require('path');
+
 // Cobrança recorrente com dia fixo do mês (cartão, boleto, Pix).
 //
 // Pagamento: quando Franklin avisar "paguei X", acrescentar no item
@@ -63,7 +66,64 @@ const RECORRENTES_MENSAIS = [
     diaVencimento: 15,
     autoRenovacao: null,
   },
+  // `valorEditavel`: o valor muda todo mês; Franklin troca pelo botão da
+  // página e fica guardado em DATA_DIR/contas-valores.json (vale por cima
+  // do `valor` daqui).
+  {
+    id: 'cartao-nubank',
+    nome: 'Cartão de crédito Nubank',
+    categoria: 'Pessoal',
+    nota: 'vence todo dia 23 · o valor muda a cada fatura',
+    oQueE: 'A fatura do seu cartão Nubank. O valor muda todo mês: toque em "Atualizar valor" quando a fatura mudar.',
+    valor: 475,
+    valorEm: '2026-12-14',
+    valorEditavel: true,
+    moeda: 'BRL',
+    diaVencimento: 23,
+    autoRenovacao: null,
+  },
+  // `parcelas`: conta com fim. Some da lista depois da última parcela.
+  {
+    id: 'emprestimo-nubank',
+    nome: 'Empréstimo Nubank',
+    categoria: 'Pessoal',
+    nota: '12 parcelas de R$ 333,00 · a primeira em 21/12/2026 e a última em 21/11/2027',
+    oQueE: 'O empréstimo que você fez no Nubank, pago em 12 parcelas, todo dia 21.',
+    valor: 333,
+    moeda: 'BRL',
+    diaVencimento: 21,
+    parcelas: { total: 12, primeira: '2026-12-21' },
+    autoRenovacao: null,
+  },
 ];
+
+const ARQUIVO_VALORES = path.join(process.env.DATA_DIR || '/data', 'contas-valores.json');
+
+function lerValores() {
+  try {
+    return JSON.parse(fs.readFileSync(ARQUIVO_VALORES, 'utf8'));
+  } catch (e) {
+    return {};
+  }
+}
+
+// Troca o valor de uma conta variável (ex.: fatura do cartão).
+function atualizarValor(id, valor) {
+  const item = RECORRENTES_MENSAIS.find((c) => c.id === id && c.valorEditavel);
+  if (!item) throw new Error('Essa conta não tem valor para atualizar.');
+  const numero = Number(valor);
+  if (valor === null || valor === '' || !Number.isFinite(numero) || numero < 0 || numero > 1000000) throw new Error('Valor inválido.');
+  const valores = lerValores();
+  const em = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  valores[id] = { valor: Math.round(numero * 100) / 100, em };
+  fs.writeFileSync(ARQUIVO_VALORES, JSON.stringify(valores, null, 2));
+}
+
+// Em qual parcela cai um vencimento (1 = primeira).
+function numeroDaParcela(parcelas, data) {
+  const [ano, mes] = parcelas.primeira.split('-').map(Number);
+  return (data.getFullYear() - ano) * 12 + (data.getMonth() + 1 - mes) + 1;
+}
 
 // Cobrança recorrente anual, ou vencimento único numa data fixa conhecida.
 const DATAS_FIXAS = [
@@ -243,20 +303,32 @@ function diasEntre(dataAlvo, hoje) {
 function calcularExtrato() {
   const hoje = new Date();
 
-  const recorrentes = RECORRENTES_MENSAIS.map((item) => {
-    const proxima = proximaOcorrenciaMensal(item.diaVencimento, hoje, item.ajustaFimDeSemana);
+  const valores = lerValores();
+
+  const recorrentes = RECORRENTES_MENSAIS.map((original) => {
+    const salvo = original.valorEditavel ? valores[original.id] : null;
+    const item = salvo ? { ...original, valor: salvo.valor, valorEm: salvo.em } : original;
+    let proxima = proximaOcorrenciaMensal(item.diaVencimento, hoje, item.ajustaFimDeSemana);
+    let parcelaAtual = null;
+    if (item.parcelas) {
+      const primeira = new Date(`${item.parcelas.primeira}T00:00:00`);
+      if (proxima < primeira) proxima = primeira;
+      parcelaAtual = numeroDaParcela(item.parcelas, proxima);
+      if (parcelaAtual > item.parcelas.total) return null; // quitado
+    }
     const diasParaVencer = diasEntre(proxima, hoje);
     const referenciaProxima = `${proxima.getFullYear()}-${String(proxima.getMonth() + 1).padStart(2, '0')}`;
     const pagoNoCiclo = !!item.ultimoPagamento && item.ultimoPagamento.referencia === referenciaProxima;
     return {
       ...item,
       ciclo: 'mensal',
+      parcelaAtual,
       proximaData: proxima.toISOString().slice(0, 10),
       diasParaVencer,
       pagoNoCiclo,
       alerta: diasParaVencer <= 5 && !pagoNoCiclo,
     };
-  });
+  }).filter(Boolean);
 
   const anuais = DATAS_FIXAS.map((item) => {
     const alvo = new Date(`${item.dataVencimento}T00:00:00`);
@@ -291,4 +363,4 @@ function calcularExtrato() {
   };
 }
 
-module.exports = { calcularExtrato, RECORRENTES_MENSAIS };
+module.exports = { calcularExtrato, atualizarValor, RECORRENTES_MENSAIS };
