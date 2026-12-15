@@ -135,6 +135,7 @@ app.post('/api/admin-next-password', route('admin-next-password'));
 app.post('/api/signup-request', route('signup-request'));
 app.post('/api/signup-auto', route('signup-auto'));
 app.post('/api/admin-impersonate', route('admin-impersonate'));
+app.post('/api/academia-sso', route('academia-sso')); // ponte com o app da Academia VIP Saúde (2026-12-15)
 app.post('/api/lead', route('lead'));
 app.post('/api/social-insights', route('social-insights'));
 app.post('/api/social-report', route('social-report'));

@@ -24,7 +24,8 @@ const PLAN_MOTION_LIMITS = { iniciante: 3, profissional: 4, especialista: 8, 'ap
 // um tanto. Vídeo em movimento = vídeo comum (15) + 20 a mais = 35. Os
 // créditos do plano zeram todo mês; os comprados (lib/creditos.js) são outra
 // coisa e não vencem. Plano aqui ignora PLAN_MEDIA_LIMITS/PLAN_MOTION_LIMITS.
-const PLAN_CREDITS = { iniciante: 300, profissional: 600, especialista: 900, personalizado: 1000, 'aplicativo-saas': 1000 };
+// afiliado-academia = metade do Iniciante (Franklin, 2026-12-15).
+const PLAN_CREDITS = { 'afiliado-academia': 150, iniciante: 300, profissional: 600, especialista: 900, personalizado: 1000, 'aplicativo-saas': 1000 };
 // motionExtra15: efeito de 15 s no vídeo em movimento (Franklin, 2026-11-09):
 // 15 + 40 = 55 créditos, contra 35 do efeito padrão de 8 s.
 const CREDIT_COST = { images: 2, videos: 15, motionExtra: 20, motionExtra15: 40 };

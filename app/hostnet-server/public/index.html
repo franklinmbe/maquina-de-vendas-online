@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <script>
+    // Aluno afiliado da Academia VIP Saúde (2026-12-15): a casa dele é o app da academia;
+    // "Voltar" das ferramentas cai aqui e volta pra lá.
+    try { var _s = JSON.parse(localStorage.getItem('mvo_session') || 'null'); if (_s && /@academiavipsaude\.com\.br$/.test(_s.identifier || '') && !localStorage.getItem('mvo_admin_session')) location.replace('https://academiavipsaude.com.br/'); } catch (e) {}
+  </script>
 <!-- Google Tag Manager (Franklin, 2026-11-20): mesmo contêiner da loja
      (GTM-M36DZMVV → GA4 G-0K7TX8B5MD). O app vende serviço (planos):
      view_item_list = abriu os planos, sign_up = pediu cadastro,
@@ -3640,7 +3645,7 @@
           </ul>
         </div>
         <ul class="plan-features">
-          <li>2 Redes Sociais (Facebook e Instagram).</li>
+          <li>3 Redes Sociais (Facebook, Instagram e TikTok).</li>
           <li>Até 10 posts por dia (máximo 300 por mês).</li>
           <li>Preenchimento automático com IA.</li>
           <li>Copiloto de IA.</li>
@@ -4030,7 +4035,7 @@
         <p class="trial-promo-title">PROMOÇÃO TESTE GRÁTIS 7 DIAS</p>
         <h3 class="plan-name">Plano Iniciante Social Mídia</h3>
         <ul class="plan-features">
-          <li>2 Redes Sociais (Facebook e Instagram).</li>
+          <li>3 Redes Sociais (Facebook, Instagram e TikTok).</li>
           <li>Até 10 posts por dia.</li>
           <li>Preenchimento automático com IA.</li>
           <li>Copiloto de IA.</li>
@@ -7909,7 +7914,7 @@
         sendLabel: 'Publicar',
         limitsHtml: `
           <li>⚡ <strong>300 créditos por mês</strong> pra criar com IA, do jeito que quiser: imagem ou banner = 2 créditos, vídeo comum = 15, vídeo em movimento (até 90 s, com efeitos) = 35 (8 s de efeito) ou 55 (15 s de efeito). Renovam todo mês; acabou, dá pra comprar mais no Cut Studio Pro (aba 🎬 Especial).</li>
-          <li>Até <strong>2 redes sociais</strong> conectadas — só Facebook e Instagram.</li>
+          <li>Até <strong>3 redes sociais</strong> conectadas — Facebook, Instagram e TikTok.</li>
           <li>Até <strong>10 posts por dia</strong>, no máximo <strong>300 por mês</strong>.</li>
           ${NO_SCHEDULING_NOTE}
           <li>Até <strong>2 pedidos ou dúvidas de suporte</strong> por janela do dia (manhã/tarde/noite — 6 no total por dia).</li>

@@ -11,6 +11,7 @@
 // teto vale pros anúncios que viram no Meta (lib/virar-anuncio.js).
 const PLAN_POST_LIMITS = {
   iniciante: { perDay: 10, perMonth: 300 },
+  'afiliado-academia': { perDay: 5, perMonth: 150 }, // metade do Iniciante (Franklin, 2026-12-15)
   profissional: { perDay: 20, perMonth: 600 },
   especialista: { perDay: 30, perMonth: 900 },
   personalizado: { perDay: 40, perMonth: 1200 },

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Entrando…</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0d12;color:#f2f2f0;font:600 1rem system-ui,sans-serif}</style>
+</head>
+<body>
+<p>Abrindo suas ferramentas…</p>
+<script>
+  // Entrada pelo app da Academia VIP Saúde (Franklin, 2026-12-15): o aluno
+  // afiliado chega aqui com a chave de 12 h que o servidor da academia pediu
+  // (/api/academia-sso). Guarda o login neste aparelho e abre a ferramenta.
+  (function () {
+    var p = new URLSearchParams(location.hash.slice(1));
+    var next = p.get('next') || '/estudio.html';
+    if (!/^\/(?![\/\\])/.test(next)) next = '/estudio.html';
+    try {
+      var s = JSON.parse(decodeURIComponent(escape(atob(p.get('d') || ''))));
+      if (s && typeof s.identifier === 'string' && /^sso:/.test(s.password || '')) {
+        localStorage.setItem('mvo_session', JSON.stringify({ identifier: s.identifier, password: s.password }));
+        localStorage.setItem('mvo_volta_academia', '1');
+      }
+    } catch (e) {}
+    history.replaceState(null, '', location.pathname); // a chave não fica no histórico
+    location.replace(next);
+  })();
+</script>
+</body>
+</html>
