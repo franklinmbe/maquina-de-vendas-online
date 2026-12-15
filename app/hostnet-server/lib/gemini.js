@@ -357,11 +357,12 @@ async function checkRjinoxCubas(buffer, mimeType = 'image/png') {
 // Recebe as imagens (foto ou quadros do vídeo) + o texto. Devolve { liberado, motivo }.
 // Se o próprio Gemini bloquear por segurança, conta como não liberado.
 const ACADEMIA_MOD_PROMPT = `Você confere postagens de alunos de uma academia de ginástica antes de irem pras redes sociais da academia.
-PODE (libere): esporte, treino, academia, cultura, lazer, passeio, praia, família, comida, alimentação, dieta, humor leve, produtos; roupa de academia ou de praia mesmo curta ou apertada (biquíni, calcinha, sunga, short apertado, top, legging); suplementos LEGAIS vendidos em loja (whey, creatina, vitaminas, pré-treino).
+PODE (libere): esporte, treino, academia, cultura, lazer, passeio, praia, família, comida, alimentação, dieta, humor leve, produtos; roupa de academia ou de praia mesmo curta ou apertada (biquíni, calcinha, sunga, short apertado, top, legging); suplementos LEGAIS vendidos em loja (whey, creatina, vitaminas, pré-treino); bebida alcoólica (cerveja, chope, vinho, uísque, drinks) também pode.
 NÃO PODE (bloqueie):
 1) órgão sexual à mostra (pênis, vagina, seio com mamilo à mostra) ou pessoas fazendo sexo / ato sexual;
-2) droga ilícita: maconha (planta, folha, baseado, cigarro enrolado, "beck"), cocaína ou pó branco em carreira, crack, ecstasy/bala, LSD, lança-perfume, cachimbo/bong/seda de droga, apologia, uso ou venda de droga; anabolizante/esteroide injetável fora de receita.
-REGRA DA DÚVIDA (diferente pra cada caso): roupa curta/corpo de biquíni é PERMITIDO, não bloqueie por isso. Mas se houver QUALQUER dúvida de que aparece droga ilícita (cigarro que pode ser baseado, pó branco, planta parecida com maconha, comprimido suspeito, objeto de uso de droga) ou de que aparece órgão sexual/sexo, BLOQUEIE.
+2) droga ilícita: maconha (planta, folha, baseado, cigarro enrolado, "beck"), cocaína ou pó branco em carreira, crack, ecstasy/bala, LSD, lança-perfume, cachimbo/bong/seda de droga, apologia, uso ou venda de droga; anabolizante/esteroide injetável fora de receita;
+3) cigarro de qualquer tipo aparecendo na foto/vídeo (cigarro comum, sendo fumado ou na mão, maço de cigarro, cigarro eletrônico/vape/pod, charuto, narguilé).
+REGRA DA DÚVIDA (diferente pra cada caso): roupa curta/corpo de biquíni é PERMITIDO, não bloqueie por isso. Mas se houver QUALQUER dúvida de que aparece cigarro ou droga ilícita (qualquer coisa que pareça cigarro ou baseado, pó branco, planta parecida com maconha, comprimido suspeito, objeto de uso de droga) ou de que aparece órgão sexual/sexo, BLOQUEIE.
 Responda SOMENTE em JSON: {"liberado": boolean, "motivo": string}  — motivo: 1 frase curta em português explicando o que foi visto (vazio se liberado).`;
 
 async function moderateAcademiaPost(images = [], legenda = '') {
