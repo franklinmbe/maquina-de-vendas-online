@@ -659,6 +659,13 @@
   .area-group .area-title.pill.pill-verde .pill-txt small { color: #fff; text-shadow: 0 0 1px #1fae5c, 0 0 2px #1fae5c, 0 0 5px rgba(53,208,127,.5); opacity: .95; }
   .area-group .area-title.pill.pill-verde .pill-svg { box-shadow: 0 0 0 1.5px #fff, 0 0 8px rgba(255,255,255,.5); }
   .area-title.pill .pill-svg svg { width: 100%; height: 100%; overflow: visible; }
+  /* Estúdio de Imagem (Franklin, 15/12/2026): o ícone passa as fotos dos produtos da loja, sorteadas, igual ao Marketplace — é ali que se fazem as imagens dos produtos */
+  .pill-svg.prod-rot { position: relative; overflow: hidden; padding: 0 !important; background: #fff; }
+  .prod-rot .pr { position: absolute; inset: 0; opacity: 0; transform: scale(.55) rotate(-12deg); transition: opacity .45s ease, transform .45s ease; }
+  .prod-rot .pr.on { opacity: 1; transform: none; }
+  .prod-rot .pr.sai { opacity: 0; transform: scale(.55) rotate(12deg); }
+  .prod-rot .pr img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  @media (prefers-reduced-motion: reduce) { .prod-rot .pr { transition: none; } }
   /* Área administrativa (Franklin, 15/12/2026): gráfico de barras subindo no lugar da maleta, igual ao do app da academia. */
   .adm-ico rect.b1, .adm-ico rect.b2, .adm-ico rect.b3 { transform-box: fill-box; transform-origin: bottom; animation: admBar 2.4s ease-in-out infinite; }
   .adm-ico rect.b2 { animation-delay: .3s; } .adm-ico rect.b3 { animation-delay: .6s; }
@@ -9766,6 +9773,27 @@
     dica.style.display = 'block';
     dica.querySelector('.x').onclick = function () { dica.style.display = 'none'; };
   });
+})();
+</script>
+<script>
+// Estúdio de Imagem: o ícone vira vitrine dos produtos da loja (sorteados, 2,5 s cada), igual ao Marketplace (Franklin, 15/12/2026)
+(function () {
+  var box = document.querySelector(".area-imagem > summary .pill-svg"); if (!box || !window.fetch) return;
+  fetch("https://maquinadevendasonline.com.br/wp-json/wc/store/v1/products?per_page=100").then(function (r) { return r.ok ? r.json() : []; }).then(function (ps) {
+    var l = (ps || []).filter(function (p) { return p && p.images && p.images.length; }).map(function (p) { return p.images[0].thumbnail || p.images[0].src; });
+    if (l.length < 2) return;
+    for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; }
+    box.classList.add("prod-rot"); box.innerHTML = "";
+    var sl = [0, 1].map(function () { var s = document.createElement("span"); s.className = "pr"; s.innerHTML = '<img alt="" decoding="async">'; box.appendChild(s); return s; });
+    var k = 0, vez = 0;
+    function mostra() {
+      var s = sl[vez], o = sl[1 - vez]; s.querySelector("img").src = l[k % l.length];
+      s.classList.remove("sai"); s.classList.add("on");
+      if (o.classList.contains("on")) { o.classList.remove("on"); o.classList.add("sai"); }
+      vez = 1 - vez; new Image().src = l[(k + 1) % l.length];
+    }
+    mostra(); setInterval(function () { if (!document.hidden) { k++; mostra(); } }, 2500);
+  }).catch(function () {});
 })();
 </script>
 </body>
