@@ -4,8 +4,10 @@
 // Telegram/WordPress) — os outros planos só limitam a QUANTIDADE total de
 // contas conectadas. `personalizado` (e qualquer plano não listado aqui)
 // não tem limite.
-const PLAN_LIMITS = { iniciante: 2, profissional: 3, especialista: 5, teste7dias: 3, 'aplicativo-saas': 5 };
-const PLAN_ALLOWED_PLATFORMS = { iniciante: ['meta'] };
+// Iniciante: Facebook, Instagram e TikTok (Franklin, 2026-12-15 — era só Facebook e Instagram).
+// afiliado-academia: aluno do plano R$ 49,90 da Academia VIP Saúde (metade do Iniciante; mesmas 3 redes).
+const PLAN_LIMITS = { iniciante: 3, 'afiliado-academia': 3, profissional: 3, especialista: 5, teste7dias: 3, 'aplicativo-saas': 5 };
+const PLAN_ALLOWED_PLATFORMS = { iniciante: ['meta', 'tiktok'], 'afiliado-academia': ['meta', 'tiktok'] };
 
 function planLimit(plan) {
   return PLAN_LIMITS[plan]; // undefined = sem limite

@@ -52,8 +52,29 @@ function parseImpersonation(password) {
   return client;
 }
 
+// Entrada pelo app da Academia VIP Saúde (Franklin, 2026-12-15): o aluno
+// afiliado não tem senha aqui; o servidor da academia pede uma chave "sso:"
+// (routes/academia-sso.js), válida por 12 h. A assinatura inclui o
+// passwordHash do próprio usuário, então a chave só vale pra conta dele e
+// deixa de valer quando a conta é trancada (passwordHash trocado).
+const SSO_HOURS = 12;
+function ssoSig(client, exp, stored) {
+  return crypto.createHmac('sha256', impersonationSecret()).update(`sso.${client}.${exp}.${stored}`).digest('hex');
+}
+function signSso(client, stored) {
+  const exp = Date.now() + SSO_HOURS * 3600 * 1000;
+  return `sso:${client}.${exp}.${ssoSig(client, exp, stored)}`;
+}
+function verifySso(password, stored) {
+  const m = /^sso:(.+)\.(\d+)\.([0-9a-f]{64})$/.exec(String(password || ''));
+  if (!m || !impersonationSecret() || Date.now() > Number(m[2])) return false;
+  const expected = ssoSig(m[1], m[2], String(stored || ''));
+  return crypto.timingSafeEqual(Buffer.from(m[3]), Buffer.from(expected));
+}
+
 function verifyPassword(password, stored) {
   if (String(password || '').startsWith('imp:')) return parseImpersonation(password) !== null;
+  if (String(password || '').startsWith('sso:')) return verifySso(password, stored);
   const [salt, hash] = String(stored || '').split(':');
   if (!salt || !hash) return false;
   const candidate = crypto.scryptSync(password, salt, 64).toString('hex');
@@ -164,6 +185,7 @@ module.exports = {
   verifyPassword,
   signImpersonation,
   parseImpersonation,
+  signSso,
   loadUsers,
   saveUsers,
   findUser,

@@ -5,6 +5,7 @@
 // caixa de pedido + limite de chamadas por dia".
 const PLAN_CALL_LIMITS = {
   iniciante: 2,
+  'afiliado-academia': 1, // metade do Iniciante: 3 por dia (Franklin, 2026-12-15)
   teste7dias: 2,
   profissional: 3,
   especialista: 10,

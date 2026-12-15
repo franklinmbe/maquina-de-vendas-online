@@ -18,6 +18,7 @@ const PLAN_NAMES = {
   especialista: 'Especialista',
   personalizado: 'Personalizado',
   'aplicativo-saas': 'Treinamento — Criação de Aplicativos',
+  'afiliado-academia': 'Afiliado — Academia VIP Saúde',
 };
 const TRAFEGO_PLANS = ['iniciante', 'profissional', 'especialista', 'personalizado', 'aplicativo-saas'];
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
