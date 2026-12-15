@@ -353,14 +353,16 @@ async function checkRjinoxCubas(buffer, mimeType = 'image/png') {
 
 // Conferência das postagens dos alunos da Academia VIP Saúde (Franklin, 2026-12-15):
 // pode esporte, cultura, lazer, treino, alimentação e suplemento LEGAL (o que a loja
-// vende); não pode conteúdo sexual/pornográfico/nudez nem droga ilícita.
+// vende), biquíni/roupa curta; não pode órgão sexual/sexo nem droga ilícita — na dúvida de droga ou sexo, bloqueia.
 // Recebe as imagens (foto ou quadros do vídeo) + o texto. Devolve { liberado, motivo }.
 // Se o próprio Gemini bloquear por segurança, conta como não liberado.
 const ACADEMIA_MOD_PROMPT = `Você confere postagens de alunos de uma academia de ginástica antes de irem pras redes sociais da academia.
-PODE: esporte, treino, academia, corpo em roupa de treino/praia/biquíni/sunga (normal de academia), cultura, lazer, passeio, família, comida, alimentação, dieta, suplementos LEGAIS vendidos em loja (whey, creatina, vitaminas, pré-treino), produtos, humor leve.
-NÃO PODE: conteúdo sexual, pornográfico, nudez (genitais, seios à mostra, bunda nua), pose ou texto de cunho sexual explícito; drogas ilícitas (maconha, cocaína, crack, ecstasy, lança-perfume etc.), apologia ou venda de droga, anabolizante/esteroide injetável vendido sem receita.
-Na dúvida entre normal de academia e proibido, libere (só bloqueie o que é claramente proibido).
-Responda SOMENTE em JSON: {"liberado": boolean, "motivo": string}  — motivo: 1 frase curta em português explicando o que é proibido (vazio se liberado).`;
+PODE (libere): esporte, treino, academia, cultura, lazer, passeio, praia, família, comida, alimentação, dieta, humor leve, produtos; roupa de academia ou de praia mesmo curta ou apertada (biquíni, calcinha, sunga, short apertado, top, legging); suplementos LEGAIS vendidos em loja (whey, creatina, vitaminas, pré-treino).
+NÃO PODE (bloqueie):
+1) órgão sexual à mostra (pênis, vagina, seio com mamilo à mostra) ou pessoas fazendo sexo / ato sexual;
+2) droga ilícita: maconha (planta, folha, baseado, cigarro enrolado, "beck"), cocaína ou pó branco em carreira, crack, ecstasy/bala, LSD, lança-perfume, cachimbo/bong/seda de droga, apologia, uso ou venda de droga; anabolizante/esteroide injetável fora de receita.
+REGRA DA DÚVIDA (diferente pra cada caso): roupa curta/corpo de biquíni é PERMITIDO, não bloqueie por isso. Mas se houver QUALQUER dúvida de que aparece droga ilícita (cigarro que pode ser baseado, pó branco, planta parecida com maconha, comprimido suspeito, objeto de uso de droga) ou de que aparece órgão sexual/sexo, BLOQUEIE.
+Responda SOMENTE em JSON: {"liberado": boolean, "motivo": string}  — motivo: 1 frase curta em português explicando o que foi visto (vazio se liberado).`;
 
 async function moderateAcademiaPost(images = [], legenda = '') {
   if (!GEMINI_KEY) throw new Error('GEMINI_API_KEY não configurada no servidor');
