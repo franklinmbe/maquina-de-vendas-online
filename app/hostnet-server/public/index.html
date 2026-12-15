@@ -4,7 +4,10 @@
   <script>
     // Aluno afiliado da Academia VIP Saúde (2026-12-15): a casa dele é o app da academia;
     // "Voltar" das ferramentas cai aqui e volta pra lá.
-    try { var _s = JSON.parse(localStorage.getItem('mvo_session') || 'null'); if (_s && /@academiavipsaude\.com\.br$/.test(_s.identifier || '') && !localStorage.getItem('mvo_admin_session')) { if (window.top !== window.self) { parent.postMessage('mvo-fechar', '*'); document.documentElement.style.display = 'none'; } else location.replace('https://academiavipsaude.com.br/'); } } catch (e) {} /* aberto dentro da janela do app da academia: fecha a janela (15/12/2026) */
+    // Postagem rápida aberta dentro do app da academia (15/12/2026): mesma tela, destino = academia (js/academia-postar.js)
+    window.MVO_ACADEMIA = window.top !== window.self && /(^|[?&])academia=1(&|$)/.test(location.search.slice(1));
+    if (window.MVO_ACADEMIA) document.documentElement.classList.add('mvo-academia');
+    try { var _s = JSON.parse(localStorage.getItem('mvo_session') || 'null'); if (!window.MVO_ACADEMIA && _s && /@academiavipsaude\.com\.br$/.test(_s.identifier || '') && !localStorage.getItem('mvo_admin_session')) { if (window.top !== window.self) { parent.postMessage('mvo-fechar', '*'); document.documentElement.style.display = 'none'; } else location.replace('https://academiavipsaude.com.br/'); } } catch (e) {} /* aberto dentro da janela do app da academia: fecha a janela (15/12/2026) */
   </script>
 <!-- Google Tag Manager (Franklin, 2026-11-20): mesmo contêiner da loja
      (GTM-M36DZMVV → GA4 G-0K7TX8B5MD). O app vende serviço (planos):
@@ -4510,6 +4513,7 @@
     }
 
     async function loadComposerNetworks() {
+      if (window.MVO_ACADEMIA) return; // na academia as redes vêm do app dela (js/academia-postar.js)
       if (networksLoaded || !session) return;
       try {
         const response = await fetch('/api/connected-accounts', {
@@ -5794,7 +5798,7 @@
     let postingText = '';
     async function sendCreativeChatMessage() {
       const text = creativeChatInput.value.trim();
-      if (!text || !session) return;
+      if (!text || (!session && !window.MVO_ACADEMIA)) return;
       if (POSTING_ONLY) {
         postingText = postingText ? postingText + '\n' + text : text;
         creativeChatInput.value = '';
@@ -9550,6 +9554,12 @@
     })();
   </script>
   <script src="/js/atendente-plano.js"></script>
+  <style>
+    /* dentro do app da academia: só a tela de Publicar agora; sem anúncio, agenda e Minhas criações (pedem conta do Máquina de Vendas) */
+    html.mvo-academia #mvo-instalar, html.mvo-academia #vitrine-ov, html.mvo-academia #ads-picker-box,
+    html.mvo-academia #review-overlay a[href="/estudio.html#postar"], html.mvo-academia #schedule-toggle-btn,
+    html.mvo-academia .composer-network-add { display: none !important; }
+  </style>
   <script>
     // "Conecte aqui as suas redes sociais": o ícone do botão passa, uma por uma,
     // TODAS as redes da lista (copia os ícones dos botões) + WhatsApp no fim.
@@ -9816,5 +9826,6 @@
   }).catch(function () {});
 })();
 </script>
+<script src="/js/academia-postar.js"></script>
 </body>
 </html>
