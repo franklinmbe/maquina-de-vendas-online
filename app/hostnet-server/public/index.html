@@ -4,7 +4,7 @@
   <script>
     // Aluno afiliado da Academia VIP Saúde (2026-12-15): a casa dele é o app da academia;
     // "Voltar" das ferramentas cai aqui e volta pra lá.
-    try { var _s = JSON.parse(localStorage.getItem('mvo_session') || 'null'); if (_s && /@academiavipsaude\.com\.br$/.test(_s.identifier || '') && !localStorage.getItem('mvo_admin_session')) location.replace('https://academiavipsaude.com.br/'); } catch (e) {}
+    try { var _s = JSON.parse(localStorage.getItem('mvo_session') || 'null'); if (_s && /@academiavipsaude\.com\.br$/.test(_s.identifier || '') && !localStorage.getItem('mvo_admin_session')) { if (window.top !== window.self) { parent.postMessage('mvo-fechar', '*'); document.documentElement.style.display = 'none'; } else location.replace('https://academiavipsaude.com.br/'); } } catch (e) {} /* aberto dentro da janela do app da academia: fecha a janela (15/12/2026) */
   </script>
 <!-- Google Tag Manager (Franklin, 2026-11-20): mesmo contêiner da loja
      (GTM-M36DZMVV → GA4 G-0K7TX8B5MD). O app vende serviço (planos):
