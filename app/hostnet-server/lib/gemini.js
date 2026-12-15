@@ -351,6 +351,37 @@ async function checkRjinoxCubas(buffer, mimeType = 'image/png') {
   return { ok: !r.cantoArredondado && !r.torneira && !r.estruturaIncompleta && !r.peAMais && !r.cristoSolto, temCuba: !!r.temCuba, cantoArredondado: !!r.cantoArredondado, problema: r.problema || '' };
 }
 
+// Conferência das postagens dos alunos da Academia VIP Saúde (Franklin, 2026-12-15):
+// pode esporte, cultura, lazer, treino, alimentação e suplemento LEGAL (o que a loja
+// vende); não pode conteúdo sexual/pornográfico/nudez nem droga ilícita.
+// Recebe as imagens (foto ou quadros do vídeo) + o texto. Devolve { liberado, motivo }.
+// Se o próprio Gemini bloquear por segurança, conta como não liberado.
+const ACADEMIA_MOD_PROMPT = `Você confere postagens de alunos de uma academia de ginástica antes de irem pras redes sociais da academia.
+PODE: esporte, treino, academia, corpo em roupa de treino/praia/biquíni/sunga (normal de academia), cultura, lazer, passeio, família, comida, alimentação, dieta, suplementos LEGAIS vendidos em loja (whey, creatina, vitaminas, pré-treino), produtos, humor leve.
+NÃO PODE: conteúdo sexual, pornográfico, nudez (genitais, seios à mostra, bunda nua), pose ou texto de cunho sexual explícito; drogas ilícitas (maconha, cocaína, crack, ecstasy, lança-perfume etc.), apologia ou venda de droga, anabolizante/esteroide injetável vendido sem receita.
+Na dúvida entre normal de academia e proibido, libere (só bloqueie o que é claramente proibido).
+Responda SOMENTE em JSON: {"liberado": boolean, "motivo": string}  — motivo: 1 frase curta em português explicando o que é proibido (vazio se liberado).`;
+
+async function moderateAcademiaPost(images = [], legenda = '') {
+  if (!GEMINI_KEY) throw new Error('GEMINI_API_KEY não configurada no servidor');
+  const parts = [{ text: ACADEMIA_MOD_PROMPT + '\n\nTexto da postagem: """' + String(legenda || '').slice(0, 2200) + '"""' }];
+  for (const img of images.slice(0, 6)) parts.push({ inlineData: { mimeType: img.mimeType || 'image/jpeg', data: img.buffer.toString('base64') } });
+  const resp = await fetch(`${FILES_BASE}/v1beta/models/${VISION_MODEL}:generateContent?key=${GEMINI_KEY}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(60000),
+    body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json' } }),
+  });
+  const data = await resp.json();
+  if (data?.promptFeedback?.blockReason || data?.candidates?.[0]?.finishReason === 'SAFETY' || data?.candidates?.[0]?.finishReason === 'PROHIBITED_CONTENT') {
+    return { liberado: false, motivo: 'A IA bloqueou a imagem por segurança (possível conteúdo impróprio).' };
+  }
+  const text = data?.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text;
+  if (!text) throw new Error(`Gemini não retornou a conferência: ${JSON.stringify(data).slice(0, 300)}`);
+  const r = JSON.parse(text);
+  return { liberado: r.liberado !== false, motivo: String(r.motivo || '') };
+}
+
 async function generateJson(prompt) {
   if (!GEMINI_KEY) throw new Error('GEMINI_API_KEY não configurada no servidor');
   const resp = await fetch(`${FILES_BASE}/v1beta/models/${VISION_MODEL}:generateContent?key=${GEMINI_KEY}`, {
@@ -447,4 +478,4 @@ async function generateMotionVideo({ prompt, image, seconds = MOTION_VIDEO_SECON
   return Buffer.from(video.data, 'base64');
 }
 
-module.exports = { checkRjinoxCubas, pickBestFrame, writeExtendedNarration, generateMotionVideo, MOTION_VIDEO_SECONDS, generateImage, generateTts, understandVideoUrl, readTextFromImage, planPedido, pcmToWav, generateJson, transcribeAudio, transcribeWithTimestamps };
+module.exports = { moderateAcademiaPost, checkRjinoxCubas, pickBestFrame, writeExtendedNarration, generateMotionVideo, MOTION_VIDEO_SECONDS, generateImage, generateTts, understandVideoUrl, readTextFromImage, planPedido, pcmToWav, generateJson, transcribeAudio, transcribeWithTimestamps };
