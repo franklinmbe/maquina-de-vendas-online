@@ -1,6 +1,7 @@
 const { loadUsers, findUser, verifyPassword } = require('../lib/users');
 const { PLAN_LIMITS } = require('../lib/plan-limits');
 const { getMediaStatsByClient, emptyStats } = require('../lib/admin-media-stats');
+const { getMediaUsage } = require('../lib/media-quota');
 
 // Preço mensal fixo por plano (ver app/public/index.html, cards de plano) —
 // Personalizado é "sob consulta", sem preço fixo, não entra na receita estimada.
@@ -13,6 +14,24 @@ const { faturamentoMensal, contratoDe } = require('../lib/faturamento');
 // Nunca devolve passwordHash nem senha em texto puro — a senha do cliente
 // nunca é armazenada em nenhum lugar, só o hash (scrypt, irreversível), então
 // não existe "mostrar a senha" possível aqui, nem em uma versão futura disso.
+function creditosDe(u) {
+  const uso = getMediaUsage(u);
+  const comprados = Math.max(0, Number(u.creditos) || 0);
+  if (!uso) return { semTeto: true, comprados };
+  if (!uso.creditos) {
+    // Teste grátis de 7 dias: conta imagens/vídeos, não créditos.
+    return { teste: true, periodo: uso.periodo, images: uso.images, videos: uso.videos, comprados };
+  }
+  const used = uso.creditos.used || 0;
+  const limit = uso.creditos.limit || 0;
+  return {
+    used, limit, sobram: Math.max(0, limit - used), comprados,
+    images: (uso.images && uso.images.used) || 0,
+    videos: (uso.videos && uso.videos.used) || 0,
+    motion: (uso.motion && uso.motion.used) || 0,
+  };
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
@@ -65,6 +84,9 @@ module.exports = async function handler(req, res) {
       connections,
       networksLabel: limit ? `${connections.length}/${limit}` : `${connections.length}`,
       contrato: (contratoDe(u.client) || {}).nome || null,
+      // Créditos do mês (Franklin, 2026-12-15): quanto gastou e quanto sobra do plano,
+      // mais os créditos comprados (não vencem). null = sem teto (admin frank).
+      creditos: creditosDe(u),
       // Vencimentos e pagamentos (Franklin, 2026-11-24): painel mostra quem paga, quem está em teste e quem venceu.
       cobranca: {
         teste: !!u.teste, testeAte: u.testeAte || null, testeCortadoEm: u.testeCortadoEm || null,

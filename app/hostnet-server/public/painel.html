@@ -145,6 +145,8 @@
   .mini .m-num { font-size: 1.45rem; font-weight: 900; color: var(--text); line-height: 1.1; margin-top: 4px; }
   .mini .m-sub { font-size: 0.72rem; color: var(--muted); margin-top: 3px; line-height: 1.35; }
   .mini.wide { grid-column: 1 / -1; }
+  .mini .m-bar { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 7px; }
+  .mini .m-bar span { display: block; height: 100%; border-radius: 999px; background: var(--mc); }
   .mini .m-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
   .mini .m-tag { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--mc) 18%, transparent); color: var(--text); }
   .adm-note { font-size: 0.78rem; color: var(--muted); margin-top: 12px; line-height: 1.5; }
@@ -441,6 +443,21 @@
       };
       const mini = (color, label, num, sub, extra = '') => `<div class="mini${extra}" style="--mc:${color}"><div class="m-label">${label}</div><div class="m-num">${num}</div>${sub ? `<div class="m-sub">${sub}</div>` : ''}</div>`;
       const per = PERIODOS.find((p) => p[0] === PER_PESSOAS)[1].toLowerCase();
+      // Créditos do mês (Franklin, 2026-12-15): sempre o mês atual, não segue a chave de período.
+      // Verde até 50% gasto, amarelo até 80%, vermelho depois (igual ao medidor do Cut Studio Pro).
+      const creditosBox = (c) => {
+        if (!c) return '';
+        const comprados = c.comprados ? ` · ${int(c.comprados)} comprados (não vencem)` : '';
+        if (c.semTeto) return `<div class="mini wide" style="--mc:#33d6cb"><div class="m-label">💳 Créditos</div><div class="m-num">Sem limite</div><div class="m-sub">Conta de administração${comprados}</div></div>`;
+        if (c.teste) {
+          const im = c.images || {}; const vi = c.videos || {};
+          return `<div class="mini wide" style="--mc:#33d6cb"><div class="m-label">💳 Teste grátis · ${esc(c.periodo || '7 dias')}</div><div class="m-num">${int(im.used || 0)}/${int(im.limit || 0)} imagens · ${int(vi.used || 0)}/${int(vi.limit || 0)} vídeos</div><div class="m-sub">No teste conta imagem e vídeo, não crédito${comprados}</div></div>`;
+        }
+        const pct = c.limit ? Math.min(100, Math.round((c.used / c.limit) * 100)) : 0;
+        const cor = pct >= 80 ? '#ff4d4d' : pct >= 50 ? '#f5b73d' : '#35d07f';
+        const feito = [plural(c.images, 'imagem', 'imagens'), plural(c.videos, 'vídeo', 'vídeos')].join(' e ') + (c.motion ? ` (${int(c.motion)} em movimento)` : '');
+        return `<div class="mini wide" style="--mc:${cor}"><div class="m-label">💳 Créditos do mês · ${pct}% usado</div><div class="m-num">Sobram ${int(c.sobram)} de ${int(c.limit)}</div><div class="m-bar"><span style="width:${Math.max(2, pct)}%"></span></div><div class="m-sub">Gastou ${int(c.used)} este mês: ${feito}${comprados}. Zera no dia 1º.</div></div>`;
+      };
       document.getElementById('adm-people').innerHTML = (ADM_DATA.accounts || []).map((a, i) => {
         const color = PALETTE[i % PALETTE.length];
         const m = a.media;
@@ -455,6 +472,7 @@
             <span class="person-plan">${a.contrato ? `Mão de obra · ${esc(a.contrato)}` : esc(PLAN_NAME[a.plan] || a.plan || 'sem plano')}</span>
           </div>
           <div class="mini-grid">
+            ${creditosBox(a.creditos)}
             ${mini('#35d07f', `Pedidos · ${esc(per)}`, int(x.pedidos), plural(x.aprovados, 'aprovado e publicado', 'aprovados e publicados'))}
             ${mini('#ff5a36', 'Último pedido', lastPedido ? esc(ago(lastPedido)) : 'nunca', lastPedido ? esc(dtShort(lastPedido)) : '')}
             ${mini('#8b7cf6', `🎨 Fotos feitas por nós · ${esc(per)}`, int(x.ff), 'Banners e imagens criados pelo app')}
