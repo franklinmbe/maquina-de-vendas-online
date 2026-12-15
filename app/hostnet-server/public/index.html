@@ -666,11 +666,6 @@
   .prod-rot .pr.sai { opacity: 0; transform: scale(.55) rotate(12deg); }
   .prod-rot .pr img { width: 100%; height: 100%; object-fit: cover; display: block; }
   @media (prefers-reduced-motion: reduce) { .prod-rot .pr { transition: none; } }
-  /* Central do Revendedor (15/12/2026): seta subindo nos 3 marketplaces. */
-  .rev-ico { overflow: visible; }
-  .rev-ico .rev-up { animation: revUp 1.6s ease-in-out infinite; }
-  @keyframes revUp { 0%, 100% { transform: translateY(3px); opacity: .6; } 50% { transform: translateY(-2px); opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { .rev-ico .rev-up { animation: none; } }
   /* Área administrativa (Franklin, 15/12/2026): gráfico de barras subindo no lugar da maleta, igual ao do app da academia. */
   .adm-ico rect.b1, .adm-ico rect.b2, .adm-ico rect.b3 { transform-box: fill-box; transform-origin: bottom; animation: admBar 2.4s ease-in-out infinite; }
   .adm-ico rect.b2 { animation-delay: .3s; } .adm-ico rect.b3 { animation-delay: .6s; }
@@ -2840,6 +2835,11 @@
     <div class="tile-grid">
       <!-- Franklin 26/11/2026: 3 botões. "Seja nosso afiliado" = a própria pessoa se cadastra (a loja avisa se já é afiliado);
            "Indicar afiliado" = manda o convite pelo WhatsApp para um contato; "Indicar a loja" = manda a loja. -->
+      <!-- Central do Revendedor (Franklin, 15/12/2026): o nosso "MarketPro", dentro do Marketplace. Em breve; o plano está em fornecedores-dropshipping.html#marketpro -->
+      <button type="button" class="tile" onclick="mvoCentralRevendedor()">
+        <svg viewBox="0 0 24 24"><path d="M4 20h16M6 16h3v4M10.5 13h3v7M15 10h3v10"/><path d="M12 3v6M9 6l3-3 3 3"/></svg>
+        <span class="tile-name">Central do Revendedor</span><span class="tile-sub">em breve: venda no seu Mercado Livre, Shopee e Amazon</span>
+      </button>
       <a class="tile" href="https://maquinadevendasonline.com.br/afiliados" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/></svg>
         <span class="tile-name">Seja nosso afiliado</span><span class="tile-sub">faça seu cadastro</span>
@@ -2928,31 +2928,6 @@
       <a class="cinema-cta" href="/rede-de-produtos.html" style="background:#fff">📄 Clique para saber mais sobre o projeto</a>
       <a class="cinema-cta" href="https://wa.me/5521999059608?text=Ol%C3%A1!%20Quero%20ser%20afiliado%20da%20rede%20de%20produtos%20da%20M%C3%A1quina%20de%20Vendas%20Online." target="_blank" rel="noopener">🤝 Quero ser afiliado: falar no WhatsApp</a>
     </div>
-  </details>
-  <!-- Central do Revendedor (Franklin, 15/12/2026): o nosso "MarketPro". Vitrine "em breve"; o plano está em fornecedores-dropshipping.html#marketpro -->
-  <details class="area-group area-estudio area-cinema area-revenda" style="--pc: #00c2a8">
-    <summary class="area-title pill pill-branco pill-cor"><span class="pill-dot"></span><span class="pill-svg"><svg class="rev-ico" viewBox="0 0 40 36" aria-hidden="true"><rect x="3" y="3" width="34" height="30" rx="4" fill="#1c1f24" stroke="#111" stroke-width="1.6"/><rect x="7" y="21" width="8" height="8" rx="1.5" fill="#FFE600"/><rect x="16" y="21" width="8" height="8" rx="1.5" fill="#EE4D2D"/><rect x="25" y="21" width="8" height="8" rx="1.5" fill="#FF9900"/><g class="rev-up"><path d="M20 17V7M15.5 11.5L20 7l4.5 4.5" fill="none" stroke="#00c2a8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg></span><span class="pill-txt"><b>Central do Revendedor</b><small>venda nossos produtos no seu Mercado Livre, Shopee e Amazon</small></span></summary>
-    <div class="cinema-box">
-      <h4>🛒 O que é</h4>
-      <p>Você vende os produtos dos <strong>nossos fornecedores</strong> nas <strong>suas</strong> contas, no Mercado Livre, Shopee e Amazon, e nas suas redes sociais. <strong>Sem estoque e sem enviar nada</strong>: o fornecedor guarda o produto e entrega pro seu cliente. A gente entra com o sistema, os fornecedores e as ferramentas.</p>
-<p><strong>É pra quem quer ser nosso parceiro e revender os nossos produtos.</strong> Quer uma loja só sua, com o seu domínio, os seus fornecedores e os seus produtos? Isso é outro serviço, feito à parte: fale com a gente.</p>
-    </div>
-    <div class="cinema-box">
-      <h4>⚙️ Como vai funcionar</h4>
-      <ol>
-        <li>Escolha o marketplace: Mercado Livre, Shopee ou Amazon.</li>
-        <li>A gente monta a sua loja lá, por dentro do app, com o passo a passo do cadastro.</li>
-        <li>Escolha os produtos do nosso catálogo e defina o seu preço: você vê na hora quanto ganha.</li>
-        <li>Toque em publicar e o produto sobe direto pra sua loja.</li>
-        <li>Vendeu: o fornecedor embala e envia. Você acompanha tudo no painel.</li>
-        <li>Divulgue nas suas redes com o Estúdio de Imagem, o Cut Studio Pro e a Postagem rápida.</li>
-      </ol>
-    </div>
-    <div class="cinema-box">
-      <h4>⏳ Em breve</h4>
-      <p>Estamos ligando os fornecedores e os marketplaces. Entre na lista pelo WhatsApp e seja um dos primeiros revendedores.</p>
-    </div>
-    <a class="cinema-cta" href="https://wa.me/5521999059608?text=Ol%C3%A1%21%20Quero%20entrar%20na%20lista%20da%20Central%20do%20Revendedor%20da%20M%C3%A1quina%20de%20Vendas%20Online%2C%20pra%20vender%20os%20produtos%20de%20voc%C3%AAs%20no%20meu%20Mercado%20Livre%2C%20Shopee%20e%20Amazon." target="_blank" rel="noopener">📲 Quero ser revendedor: entrar na lista pelo WhatsApp</a>
   </details>
   <!-- Chat de Suporte (Franklin, 2026-11-23): deixou de flutuar. Virou um
        botão verde fixo, igual ao "Conheça nossos planos", logo abaixo da caixa
@@ -9700,6 +9675,21 @@
           + '👀 No link você vê *como funciona* e já preenche o modelo da sua página: 👉 https://maquinadevendasonline.com.br/prestadores'
       }
     };
+    function mvoCentralRevendedor() {
+      var box = document.getElementById('mvo-central-rev');
+      if (!box) {
+        box = document.createElement('div'); box.id = 'mvo-central-rev';
+        box.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px';
+        box.innerHTML = '<div style="position:relative;width:100%;max-width:380px;max-height:90vh;overflow-y:auto;background:#15181d;color:#fff;border:2px solid #FFD93D;border-radius:18px;padding:18px;box-shadow:0 0 18px rgba(255,217,61,.35);font-family:system-ui,-apple-system,Segoe UI,sans-serif">'
+          + '<button type="button" class="cr-x" aria-label="Fechar" style="position:absolute;top:8px;right:10px;border:0;background:none;color:#fff;font-size:1.2rem;cursor:pointer;width:auto;padding:4px 6px">✕</button>'
+          + '<h3 style="margin:0 0 8px;padding-right:28px">🚀 Central do Revendedor</h3><p style="margin:0 0 12px;font-size:.9rem;opacity:.88"><b>Em breve.</b> Você vende os produtos dos <b>nossos fornecedores</b> nas <b>suas</b> contas, no Mercado Livre, Shopee e Amazon, e nas suas redes sociais. <b>Sem estoque e sem enviar nada:</b> o fornecedor entrega pro seu cliente.</p><ol style="margin:0 0 12px;padding-left:20px;font-size:.88rem;line-height:1.45;opacity:.9"><li>Escolha o marketplace: Mercado Livre, Shopee ou Amazon.</li><li>A gente monta a sua loja lá, por dentro do app.</li><li>Escolha os produtos do nosso catálogo e o seu preço: você vê na hora quanto ganha.</li><li>Toque em publicar e o produto sobe pra sua loja.</li><li>Vendeu: o fornecedor embala e envia. Você acompanha no painel.</li><li>Divulgue com o Estúdio de Imagem, o Cut Studio Pro e a Postagem rápida.</li></ol><p style="margin:0 0 12px;font-size:.9rem;opacity:.88">É pra quem quer ser nosso parceiro e revender os nossos produtos. Loja só sua, com o seu domínio e os seus produtos, é outro serviço: fale com a gente.</p>'
+          + '<button type="button" class="cr-zap" style="display:block;width:100%;padding:14px;border:0;border-radius:12px;font-weight:800;font-size:1rem;background:#25D366;color:#fff;cursor:pointer">📲 Quero ser revendedor: entrar na lista</button></div>';
+        document.body.appendChild(box);
+        box.addEventListener('click', function (e) { if (e.target === box || e.target.classList.contains('cr-x')) box.style.display = 'none'; });
+        box.querySelector('.cr-zap').onclick = function () { window.open('https://wa.me/5521999059608?text=' + encodeURIComponent('Olá! Quero entrar na lista da Central do Revendedor da Máquina de Vendas Online, pra vender os produtos de vocês no meu Mercado Livre, Shopee e Amazon.'), '_blank'); box.style.display = 'none'; };
+      }
+      box.style.display = 'flex';
+    }
     function mvoConviteMarket(tipo) {
       var c = MVO_CONVITES[tipo]; if (!c) return;
       var box = document.getElementById('mvo-convite-mkt');
