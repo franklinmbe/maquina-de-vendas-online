@@ -666,6 +666,11 @@
   .prod-rot .pr.sai { opacity: 0; transform: scale(.55) rotate(12deg); }
   .prod-rot .pr img { width: 100%; height: 100%; object-fit: cover; display: block; }
   @media (prefers-reduced-motion: reduce) { .prod-rot .pr { transition: none; } }
+  /* Central do Revendedor (15/12/2026): seta subindo nos 3 marketplaces. */
+  .rev-ico { overflow: visible; }
+  .rev-ico .rev-up { animation: revUp 1.6s ease-in-out infinite; }
+  @keyframes revUp { 0%, 100% { transform: translateY(3px); opacity: .6; } 50% { transform: translateY(-2px); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .rev-ico .rev-up { animation: none; } }
   /* Área administrativa (Franklin, 15/12/2026): gráfico de barras subindo no lugar da maleta, igual ao do app da academia. */
   .adm-ico rect.b1, .adm-ico rect.b2, .adm-ico rect.b3 { transform-box: fill-box; transform-origin: bottom; animation: admBar 2.4s ease-in-out infinite; }
   .adm-ico rect.b2 { animation-delay: .3s; } .adm-ico rect.b3 { animation-delay: .6s; }
@@ -2923,6 +2928,30 @@
       <a class="cinema-cta" href="/rede-de-produtos.html" style="background:#fff">📄 Clique para saber mais sobre o projeto</a>
       <a class="cinema-cta" href="https://wa.me/5521999059608?text=Ol%C3%A1!%20Quero%20ser%20afiliado%20da%20rede%20de%20produtos%20da%20M%C3%A1quina%20de%20Vendas%20Online." target="_blank" rel="noopener">🤝 Quero ser afiliado: falar no WhatsApp</a>
     </div>
+  </details>
+  <!-- Central do Revendedor (Franklin, 15/12/2026): o nosso "MarketPro". Vitrine "em breve"; o plano está em fornecedores-dropshipping.html#marketpro -->
+  <details class="area-group area-estudio area-cinema area-revenda" style="--pc: #00c2a8">
+    <summary class="area-title pill pill-branco pill-cor"><span class="pill-dot"></span><span class="pill-svg"><svg class="rev-ico" viewBox="0 0 40 36" aria-hidden="true"><rect x="3" y="3" width="34" height="30" rx="4" fill="#1c1f24" stroke="#111" stroke-width="1.6"/><rect x="7" y="21" width="8" height="8" rx="1.5" fill="#FFE600"/><rect x="16" y="21" width="8" height="8" rx="1.5" fill="#EE4D2D"/><rect x="25" y="21" width="8" height="8" rx="1.5" fill="#FF9900"/><g class="rev-up"><path d="M20 17V7M15.5 11.5L20 7l4.5 4.5" fill="none" stroke="#00c2a8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg></span><span class="pill-txt"><b>Central do Revendedor</b><small>venda nossos produtos no seu Mercado Livre, Shopee e Amazon</small></span></summary>
+    <div class="cinema-box">
+      <h4>🛒 O que é</h4>
+      <p>Você vende os produtos dos <strong>nossos fornecedores</strong> nas <strong>suas</strong> contas, no Mercado Livre, Shopee e Amazon, e nas suas redes sociais. <strong>Sem estoque e sem enviar nada</strong>: o fornecedor guarda o produto e entrega pro seu cliente. A gente entra com o sistema, os fornecedores e as ferramentas.</p>
+    </div>
+    <div class="cinema-box">
+      <h4>⚙️ Como vai funcionar</h4>
+      <ol>
+        <li>Escolha o marketplace: Mercado Livre, Shopee ou Amazon.</li>
+        <li>A gente monta a sua loja lá, por dentro do app, com o passo a passo do cadastro.</li>
+        <li>Escolha os produtos do nosso catálogo e defina o seu preço: você vê na hora quanto ganha.</li>
+        <li>Toque em publicar e o produto sobe direto pra sua loja.</li>
+        <li>Vendeu: o fornecedor embala e envia. Você acompanha tudo no painel.</li>
+        <li>Divulgue nas suas redes com o Estúdio de Imagem, o Cut Studio Pro e a Postagem rápida.</li>
+      </ol>
+    </div>
+    <div class="cinema-box">
+      <h4>⏳ Em breve</h4>
+      <p>Estamos ligando os fornecedores e os marketplaces. Entre na lista pelo WhatsApp e seja um dos primeiros revendedores.</p>
+    </div>
+    <a class="cinema-cta" href="https://wa.me/5521999059608?text=Ol%C3%A1%21%20Quero%20entrar%20na%20lista%20da%20Central%20do%20Revendedor%20da%20M%C3%A1quina%20de%20Vendas%20Online%2C%20pra%20vender%20os%20produtos%20de%20voc%C3%AAs%20no%20meu%20Mercado%20Livre%2C%20Shopee%20e%20Amazon." target="_blank" rel="noopener">📲 Quero ser revendedor: entrar na lista pelo WhatsApp</a>
   </details>
   <!-- Chat de Suporte (Franklin, 2026-11-23): deixou de flutuar. Virou um
        botão verde fixo, igual ao "Conheça nossos planos", logo abaixo da caixa
