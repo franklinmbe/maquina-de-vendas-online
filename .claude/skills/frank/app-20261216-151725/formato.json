@@ -1,0 +1,28 @@
+{
+  "formats": [
+    "post",
+    "reels",
+    "carrossel",
+    "stories"
+  ],
+  "formatNetworks": {
+    "post": [
+      "facebook",
+      "instagram"
+    ],
+    "reels": [
+      "facebook",
+      "instagram",
+      "youtube"
+    ],
+    "carrossel": [
+      "facebook",
+      "instagram"
+    ],
+    "stories": [
+      "facebook",
+      "instagram"
+    ]
+  },
+  "virarAnuncio": true
+}
