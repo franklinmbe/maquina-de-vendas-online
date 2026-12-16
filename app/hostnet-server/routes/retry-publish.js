@@ -1,5 +1,6 @@
 const { resolveClient } = require('../lib/auth');
 const { retryFailedPublication } = require('../lib/auto-publish');
+const { putFileToGithub } = require('../lib/github');
 
 function safeSegment(value) {
   return String(value || '').replace(/[^a-zA-Z0-9._-]/g, '');
@@ -28,6 +29,25 @@ module.exports = async function handler(req, res) {
   const client = resolved === 'frank' && requested ? requested : resolved;
   if (!pasta || (requested && requested !== client)) {
     res.status(400).json({ error: 'Pedido inválido' });
+    return;
+  }
+
+  // "✖️ Não quero repostar" (Franklin, 2026-12-16): fecha o aviso de vez —
+  // grava revisao/REPOST-DISPENSADO.txt e o pedido some do aviso do topo.
+  if (req.body?.dispensar) {
+    try {
+      await putFileToGithub({
+        owner: process.env.GITHUB_OWNER,
+        repo: process.env.GITHUB_REPO,
+        token: process.env.GITHUB_TOKEN,
+        path: `.claude/skills/${client}/${pasta}/revisao/REPOST-DISPENSADO.txt`,
+        message: `repostar dispensado: ${client}/${pasta}`,
+        base64Content: Buffer.from(`Dispensado em ${new Date().toISOString()}\n`).toString('base64'),
+      });
+      res.status(200).json({ ok: true, dispensado: true });
+    } catch (error) {
+      res.status(500).json({ error: 'Não deu pra fechar o aviso agora. Tente de novo.' });
+    }
     return;
   }
 
