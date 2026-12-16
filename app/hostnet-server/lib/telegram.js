@@ -47,9 +47,29 @@ async function sendPhoto({ chatId, photoUrl, caption }) {
   return { messageId: result.message_id };
 }
 
+// Pelo link o Telegram só baixa vídeo de até 20 MB ("failed to get HTTP URL
+// content" — Franklin, 2026-12-16, vídeo de 21,8 MB). Acima disso o servidor
+// baixa e manda o arquivo direto (envio direto aceita até 50 MB).
 async function sendVideo({ chatId, videoUrl, caption }) {
-  const result = await callApi('sendVideo', { chat_id: chatId, video: videoUrl, caption: caption || '' });
-  return { messageId: result.message_id };
+  try {
+    const result = await callApi('sendVideo', { chat_id: chatId, video: videoUrl, caption: caption || '' });
+    return { messageId: result.message_id };
+  } catch (error) {
+    if (!/failed to get HTTP URL content|wrong file identifier|too big/i.test(error.message)) throw error;
+    const file = await fetch(videoUrl);
+    if (!file.ok) throw error;
+    const buf = Buffer.from(await file.arrayBuffer());
+    if (buf.length > 50 * 1024 * 1024) throw new Error('Vídeo maior que 50 MB: o Telegram não aceita');
+    const form = new FormData();
+    form.append('chat_id', String(chatId));
+    form.append('caption', caption || '');
+    form.append('supports_streaming', 'true');
+    form.append('video', new Blob([buf], { type: 'video/mp4' }), 'video.mp4');
+    const response = await fetch(`${API_BASE}/bot${getBotToken()}/sendVideo`, { method: 'POST', body: form });
+    const body = await response.json();
+    if (!body.ok) throw new Error(`Telegram recusou (sendVideo): ${body.description || 'erro desconhecido'}`);
+    return { messageId: body.result.message_id };
+  }
 }
 
 module.exports = { verifyBotIsAdmin, sendPhoto, sendVideo };
