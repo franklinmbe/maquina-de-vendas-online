@@ -1333,6 +1333,9 @@
     margin-top: 4px;
   }
   .pt-approve-btn:disabled { opacity: 0.6; cursor: default; }
+  /* "Não quero repostar" (2026-12-16): botão discreto, abaixo do Repostar. */
+  .pt-dismiss-btn { display: block; width: 100%; text-align: center; margin-top: 10px; padding: 12px 14px; border-radius: 999px; border: 2px solid var(--border, #3a3f47); background: transparent; color: var(--text, #fff); font-weight: 700; font-size: 0.98rem; cursor: pointer; }
+  .pt-dismiss-btn:disabled { opacity: 0.6; cursor: default; }
   /* Aprovação em tela cheia (Franklin, 2026-10-05): abre SÓ pelo botão
      que fica na aprovação, embaixo, na tela de postagem — mostra tudo
      grande, com Voltar e Aprovar tudo. */
@@ -8688,6 +8691,34 @@
         }
       }
 
+      // "✖️ Não quero repostar" (Franklin, 2026-12-16): fecha o aviso de vez,
+      // libera a tela pra próxima postagem e o aviso do topo não volta.
+      async function dismissRetry(client, pasta) {
+        const btn = document.getElementById('pt-dismiss-btn');
+        const errBox = document.getElementById('pt-retry-error');
+        if (btn) { btn.disabled = true; btn.textContent = 'Fechando...'; }
+        try {
+          const res = await fetch('/api/retry-publish', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identifier: session && session.identifier, password: session && session.password, client, pasta, dispensar: true }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || 'Não deu pra fechar o aviso');
+          stop();
+          try { localStorage.removeItem('mvo_tracking_pedido'); } catch {}
+          const b = box(); b.innerHTML = ''; b.hidden = true;
+          const banner = document.getElementById('pending-approvals-banner');
+          if (banner) {
+            banner.querySelectorAll('.pa-item').forEach((el) => { if (el.dataset.pasta === pasta) el.remove(); });
+            if (!banner.querySelector('.pa-item')) banner.classList.add('hide');
+          }
+        } catch (error) {
+          if (btn) { btn.disabled = false; btn.textContent = '✖️ Não quero repostar — fechar este aviso'; }
+          if (errBox) { errBox.textContent = error.message; errBox.style.display = 'block'; }
+        }
+      }
+
       function renderApproved(published, publishError, client, pasta) {
         const lines = ['<div class="pt-label"><span>✅ Aprovado e publicado!</span></div>'];
         // Meta Ads da caixinha "Virar anúncio": sai uns minutos depois da postagem (Franklin 26/11/2026).
@@ -8733,11 +8764,15 @@
             '<p class="pt-note">🔁 Não saiu nestes lugares. Marque onde quer repostar — o que já saiu não repete.</p>' +
             '<div class="pt-retry-list">' + items.join('') + '</div>' +
             '<button type="button" class="pt-approve-btn" id="pt-retry-btn">🔁 Repostar os marcados</button>' +
+            '<button type="button" class="pt-dismiss-btn" id="pt-dismiss-btn">✖️ Não quero repostar — fechar este aviso</button>' +
             '<div id="pt-retry-error" class="pt-note pt-error" style="display:none;"></div>'
           );
         }
         setBox(lines.join(''));
-        if (canRetry) document.getElementById('pt-retry-btn').addEventListener('click', () => retryFailed(client, pasta));
+        if (canRetry) {
+          document.getElementById('pt-retry-btn').addEventListener('click', () => retryFailed(client, pasta));
+          document.getElementById('pt-dismiss-btn').addEventListener('click', () => dismissRetry(client, pasta));
+        }
         if (metaPendente && client && pasta) acompanharMetaAds(client, pasta);
       }
 
@@ -9154,7 +9189,7 @@
         if (revisao) {
           const approved = revisao.some((e) => e.name.toUpperCase() === 'APROVADO.TXT');
           const mediaEntries = revisao.filter((e) =>
-            e.type === 'file' && e.name.toUpperCase() !== 'APROVADO.TXT' && e.name.toLowerCase() !== 'publicacao-resultado.json'
+            e.type === 'file' && e.name.toUpperCase() !== 'APROVADO.TXT' && e.name.toLowerCase() !== 'publicacao-resultado.json' && e.name.toUpperCase() !== 'REPOST-DISPENSADO.TXT'
           );
           if (approved) {
             const resultEntry = revisao.find((e) => e.name.toLowerCase() === 'publicacao-resultado.json');
@@ -9171,7 +9206,9 @@
             const published = await fetchJson(resultEntry.download_url + '?t=' + Date.now());
             if (!Array.isArray(published)) { renderPublishing(); return; }
             stop();
-            renderApproved(published, null, client, pasta);
+            // Já dispensado ("Não quero repostar"): só o resultado, sem repostar.
+            const dispensado = revisao.some((e) => e.name.toUpperCase() === 'REPOST-DISPENSADO.TXT');
+            renderApproved(published, null, dispensado ? null : client, dispensado ? null : pasta);
             return;
           }
           // Se o pedido pediu mais banners/vídeos do que a cota mensal do

@@ -41,6 +41,8 @@ async function scanClient({ owner, repo, token, client }) {
         const age = m ? Date.now() - Date.UTC(+m[1], +m[2] - 1, +m[3]) : Infinity;
         const resultEntry = revisaoEntries.find((e) => e.name.toLowerCase() === 'publicacao-resultado.json');
         if (!resultEntry || age > 7 * 86400000) return null;
+        // Cliente tocou em "Não quero repostar" (2026-12-16).
+        if (revisaoEntries.some((e) => e.name.toUpperCase() === 'REPOST-DISPENSADO.TXT')) return null;
         try {
           const r = await fetch(resultEntry.download_url + '?t=' + Date.now());
           const published = JSON.parse(await r.text());
