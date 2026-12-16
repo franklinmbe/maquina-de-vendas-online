@@ -17,6 +17,13 @@ const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 100 * 1024 * 1024 }, // 100MB, mesmo teto do GitHub Contents API
 });
+// Publicar/agendar (Franklin, 2026-12-16: vídeo de 1:45 do celular com 235 MB
+// era recusado). O servidor reduz o vídeo pra ~22 MB antes de guardar
+// (shrinkVideoForUpload), então aqui aceita até 400 MB.
+const uploadPedido = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 400 * 1024 * 1024 },
+});
 
 app.use(express.json({
   limit: '2mb',
@@ -146,9 +153,9 @@ app.post('/api/google-report', route('google-report'));
 app.post('/api/pending-approvals', route('pending-approvals'));
 app.post('/api/pedido-folder', route('pedido-folder'));
 app.post('/api/post-history', route('post-history'));
-app.post('/api/commit', upload.array('files'), route('commit'));
+app.post('/api/commit', uploadPedido.array('files'), route('commit'));
 app.post('/api/stage-attachment', upload.array('files'), route('stage-attachment'));
-app.post('/api/schedule-post', upload.array('files'), route('schedule-post'));
+app.post('/api/schedule-post', uploadPedido.array('files'), route('schedule-post'));
 app.post('/api/approve-pedido', route('approve-pedido'));
 app.post('/api/retry-publish', route('retry-publish'));
 app.post('/api/delete-revisao-file', route('delete-revisao-file'));
@@ -301,6 +308,16 @@ cron.schedule('* * * * *', () => {
 });
 
 const PORT = process.env.PORT || 3000;
+// Arquivo acima do limite: responde em JSON com uma frase clara (antes saía
+// a página de erro do Express e o app mostrava "Unexpected token '<'").
+app.use((err, req, res, next) => {
+  if (err && err.code === 'LIMIT_FILE_SIZE') {
+    return res.status(413).json({ error: 'Arquivo grande demais (máximo 400 MB por vídeo). Corte um pedaço do vídeo ou grave em resolução menor e tente de novo.' });
+  }
+  if (err && err.name === 'MulterError') return res.status(400).json({ error: 'Não deu pra receber o arquivo: ' + err.message });
+  return next(err);
+});
+
 app.listen(PORT, () => {
   console.log(`Máquina de Vendas Online rodando na porta ${PORT}`);
   try {
