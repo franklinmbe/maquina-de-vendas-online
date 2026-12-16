@@ -66,6 +66,29 @@ async function ensureDistinctCaptions(client, caption, captions) {
   }
 }
 
+// Duas ou mais Páginas/Instagrams no mesmo pedido (ex: admin marca a página
+// dele e a da Academia VIP Saúde): cada página recebe o próprio texto, mesmo
+// assunto/produto/nicho do que está no vídeo, com outras palavras (Franklin,
+// 2026-12-16: "quem vê nas duas fala: já vi essa postagem"). Falhou a IA →
+// segue com o texto da rede.
+async function rewriteCaptionsForPage(client, fb, ig) {
+  try {
+    const out = await generateJson(
+      `Reescreva as duas legendas abaixo com OUTRAS palavras e outra frase de abertura, para outra página que vai postar o mesmo conteúdo. ` +
+        `Mantenha EXATAMENTE o mesmo assunto, o mesmo produto, o que aparece no vídeo/foto e o mesmo nicho — só muda o jeito de escrever. ` +
+        `Não acrescente informação nova, nunca coloque preço, telefone ou site que não estejam no texto original. Mantenha hashtags parecidas (pode trocar a ordem ou algumas). Português do Brasil. ` +
+        `Responda só em JSON: {"facebook": string, "instagram": string}.\n\nFacebook:\n"""${fb}"""\n\nInstagram:\n"""${ig}"""`
+    );
+    return {
+      fb: out && typeof out.facebook === 'string' && out.facebook.trim() ? sanitizeClientText(client, out.facebook.trim()) : fb,
+      ig: out && typeof out.instagram === 'string' && out.instagram.trim() ? sanitizeClientText(client, out.instagram.trim()) : ig,
+    };
+  } catch (error) {
+    console.error('[auto-publish] não consegui variar a legenda por página:', error.message);
+    return { fb, ig };
+  }
+}
+
 const IMAGE_EXT = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 const VIDEO_EXT = ['mp4', 'mov', 'webm', 'm4v'];
 const MIME_BY_EXT = {
@@ -284,7 +307,7 @@ async function publishMediaBundle({ user, images, videos, caption, captions, req
   // Legenda diferente por rede (Franklin, 2026-09-25) — legendas.json gerado
   // junto com o plano; rede sem variação própria usa a legenda principal.
   const captionFor = (net) => (captions && typeof captions[net] === 'string' && captions[net].trim()) || caption;
-  const fbCaption = captionFor('facebook');
+  const fbCaptionBase = captionFor('facebook');
   const wants = (platform, viaPostiz) =>
     !requestedNetworks || requestedNetworks.some((n) => n.platform === platform && !!n.viaPostiz === !!viaPostiz);
   // Página/perfil EXATO marcado (bug achado em 19/11/2026: `wants` só olhava
@@ -328,7 +351,7 @@ async function publishMediaBundle({ user, images, videos, caption, captions, req
   // REDE (não mais um único booleano pra Facebook+Instagram juntos) — ver
   // formatAppliesToPlatform, pedido do Franklin 2026-09-22 (ex: Reels só no
   // Facebook, sem publicar Reels no Instagram mesmo com os dois marcados).
-  const igCaption = truncateCaption(captionFor('instagram'), CAPTION_LIMITS.instagram);
+  const igCaptionBase = truncateCaption(captionFor('instagram'), CAPTION_LIMITS.instagram);
   const ytDescription = truncateCaption(captionFor('youtube'), CAPTION_LIMITS.youtube);
   const telegramCaption = truncateCaption(captionFor('telegram'), CAPTION_LIMITS.telegram);
   const postizCaption = truncateCaption(captionFor('tiktok'), CAPTION_LIMITS.tiktok);
@@ -339,7 +362,19 @@ async function publishMediaBundle({ user, images, videos, caption, captions, req
   const metaPages = onlyMetaPage === undefined
     ? allMetaPages
     : allMetaPages.filter((p) => onlyMetaPage !== null && (p.pageName === onlyMetaPage || p.instagramUsername === onlyMetaPage));
+  let metaPageIndex = 0;
   for (const page of metaPages) {
+    // 2ª página em diante: texto próprio (rewriteCaptionsForPage).
+    let fbCaption = fbCaptionBase;
+    let igCaption = igCaptionBase;
+    if (wantsPage('facebook', page.pageName) || (page.instagramBusinessId && wantsPage('instagram', page.instagramUsername || page.pageName))) {
+      if (metaPageIndex > 0) {
+        const v = await rewriteCaptionsForPage(user.client, fbCaptionBase, igCaptionBase);
+        fbCaption = v.fb;
+        igCaption = truncateCaption(v.ig, CAPTION_LIMITS.instagram);
+      }
+      metaPageIndex += 1;
+    }
     let pageAccessToken;
     try {
       pageAccessToken = decryptToken(page.pageAccessToken);
