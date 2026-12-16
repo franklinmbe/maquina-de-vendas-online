@@ -509,10 +509,15 @@ async function shrinkVideoForUpload(buffer, name = 'video.mp4') {
     const inPath = path.join(workDir, `in-${path.basename(name)}`);
     const outPath = path.join(workDir, 'out.mp4');
     await fs.writeFile(inPath, buffer);
+    // Teto de taxa pela duração, pra caber em ~22 MB (Franklin, 2026-12-16:
+    // vídeo de 59 s foi de 70,6 pra 43,5 MB com o teto fixo de 6 Mbps e o
+    // GitHub recusou "file is too large" — o pedido não saiu).
+    const dur = await ffprobeDuration(inPath).catch(() => 0);
+    const kbps = dur > 0 ? Math.max(500, Math.min(6000, Math.floor((22 * 8 * 1024) / dur) - 128)) : 2500;
     await execFileAsync('ffmpeg', [
       '-y', '-i', inPath,
       '-vf', "scale='if(gt(iw,ih),-2,min(1080,iw))':'if(gt(iw,ih),min(1080,ih),-2)',fps=30,format=yuv420p",
-      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '24', '-maxrate', '6M', '-bufsize', '12M',
+      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '24', '-maxrate', `${kbps}k`, '-bufsize', `${kbps * 2}k`,
       '-c:a', 'aac', '-b:a', '128k', '-ar', '48000',
       '-movflags', '+faststart',
       outPath,
