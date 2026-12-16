@@ -1336,6 +1336,8 @@
   /* "Não quero repostar" (2026-12-16): botão discreto, abaixo do Repostar. */
   .pt-dismiss-btn { display: block; width: 100%; text-align: center; margin-top: 10px; padding: 12px 14px; border-radius: 999px; border: 2px solid var(--border, #3a3f47); background: transparent; color: var(--text, #fff); font-weight: 700; font-size: 0.98rem; cursor: pointer; }
   .pt-dismiss-btn:disabled { opacity: 0.6; cursor: default; }
+  .pt-share-profile { display: block; width: 100%; box-sizing: border-box; text-align: center; margin-top: 10px; padding: 12px 14px; border-radius: 999px; background: #1877f2; color: #fff; font-weight: 800; font-size: 0.98rem; text-decoration: none; }
+  .pt-share-profile small { display: block; font-weight: 600; opacity: 0.85; }
   /* Aprovação em tela cheia (Franklin, 2026-10-05): abre SÓ pelo botão
      que fica na aprovação, embaixo, na tela de postagem — mostra tudo
      grande, com Voltar e Aprovar tudo. */
@@ -8752,6 +8754,20 @@
         if (Array.isArray(published)) {
           Array.from(new Set(published.map((r) => r.aviso).filter(Boolean)))
             .forEach((a) => lines.push('<div class="pt-result-line">✂️ ' + escHtml(a) + '</div>'));
+        }
+        // "📣 Compartilhar no meu perfil" (Franklin, 2026-12-16): a Meta não deixa
+        // app postar em perfil pessoal, só em Página. O botão abre o Facebook com o
+        // post da Página pronto pra compartilhar no perfil — um toque por post.
+        if (Array.isArray(published)) {
+          const vistos = new Set();
+          published.filter((r) => r && r.channel === 'facebook' && r.status === 'ok' && r.postId).forEach((r) => {
+            if (vistos.has(r.postId)) return;
+            vistos.add(r.postId);
+            const link = 'https://www.facebook.com/' + encodeURIComponent(r.postId);
+            const share = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link);
+            lines.push('<a class="pt-share-profile" href="' + share + '" target="_blank" rel="noopener">📣 Compartilhar no meu perfil' +
+              (r.name ? '<small>post da página ' + escHtml(r.name) + '</small>' : '') + '</a>');
+          });
         }
         if (metaPendente) lines.push('<div class="pt-result-line" id="pt-metaads">⏳ Meta Ads: colocando o anúncio na campanha que mais precisa… (leva uns 2 minutos)</div>');
         if (publishError) lines.push('<div class="pt-note pt-error">' + publishError + '</div>');
