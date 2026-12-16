@@ -4538,7 +4538,9 @@
         // Só as redes de quem está logado (Franklin, 2026-10-19): o admin
         // posta só nas redes dele aqui; as de todos os clientes ficam na aba
         // Redes. Pra postar por um cliente, "Postar como outro usuário".
-        const allAccounts = [...accounts, ...postizAccounts].filter((acc) => !acc.client || acc.client === session.client);
+        // Na conta frank, só as Páginas dele e da academia (2026-12-16): as dos
+        // clientes que vêm junto na autorização da Meta ficam de fora.
+        const allAccounts = [...accounts, ...postizAccounts].filter((acc) => (!acc.client || acc.client === session.client) && !acc.outroCliente);
         const touchedClients = postFilter && postFilter.length > 0 && postFilter.some((f) => f.client === session.client)
           ? new Set(postFilter.map((f) => f.client)) : null;
         const visibleAccounts = touchedClients
@@ -7482,7 +7484,7 @@
         }
         const connected = {};
         [...(result.accounts || []), ...(result.postizAccounts || [])]
-          .filter((acc) => !acc.client || acc.client === session.client)
+          .filter((acc) => (!acc.client || acc.client === session.client) && !acc.outroCliente)
           .forEach((acc) => {
             const key = String(acc.platform || '').toLowerCase();
             (connected[key] = connected[key] || []).push(acc.name);
