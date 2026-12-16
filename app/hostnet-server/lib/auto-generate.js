@@ -26,7 +26,7 @@ const { loadUsers, saveUsers } = require('./users');
 const { checkAndConsumeCall } = require('./call-limit');
 const { checkAndConsumeMedia, checkAndConsumeMotion, refundMotion, PLAN_CREDITS } = require('./media-quota');
 const { checkRjinoxCubas, pickBestFrame, generateImage, generateTts, understandVideoUrl, planPedido, transcribeAudio, readTextFromImage, generateMotionVideo, writeExtendedNarration } = require('./gemini');
-const { sanitizeClientText, promptRulesFor, applyClientContentRules, isAttachmentLabel, findPriceInMediaText, isRjinoxClient, RJINOX_PRODUCT_RULES, RJINOX_MOTION_RULES } = require('./client-content-rules');
+const { ACADEMIA_CAPTION_RULES, isAcademiaPedido, sanitizeClientText, promptRulesFor, applyClientContentRules, isAttachmentLabel, findPriceInMediaText, isRjinoxClient, RJINOX_PRODUCT_RULES, RJINOX_MOTION_RULES } = require('./client-content-rules');
 const { detectMediaText, checkGeneratedImage, describeBlock } = require('./media-text-detection');
 const { checarNicho, AVISO_NICHO_FILE } = require('./nicho-check');
 const { extractSharpVideoFrames, buildMotionIntroVideo, motionIntroLayout, ffprobeDuration, prepareClientNarration, standardizeToCanvas, buildNarratedSlideshow, buildTransitionSlideshow, stabilizeVideo, mixMusicUnderVideo, narrateOverVideo, ensureReelsFormat, extractVideoFrame } = require('./media-pipeline');
@@ -321,6 +321,17 @@ async function doProcessPedido({ client, pasta }) {
     return { skipped: `already_${previousStatus.status}` };
   }
 
+  // Pedido marcado pras redes da Academia VIP Saúde → descrição com o
+  // repertório da academia (ACADEMIA_CAPTION_RULES).
+  let contentRules = promptRulesFor(client);
+  const redesFile = rootFiles.find((f) => f.name.toLowerCase() === 'redes.json');
+  if (redesFile) {
+    try {
+      const redes = JSON.parse((await downloadBuffer(redesFile.download_url)).toString('utf-8'));
+      if (isAcademiaPedido(redes)) contentRules = [...contentRules, ...ACADEMIA_CAPTION_RULES];
+    } catch { /* sem redes legíveis: regras de sempre */ }
+  }
+
   const instrucoesEntry = rootFiles.find((f) => f.name === 'instrucoes.txt');
   if (!instrucoesEntry) {
     return { skipped: 'no_instrucoes' };
@@ -541,7 +552,7 @@ async function doProcessPedido({ client, pasta }) {
       videoAnalysis,
       narracaoChoice,
       clientLabel: client,
-      clientRules: promptRulesFor(client),
+      clientRules: contentRules,
     });
   } catch (error) {
     // Gemini fora do ar ou sem crédito não trava postagem de conteúdo pronto
@@ -1051,7 +1062,7 @@ ATENÇÃO: a versão anterior saiu com PREÇO escrito na imagem. Gere de novo SE
             plan.narrationText && `Rascunho de narração: ${plan.narrationText}`,
           ].filter(Boolean).join('\n') ||'Propaganda do produto/serviço do cliente.';
           step(55, '✍️ Escrevendo o texto da narração');
-          text = await writeExtendedNarration({ context, rules: promptRulesFor(client) }).catch(() => '');
+          text = await writeExtendedNarration({ context, rules: contentRules }).catch(() => '');
           text = sanitizeClientText(client, text) || plan.narrationText || plan.legenda || '';
         }
         if (!text) throw new Error('sem texto de narração pro vídeo maior');

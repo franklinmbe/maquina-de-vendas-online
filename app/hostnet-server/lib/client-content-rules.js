@@ -223,6 +223,26 @@ const NO_PRICE_RULES = [
   `REGRA FIXA PRA TODO CLIENTE: NUNCA invente número de telefone/WhatsApp, endereço, site ou @ — nem em banner, nem em legenda, nem em narração. A chamada à ação fica sem número (ex: "Peça seu orçamento pelo WhatsApp!"), a não ser que o número real apareça escrito no próprio pedido do cliente.`,
 ];
 
+// Postagens nas redes da Academia VIP Saúde (Franklin, 2026-12-16: "postagens
+// de massa, diariamente, pra alavancar as redes"). Vale quando o pedido marca a
+// página/Instagram da academia (redes.json), seja quem for que postou.
+const ACADEMIA_CAPTION_RULES = [
+  `REGRAS DESTA POSTAGEM (vai pras redes da ACADEMIA VIP SAÚDE — obrigatórias):`,
+  `- Descreva o que APARECE na foto/vídeo, na ordem em que acontece, contando a história do que está passando. Ex.: vídeo que mostra o salão e depois um suplemento → fale primeiro da academia (salão, aparelhos, ambiente, treino) e depois do suplemento.`,
+  `- Se mostrar a academia (salão, aparelhos, alunos treinando): fale da Academia VIP Saúde, do ambiente, do treino e do cuidado com a saúde.`,
+  `- Se aparecer produto/suplemento junto com a academia: fale da academia E diga que a academia também tem esse produto, dizendo QUAL é (nome/tipo do suplemento que aparece: whey, creatina, pré-treino, vitamina, etc.) e citando que ele está na nossa loja online.`,
+  `- Se for SÓ o suplemento/produto: fale só do produto (o que é, pra que serve, benefício) e cite que tem na nossa loja online; não precisa falar do salão.`,
+  `- Se for uma pessoa usando/tomando o suplemento (ex.: o próprio dono tomando antes do treino): conte essa cena — quem está usando, quando e pra quê — e o benefício do produto.`,
+  `- Sempre que couber, cite o aplicativo da Academia VIP Saúde, que ajuda o aluno com a postura e a execução dos exercícios (educação física), e traz dicas de nutrição, de alimentação e de suplementação. Varie a frase de uma postagem pra outra.`,
+  `- Use esse repertório (treino, postura, nutrição, alimentação, suplementação, saúde) com tom natural de post, sem cara de anúncio: nada de telefone, "chama no WhatsApp/direct", "compre", "frete grátis" nem preço.`,
+  `- Nunca descreva algo que não aparece na foto/vídeo; se não der pra saber qual é o suplemento, diga só "suplemento" sem inventar marca.`,
+  `- Termine com 4 a 6 hashtags, incluindo #academiavipsaude.`,
+];
+
+function isAcademiaPedido(redes) {
+  return Array.isArray(redes) && redes.some((r) => /academia/i.test(String((r && (r.name || r.label || r.username)) || '')));
+}
+
 function promptRulesFor(client) {
   if (!isRjinoxClient(client)) return NO_PRICE_RULES;
   return [
@@ -365,4 +385,4 @@ function findPriceInMediaText(text) {
   return m ? m[0].trim() : null;
 }
 
-module.exports = { RJINOX_PRODUCT_RULES, RJINOX_MOTION_RULES, findPriceInMediaText, isRjinoxClient, sanitizeClientText, stripPrices, isAttachmentLabel, findVendorIdentifiers, findWebsiteUrl, promptRulesFor, applyClientContentRules };
+module.exports = { ACADEMIA_CAPTION_RULES, isAcademiaPedido, RJINOX_PRODUCT_RULES, RJINOX_MOTION_RULES, findPriceInMediaText, isRjinoxClient, sanitizeClientText, stripPrices, isAttachmentLabel, findVendorIdentifiers, findWebsiteUrl, promptRulesFor, applyClientContentRules };
