@@ -4,6 +4,12 @@ const { getPageAvatar, getInstagramAvatar } = require('../lib/meta');
 const { getChannelInfo, refreshAccessToken: refreshYouTubeToken } = require('../lib/youtube');
 const { getPostizIntegrations } = require('../lib/postiz');
 
+// Páginas que são do próprio Franklin (Franklin, 2026-12-16): a autorização
+// da Meta dele traz junto as Páginas dos clientes (Kleber, RJ Inox, JK, Ales
+// Lux...), mas na tela de postar do admin só aparecem estas. Pra postar por
+// um cliente, ele entra na conta do cliente.
+const ADMIN_MINHAS_PAGINAS = ['426448331104933' /* Franklin Morais */, '1300025049869047' /* Academia VIP Saúde */];
+
 // Lista achatada de todas as contas conectadas de um cliente, com nome e
 // foto de perfil buscados ao vivo em cada rede (nunca ficam salvos, porque
 // mudam com o tempo). Cada plataforma que falhar (token vencido demais,
@@ -32,12 +38,14 @@ async function accountsForUser(user) {
           ]);
         }
 
-        accounts.push({ platform: 'facebook', name: page.pageName || 'Facebook', avatarUrl: fbAvatar });
+        const outroCliente = user.client === 'frank' && !ADMIN_MINHAS_PAGINAS.includes(String(page.pageId));
+        accounts.push({ platform: 'facebook', name: page.pageName || 'Facebook', avatarUrl: fbAvatar, ...(outroCliente ? { outroCliente: true } : {}) });
         if (page.instagramBusinessId) {
           accounts.push({
             platform: 'instagram',
             name: page.instagramUsername || page.pageName || 'Instagram',
             avatarUrl: igAvatar,
+            ...(outroCliente ? { outroCliente: true } : {}),
           });
         }
       })
