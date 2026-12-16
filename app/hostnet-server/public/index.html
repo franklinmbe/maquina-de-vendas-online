@@ -5920,6 +5920,12 @@
 
     async function stageAttachmentsInBackground(files) {
       if (!session) return;
+      // Vídeo grande (Franklin, 2026-12-16): essa cópia de reserva sobe o
+      // arquivo inteiro de novo, junto com o envio do Publicar, e acima de
+      // ~40 MB o GitHub recusa de qualquer jeito. Só gastava o sinal do
+      // celular e derrubava o envio de verdade.
+      files = [...files].filter((f) => !f.size || f.size <= 40 * 1024 * 1024);
+      if (files.length === 0) return;
       const inicio = Date.now();
       try {
         const formData = new FormData();
