@@ -236,7 +236,8 @@ const ACADEMIA_CAPTION_RULES = [
   `- Sempre que couber, cite o aplicativo da Academia VIP Saúde, que ajuda o aluno com a postura e a execução dos exercícios (educação física), e traz dicas de nutrição, de alimentação e de suplementação. Varie a frase de uma postagem pra outra.`,
   `- Use esse repertório (treino, postura, nutrição, alimentação, suplementação, saúde) com tom natural de post, sem cara de anúncio: nada de telefone, "chama no WhatsApp/direct", "compre", "frete grátis" nem preço.`,
   `- Nunca descreva algo que não aparece na foto/vídeo; se não der pra saber qual é o suplemento, diga só "suplemento" sem inventar marca.`,
-  `- Termine com 4 a 6 hashtags, incluindo #academiavipsaude.`,
+  `- DESCRIÇÃO TRANQUILA (Franklin, 2026-12-22: o TikTok da academia foi banido por causa da descrição de suplemento, não pela foto do produto). Pode mostrar e citar o suplemento pelo nome (inclusive o Prohibido), mas fale dele de forma leve e informativa: rotina de treino, energia, foco, hidratação, alimentação equilibrada. NUNCA prometa resultado nem efeito no corpo ("emagrece", "seca", "queima gordura", "ganha massa rápido", "resultado garantido", "em X dias", antes e depois), NUNCA fale de doença, cura, tratamento, remédio, hormônio, anabolizante, "bomba", "proibidão", "efeito forte" nem use palavra que pareça droga ou risco, e NUNCA diga que substitui refeição ou dispensa médico/nutricionista.`,
+  `- Termine com 4 a 6 hashtags, incluindo #academiavipsaude. Hashtags também tranquilas (treino, academia, saúde, Madureira), nada de #emagrecer, #secar, #anabolizante ou parecidas.`,
 ];
 
 function isAcademiaPedido(redes) {
