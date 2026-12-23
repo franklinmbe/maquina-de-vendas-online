@@ -151,10 +151,25 @@ function custo(n) {
 //    "JACK"...) — cada vendedor só entra nas campanhas dele;
 //  - soPostsDoApp: só posts que o cliente mandou pelo app (Página
 //    compartilhada; lib/ig-media-dono.js) — nunca o post de outro vendedor.
-function contexto(user, users) {
+// `paginas` (opcional, lista de pageId): só essas Páginas contam como do
+// cliente. O admin (frank) tem conectadas as Páginas de todos os clientes,
+// mas as dele são só Academia VIP Saúde e Franklin Morais (Franklin, 23/12/2026).
+// `contas` (opcional, lista): contas de anúncio permitidas, no lugar de todas.
+function paginasDoCliente(user) {
   const meta = (user.connections || {}).meta || {};
   const cfg = user.virarAnuncio || {};
-  const page = (meta.pages || []).find((p) => p.instagramBusinessId) || (meta.pages || [])[0];
+  const todas = meta.pages || [];
+  if (!Array.isArray(cfg.paginas) || !cfg.paginas.length) return todas;
+  const ok = new Set(cfg.paginas.map(String));
+  return todas.filter((p) => ok.has(String(p.pageId)));
+}
+
+function contexto(user, users, igId) {
+  const meta = (user.connections || {}).meta || {};
+  const cfg = user.virarAnuncio || {};
+  const paginas = paginasDoCliente(user);
+  const page = (igId && paginas.find((p) => String(p.instagramBusinessId) === String(igId)))
+    || paginas.find((p) => p.instagramBusinessId) || paginas[0];
   const admin = (users || []).find((u) => u.client === 'frank');
   const adminAds = admin && admin.connections && admin.connections.meta && admin.connections.meta.ads;
   const proprio = meta.ads && meta.ads.userAccessToken ? meta.ads : null;
@@ -174,9 +189,11 @@ function contexto(user, users) {
     return { erro: 'token', mensagem: 'A conexão com o Facebook precisa ser refeita. Toque em Redes e conecte de novo.' };
   }
   const contas = (fonte.adAccounts || []).map((a) => String(a.id).replace(/^act_/, ''));
+  const permitidas = Array.isArray(cfg.contas) && cfg.contas.length
+    ? cfg.contas.map((c) => String(c).replace(/^act_/, '')) : null;
   return {
     adsToken, pageToken, pageId: page.pageId, igId: page.instagramBusinessId, igUser: page.instagramUsername,
-    contas: preferida ? [preferida] : contas,
+    contas: preferida ? [preferida] : permitidas || contas,
     campanhaContem: cfg.campanhaContem ? String(cfg.campanhaContem).toUpperCase() : null,
     soPostsDoApp: Boolean(cfg.soPostsDoApp),
     client: user.client,
@@ -387,7 +404,7 @@ async function gravarLog(item) {
 
 // `teste`: cria o anúncio PAUSADO e não pausa ninguém (conferência sem gastar)
 async function virarAnuncio(user, mediaId, { teste = false, users, audio } = {}) {
-  const ctx = contexto(user, users);
+  let ctx = contexto(user, users);
   if (ctx.erro) return { ok: false, ...ctx };
   mediaId = String(mediaId || '').replace(/\D/g, '');
   if (!mediaId) return { ok: false, mensagem: 'Escolha uma postagem.' };
@@ -401,9 +418,20 @@ async function virarAnuncio(user, mediaId, { teste = false, users, audio } = {})
   }
 
   // a postagem é mesmo desse Instagram?
-  const media = await graph('GET', `/${mediaId}`, { fields: 'id,media_type,media_product_type,media_url,caption,permalink,owner' }, ctx.pageToken).catch(() => null);
-  if (!media || (media.owner && String(media.owner.id) !== String(ctx.igId))) {
-    return { ok: false, mensagem: 'Essa postagem não é do seu Instagram.' };
+  // Quem tem mais de uma Página (ex.: Academia VIP Saúde + Franklin Morais)
+  // pode ter postado em qualquer uma: procura entre as Páginas do cliente.
+  const campos = { fields: 'id,media_type,media_product_type,media_url,caption,permalink,owner' };
+  const doIg = (m, c) => m && (!m.owner || String(m.owner.id) === String(c.igId));
+  let media = await graph('GET', `/${mediaId}`, campos, ctx.pageToken).catch(() => null);
+  if (!doIg(media, ctx)) {
+    media = null;
+    for (const p of paginasDoCliente(user).filter((x) => x.instagramBusinessId && String(x.instagramBusinessId) !== String(ctx.igId))) {
+      const c = contexto(user, users, p.instagramBusinessId);
+      if (c.erro) continue;
+      const m = await graph('GET', `/${mediaId}`, campos, c.pageToken).catch(() => null);
+      if (doIg(m, c)) { ctx = c; media = m; break; }
+    }
+    if (!media) return { ok: false, mensagem: 'Essa postagem não é de nenhuma das suas Páginas.' };
   }
   if (ctx.soPostsDoApp && !(await midiasDoCliente(ctx.client)).has(mediaId)) {
     return { ok: false, mensagem: 'Só dá pra virar anúncio as postagens que você mandou pelo aplicativo.' };
