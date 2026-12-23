@@ -67,6 +67,17 @@ const RECORRENTES_MENSAIS = [
     autoRenovacao: null,
     ultimoPagamento: { referencia: '2026-12', informadoEm: '2026-12-14' },
   },
+  {
+    id: 'vivo-telefone',
+    nome: 'Vivo — conta de telefone',
+    categoria: 'Conta fixa',
+    nota: 'informado por Franklin em 23/12/2026 — R$ 150,00 todo dia 10. A de 10/12/2026 já venceu e ainda não foi paga (ele não tinha ela anotada aqui). Forma de pagamento não informada.',
+    oQueE: 'A sua conta de telefone da Vivo. Vence todo dia 10. A de dezembro (10/12) já venceu: confira se ainda dá pra pagar sem corte.',
+    valor: 150,
+    moeda: 'BRL',
+    diaVencimento: 10,
+    autoRenovacao: null,
+  },
   // `valorEditavel`: o valor muda todo mês; Franklin troca pelo botão da
   // página e fica guardado em DATA_DIR/contas-valores.json (vale por cima
   // do `valor` daqui).
