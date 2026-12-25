@@ -67,7 +67,7 @@
     <h2>1. Produto</h2>
     <div class="grid">
       <div class="full"><label>Link do produto (opcional: nossa loja, WeDrop ou AliExpress)</label><input id="link" placeholder="Cole aqui o link do produto" /></div>
-      <div class="full"><label>Nome do produto</label><input id="nome" placeholder="Ex.: Chaleira elétrica 2 L inox" /></div>
+      <div class="full"><label>Nome do produto (sai sozinho do link da Shopee, Mercado Livre, Shein e da nossa loja; no AliExpress e na WeDrop, digite)</label><input id="nome" placeholder="Ex.: Chaleira elétrica 2 L inox" /></div>
       <div><label>Custo do produto (R$)</label><input id="custo" type="number" step="0.01" min="0" inputmode="decimal" /></div>
       <div><label>Imposto de importação + ICMS (R$, só importado)</label><input id="imp" type="number" step="0.01" min="0" value="0" inputmode="decimal" /></div>
       <div><label>Taxa do fornecedor por pedido (R$)</label><input id="taxaForn" type="number" step="0.01" min="0" value="0" inputmode="decimal" /></div>
@@ -305,6 +305,25 @@
     ];
     $('div').innerHTML = r.map(function (x) { return '<tr><td>' + x[0] + '</td><td class="n" style="text-align:right">' + x[1] + '</td></tr>'; }).join('');
   }
+  /* Nome a partir do link (Franklin 25/12): Shopee, Mercado Livre, Shein, TikTok, nossa loja trazem o nome no endereço.
+     AliExpress (/item/123.html) e WeDrop não trazem: aí o nome é digitado. */
+  function nomeDoLink(u) {
+    try { var x = new URL(u.trim()); } catch (e) { return ''; }
+    var partes = decodeURIComponent(x.pathname).split('/').filter(Boolean);
+    var melhor = '';
+    partes.forEach(function (p) {
+      p = p.replace(/\.html?$/i, '').replace(/-i\.\d+\.\d+$/, '').replace(/^MLB-?\d+-?/i, '').replace(/_JM$/i, '').replace(/-p-\d+.*$/i, '').replace(/[-_]+/g, ' ').trim();
+      if (/^\d+$/.test(p) || p.length < 6 || !/[a-zà-ú]{3}/i.test(p)) return;
+      if (/^(produto|product|item|search|p|dp|w|pdsearch|view|shop|loja)$/i.test(p)) return;
+      if (p.length > melhor.length) melhor = p;
+    });
+    return melhor.split(' ').slice(0, 12).join(' ');
+  }
+  function linkMudou() {
+    var n = nomeDoLink($('link').value);
+    if (n && (!$('nome').value.trim() || $('nome').dataset.auto === '1')) { $('nome').value = n.charAt(0).toUpperCase() + n.slice(1); $('nome').dataset.auto = '1'; }
+    calcular();
+  }
   /* ---------- Pesquisa na hora ---------- */
   var PQ = [
     { id: 'shopee', nome: 'Shopee', canal: 'Shopee', url: function (t) { return 'https://shopee.com.br/search?keyword=' + encodeURIComponent(t) + '&sortBy=sales'; }, vend: 'vendidos' },
@@ -363,7 +382,9 @@
   $('canalDiv').innerHTML = canais().map(function (c) { return '<option>' + c.nome + '</option>'; }).join('');
   $('canalDiv').addEventListener('change', calcular);
   Object.keys(CAMPOS).forEach(function (k) { $(CAMPOS[k]).addEventListener('input', function () { taxasDaTela(); calcular(); }); });
-  ['custo', 'imp', 'taxaForn', 'frete', 'precoMeu', 'verba', 'vendas', 'nome', 'link'].forEach(function (id) { $(id).addEventListener('input', calcular); });
+  ['custo', 'imp', 'taxaForn', 'frete', 'precoMeu', 'verba', 'vendas', 'nome'].forEach(function (id) { $(id).addEventListener('input', calcular); });
+  $('link').addEventListener('input', linkMudou);
+  $('nome').addEventListener('input', function () { $('nome').dataset.auto = ''; });
   $('taxasPadrao').onclick = function () { T = Object.assign({}, PADRAO); localStorage.removeItem(LOJA_TAXAS); taxasParaTela(); calcular(); };
   $('salvar').onclick = function () {
     calcular(); if (!ultimo) { alert('Digite o custo do produto primeiro.'); return; }
@@ -381,6 +402,7 @@
   ['custo', 'nome', 'link', 'imp', 'taxaForn', 'frete', 'precoMeu'].forEach(function (k) { if (q.get(k)) $(k).value = q.get(k); });
   if (q.get('canal')) $('canalDiv').value = q.get('canal');
   if (q.get('termo')) $('pqTermo').value = q.get('termo');
+  if (q.get('link') && !q.get('nome')) linkMudou();
   PQ.forEach(function (c) { ['min', 'med', 'vend'].forEach(function (k) { var v = q.get('pq_' + c.id + '_' + k); if (v) $('pq_' + c.id + '_' + k).value = v; }); });
   calcular(); lista();
 })();
