@@ -79,6 +79,23 @@
     <p class="small" style="margin-top:10px">Produto da nossa loja: em Minha conta → Afiliado, toque em 🧮 ao lado do produto e a calculadora abre já preenchida. Na WeDrop, o custo é o preço do catálogo (logado); o sistema não abre o link da WeDrop sozinho, porque ela exige login.</p>
   </div>
 
+  <!-- Pesquisa na hora (Franklin 25/12/2026): sem copiar catálogo; cada produto é pesquisado no momento,
+       pelo nome, em cada canal. Os botões abrem a busca; os números achados entram nos campos e a conta sai na hora.
+       Ou o Franklin manda link + nome no chat e o Claude pesquisa pelo Chrome dele e devolve a página preenchida
+       (?pq_shopee_min=&pq_shopee_med=&pq_shopee_vend=... ). -->
+  <div class="box" style="border-color:#33d6cb">
+    <h2>🔎 Pesquisa do produto agora</h2>
+    <p class="small" style="margin-top:-6px">Cada produto é um momento: preço, vendas e tendência mudam. Use o nome do produto, toque no canal para abrir a busca e anote o que achou. A conta compara com o nosso preço na hora.</p>
+    <div class="grid" style="margin:10px 0">
+      <div class="full"><label>Palavras da busca (deixe vazio para usar o nome do produto)</label><input id="pqTermo" placeholder="Ex.: chaleira elétrica inox 2 litros" /></div>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Canal</th><th>Abrir busca</th><th>Menor preço</th><th>Preço médio</th><th id="pqThVend">Mais vendido (unid.)</th><th>Resultado</th></tr></thead>
+      <tbody id="pq"></tbody>
+    </table></div>
+    <p class="small" style="margin-top:8px">Na Meta, em vez de vendas, anote <b>quantas lojas anunciam</b> o produto (Biblioteca de Anúncios): muitas lojas anunciando há bastante tempo costuma ser produto que vende.</p>
+  </div>
+
   <div class="box">
     <h2>2. Resultado por canal</h2>
     <div class="scroll"><table>
@@ -237,7 +254,7 @@
     var base = custo + num('imp') + num('taxaForn') + num('frete');
     var meu = num('precoMeu'), verba = num('verba'), vendas = num('vendas');
     $('thMeu').innerHTML = meu > 0 ? 'No seu preço<br><span class="small">(' + brl(meu) + ')</span>' : 'No seu preço<br><span class="small">(preencha acima)</span>';
-    if (!(custo > 0)) { $('res').innerHTML = '<tr><td colspan="5" class="small">Digite o custo do produto.</td></tr>'; $('resNota').textContent = ''; $('div').innerHTML = '<tr><td class="small">Digite o custo do produto.</td></tr>'; ultimo = null; return; }
+    if (!(custo > 0)) { $('res').innerHTML = '<tr><td colspan="5" class="small">Digite o custo do produto.</td></tr>'; $('resNota').textContent = ''; $('div').innerHTML = '<tr><td class="small">Digite o custo do produto.</td></tr>'; pesquisa(0); ultimo = null; return; }
     var linhas = [], dados = {};
     canais().forEach(function (c) {
       var pAlvo = precoPara(c, base, 20, 0.20), pMin = precoPara(c, base, 10, 0);
@@ -254,7 +271,7 @@
     });
     $('res').innerHTML = linhas.join('');
     $('resNota').innerHTML = 'Custo total: ' + brl(base) + ' (produto + imposto de importação + taxa do fornecedor + frete). Regra antiga da nossa loja (custo ÷ 0,65): ' + brl(Math.ceil(base / 0.65 * 100) / 100) + '. A situação usa o seu preço, se preenchido; senão, o preço sugerido.';
-    divisao(base, meu, dados);
+    divisao(base, meu, dados); pesquisa(base);
     ultimo = { link: $('link').value.trim(), nome: $('nome').value.trim() || 'Sem nome', custo: custo, base: base, canais: dados, data: new Date().toLocaleDateString('pt-BR') };
   }
   /* a mesma conta da aba "Custos e sua comissão" do produto na loja */
@@ -288,6 +305,46 @@
     ];
     $('div').innerHTML = r.map(function (x) { return '<tr><td>' + x[0] + '</td><td class="n" style="text-align:right">' + x[1] + '</td></tr>'; }).join('');
   }
+  /* ---------- Pesquisa na hora ---------- */
+  var PQ = [
+    { id: 'shopee', nome: 'Shopee', canal: 'Shopee', url: function (t) { return 'https://shopee.com.br/search?keyword=' + encodeURIComponent(t) + '&sortBy=sales'; }, vend: 'vendidos' },
+    { id: 'ml', nome: 'Mercado Livre', canal: 'Mercado Livre Clássico', url: function (t) { return 'https://lista.mercadolivre.com.br/' + encodeURIComponent(t.replace(/\s+/g, '-')); }, vend: 'vendidos' },
+    { id: 'tiktok', nome: 'TikTok Shop', canal: 'TikTok Shop', url: function (t) { return 'https://www.tiktok.com/search?q=' + encodeURIComponent(t); }, vend: 'vendidos' },
+    { id: 'shein', nome: 'Shein', canal: 'Shein', url: function (t) { return 'https://br.shein.com/pdsearch/' + encodeURIComponent(t) + '/'; }, vend: 'vendidos' },
+    { id: 'meta', nome: 'Facebook / Instagram (anúncios)', canal: 'Nossa loja', url: function (t) { return 'https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=BR&media_type=all&search_type=keyword_unordered&q=' + encodeURIComponent(t); }, vend: 'lojas anunciando' },
+    { id: 'aliexpress', nome: 'AliExpress (custo de fora)', canal: null, url: function (t) { return 'https://pt.aliexpress.com/w/wholesale-' + encodeURIComponent(t.replace(/\s+/g, '-')) + '.html?SortType=total_tranpro_desc'; }, vend: 'vendidos' }
+  ];
+  function montarPesquisa() {
+    $('pq').innerHTML = PQ.map(function (c) {
+      return '<tr><td><b>' + c.nome + '</b></td><td><a class="btn sec" style="padding:6px 10px;font-size:.85rem" target="_blank" rel="noopener" id="pqA_' + c.id + '">Abrir ↗</a></td>' +
+        '<td><input id="pq_' + c.id + '_min" type="number" step="0.01" min="0" inputmode="decimal" style="min-width:90px"></td>' +
+        '<td><input id="pq_' + c.id + '_med" type="number" step="0.01" min="0" inputmode="decimal" style="min-width:90px"></td>' +
+        '<td><input id="pq_' + c.id + '_vend" type="number" step="1" min="0" inputmode="numeric" style="min-width:80px" placeholder="' + c.vend + '"></td>' +
+        '<td id="pqR_' + c.id + '" class="small"></td></tr>';
+    }).join('');
+    PQ.forEach(function (c) { ['min', 'med', 'vend'].forEach(function (k) { $('pq_' + c.id + '_' + k).addEventListener('input', calcular); }); });
+  }
+  function pesquisa(base) {
+    var termo = ($('pqTermo').value.trim() || $('nome').value.trim());
+    PQ.forEach(function (c) {
+      var a = $('pqA_' + c.id); if (termo) { a.href = c.url(termo); a.style.opacity = 1; } else { a.removeAttribute('href'); a.style.opacity = .4; }
+      var mn = num('pq_' + c.id + '_min'), md = num('pq_' + c.id + '_med'), vd = num('pq_' + c.id + '_vend'), out = '';
+      var ref = md || mn;
+      if (c.id === 'aliexpress') {
+        if (mn > 0) { var custo = num('custo'); out = custo > 0 ? (mn < custo ? '💡 Lá fora sai ' + brl(custo - mn) + ' mais barato (sem contar imposto e prazo).' : '✅ O nosso fornecedor está mais barato.') : 'Use como custo se for importar.'; }
+      } else if (ref > 0 && base > 0) {
+        var ch = canais().filter(function (x) { return x.nome === c.canal; })[0];
+        var l = lucro(ch, ref, base), sug = precoPara(ch, base, 20, 0.20), minimo = precoPara(ch, base, 10, 0);
+        out = 'No preço ' + (md ? 'médio' : 'mais baixo') + ' (' + brl(ref) + '): lucro <b>' + (l === null ? '—' : brl(l)) + '</b>. ';
+        if (minimo && ref < minimo) out += '<span class="tag bad">❌ o mercado vende abaixo do nosso mínimo (' + brl(minimo) + ')</span>';
+        else if (sug && ref >= sug) out += '<span class="tag ok">✅ dá para vender no preço do mercado com o lucro alvo</span>';
+        else out += '<span class="tag warn">⚠️ cabe, mas com lucro abaixo do alvo</span>';
+        if (l !== null) out += l >= 19.995 ? '<span class="tag ok">✅ dá para afiliado</span>' : (l >= 9.995 ? '<span class="tag lock">🔒 só nosso · escala</span>' : '');
+        if (vd > 0) out += '<div>' + (c.id === 'meta' ? '📣 ' + vd + ' lojas anunciando' : '🔥 ' + vd + ' vendidos no anúncio que mais vende') + '</div>';
+      } else if (vd > 0) out = c.id === 'meta' ? '📣 ' + vd + ' lojas anunciando' : '🔥 ' + vd + ' vendidos';
+      $('pqR_' + c.id).innerHTML = out;
+    });
+  }
   function lista() {
     var arr = ler(LOJA_PRODUTOS, []);
     if (!arr.length) { $('lista').innerHTML = '<tr><td colspan="6" class="small">Nenhum produto guardado ainda.</td></tr>'; return; }
@@ -302,6 +359,7 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   taxasParaTela();
+  montarPesquisa(); $('pqTermo').addEventListener('input', calcular);
   $('canalDiv').innerHTML = canais().map(function (c) { return '<option>' + c.nome + '</option>'; }).join('');
   $('canalDiv').addEventListener('change', calcular);
   Object.keys(CAMPOS).forEach(function (k) { $(CAMPOS[k]).addEventListener('input', function () { taxasDaTela(); calcular(); }); });
@@ -322,6 +380,8 @@
   var q = new URLSearchParams(location.search);
   ['custo', 'nome', 'link', 'imp', 'taxaForn', 'frete', 'precoMeu'].forEach(function (k) { if (q.get(k)) $(k).value = q.get(k); });
   if (q.get('canal')) $('canalDiv').value = q.get('canal');
+  if (q.get('termo')) $('pqTermo').value = q.get('termo');
+  PQ.forEach(function (c) { ['min', 'med', 'vend'].forEach(function (k) { var v = q.get('pq_' + c.id + '_' + k); if (v) $('pq_' + c.id + '_' + k).value = v; }); });
   calcular(); lista();
 })();
 </script>
