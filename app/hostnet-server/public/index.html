@@ -31,7 +31,7 @@
 </script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Máquina de Vendas Online — Upload</title>
+<title>Máquina de Vendas Online</title>
 <link rel="manifest" href="/manifest.json" />
 <meta name="theme-color" content="#0a0d12" />
 <link rel="icon" href="/img/icons/favicon-32.png" sizes="32x32" />
@@ -2774,11 +2774,20 @@
   /* Fundo claro: ajustes de peças que usam cor escura fixa */
   [data-brand-light] body { animation: none; border-color: var(--border); }
   [data-brand-light] .creative-msg.assistant, [data-brand-light] .support-msg.assistant { color: var(--text); }
+  /* Identificação do site (revisão do TikTok, 2026-12-25): mesmo ícone da aba + nome no topo,
+     links de Privacidade e Termos no rodapé. A faixa some quando o cliente tem marca própria. */
+  .site-id { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px 12px 4px; }
+  .site-id img { width: 36px; height: 36px; border-radius: 9px; object-fit: cover; }
+  .site-id span { font-weight: 800; font-size: 1.05rem; color: var(--text); letter-spacing: .2px; }
+  [data-brand-custom] .site-id { display: none; }
+  .site-foot { text-align: center; padding: 26px 12px 40px; font-size: .88rem; color: var(--muted); }
+  .site-foot a { color: var(--muted); text-decoration: underline; margin: 0 8px; }
 </style>
 <script src="/js/voz-gravada.js"></script>
 </head>
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M36DZMVV" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <header class="site-id"><img src="/img/icons/icon-192.png" alt="" /><span>Máquina de Vendas Online</span></header>
   <div class="hero">
     <img src="/img/hero-robo-crop.png" alt="Máquina de Vendas Online" data-brand-logo />
     <!-- Vídeo do topo (Franklin, 2026-11-20): roda sozinho e mudo no lugar
@@ -9888,5 +9897,6 @@
 })();
 </script>
 <script src="/js/academia-postar.js"></script>
+<footer class="site-foot">Máquina de Vendas Online · <a href="/privacy.html">Política de Privacidade</a><a href="/terms.html">Termos de Serviço</a></footer>
 </body>
 </html>

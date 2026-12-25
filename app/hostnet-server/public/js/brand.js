@@ -70,6 +70,8 @@
         el.textContent = b.nome || '';
         el.hidden = !b.nome;
       });
+      // Faixa "Máquina de Vendas Online" do topo some quando o cliente tem marca própria.
+      if (b.nome || b.logo) root.setAttribute('data-brand-custom', ''); else root.removeAttribute('data-brand-custom');
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready, { once: true }); else ready();
   }
