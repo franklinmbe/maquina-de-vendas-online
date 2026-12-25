@@ -93,7 +93,8 @@
       <thead><tr><th>Canal</th><th>Abrir busca</th><th>Menor preço</th><th>Preço médio</th><th id="pqThVend">Mais vendido (unid.)</th><th>Resultado</th></tr></thead>
       <tbody id="pq"></tbody>
     </table></div>
-    <p class="small" style="margin-top:8px">Na Meta, em vez de vendas, anote <b>quantas lojas anunciam</b> o produto (Biblioteca de Anúncios): muitas lojas anunciando há bastante tempo costuma ser produto que vende.</p>
+    <p id="pqBarato" style="margin:10px 0 0;font-size:.95rem"></p>
+    <p class="small" style="margin-top:8px">Serve para vender e para comprar: com os menores preços preenchidos, a linha acima mostra <b>onde o produto está mais barato</b>. Na Meta, em vez de vendas, anote <b>quantas lojas anunciam</b> o produto (Biblioteca de Anúncios): muitas lojas anunciando há bastante tempo costuma ser produto que vende.</p>
   </div>
 
   <div class="box">
@@ -331,6 +332,9 @@
     { id: 'tiktok', nome: 'TikTok Shop', canal: 'TikTok Shop', url: function (t) { return 'https://www.tiktok.com/search?q=' + encodeURIComponent(t); }, vend: 'vendidos' },
     { id: 'shein', nome: 'Shein', canal: 'Shein', url: function (t) { return 'https://br.shein.com/pdsearch/' + encodeURIComponent(t) + '/'; }, vend: 'vendidos' },
     { id: 'meta', nome: 'Facebook / Instagram (anúncios)', canal: 'Nossa loja', url: function (t) { return 'https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=BR&media_type=all&search_type=keyword_unordered&q=' + encodeURIComponent(t); }, vend: 'lojas anunciando' },
+    { id: 'amazon', nome: 'Amazon', canal: null, url: function (t) { return 'https://www.amazon.com.br/s?k=' + encodeURIComponent(t); }, vend: 'vendidos' },
+    { id: 'magalu', nome: 'Magalu', canal: null, url: function (t) { return 'https://www.magazineluiza.com.br/busca/' + encodeURIComponent(t) + '/'; }, vend: 'vendidos' },
+    { id: 'google', nome: 'Google Shopping (todas as lojas)', canal: null, url: function (t) { return 'https://www.google.com/search?tbm=shop&q=' + encodeURIComponent(t); }, vend: 'lojas' },
     { id: 'aliexpress', nome: 'AliExpress (custo de fora)', canal: null, url: function (t) { return 'https://pt.aliexpress.com/w/wholesale-' + encodeURIComponent(t.replace(/\s+/g, '-')) + '.html?SortType=total_tranpro_desc'; }, vend: 'vendidos' }
   ];
   function montarPesquisa() {
@@ -351,6 +355,8 @@
       var ref = md || mn;
       if (c.id === 'aliexpress') {
         if (mn > 0) { var custo = num('custo'); out = custo > 0 ? (mn < custo ? '💡 Lá fora sai ' + brl(custo - mn) + ' mais barato (sem contar imposto e prazo).' : '✅ O nosso fornecedor está mais barato.') : 'Use como custo se for importar.'; }
+      } else if (!c.canal) {
+        if (mn > 0 || md > 0) out = 'Menor ' + (mn ? brl(mn) : '—') + (md ? ' · médio ' + brl(md) : '') + (vd > 0 ? ' · 🔥 ' + vd + ' ' + c.vend : '');
       } else if (ref > 0 && base > 0) {
         var ch = canais().filter(function (x) { return x.nome === c.canal; })[0];
         var l = lucro(ch, ref, base), sug = precoPara(ch, base, 20, 0.20), minimo = precoPara(ch, base, 10, 0);
@@ -363,6 +369,9 @@
       } else if (vd > 0) out = c.id === 'meta' ? '📣 ' + vd + ' lojas anunciando' : '🔥 ' + vd + ' vendidos';
       $('pqR_' + c.id).innerHTML = out;
     });
+    /* 🏷️ Onde está mais barato (Franklin 25/12): serve para vender e também para comprar */
+    var precos = PQ.map(function (c) { return { nome: c.nome, v: num('pq_' + c.id + '_min') }; }).filter(function (x) { return x.v > 0; }).sort(function (a, b) { return a.v - b.v; });
+    $('pqBarato').innerHTML = precos.length ? '🏷️ <b>Mais barato:</b> ' + precos.map(function (x, i) { return (i === 0 ? '<b style="color:var(--green)">' : '') + x.nome.replace(/ \(.*\)$/, '') + ' ' + brl(x.v) + (i === 0 ? '</b>' : ''); }).join(' · ') : '🏷️ Preencha o menor preço de cada canal para ver onde está mais barato.';
   }
   function lista() {
     var arr = ler(LOJA_PRODUTOS, []);
