@@ -391,7 +391,20 @@
       if (melhores.length) {
         var m = melhores[0];
         r.push('🛒 <b>Para vender:</b> melhor canal ' + m.n + ', no preço do mercado (' + brl(m.p) + ') o lucro é <b style="color:' + (m.l >= 10 ? 'var(--green)' : 'var(--red)') + '">' + brl(m.l) + '</b>' + (melhores.length > 1 ? ' · ' + melhores.slice(1).map(function (x) { return x.n + ' ' + brl(x.l); }).join(' · ') : ''));
-        r.push(m.l >= 19.995 ? '✅ <b>Veredito:</b> vale a pena; dá lucro alvo e dá para afiliado.' : (m.l >= 9.995 ? '⚠️ <b>Veredito:</b> só vale com escala (lucro de R$ 10 a R$ 19, só nosso).' : '❌ <b>Veredito:</b> não vale; o mercado vende abaixo do nosso mínimo com esse custo.'));
+        if (m.l >= 19.995) r.push('✅ <b>Veredito:</b> vale a pena; no preço do mercado já dá o lucro alvo e dá para afiliado.');
+        else if (m.l >= 9.995) r.push('⚠️ <b>Veredito:</b> no preço do mercado só vale com escala (lucro de R$ 10 a R$ 19, só nosso).');
+        /* Estratégia do Franklin (25/12): vender um pouco acima do concorrente (até R$ 20), com vídeo orgânico +
+           tráfego pago, e ganhar na escala. Mostra o preço que dá R$ 20 e R$ 10 de lucro e quanto fica acima do mercado. */
+        var est = L.filter(function (x) { return x.c.canal && (x.md || x.mn); }).map(function (x) {
+          var ch = canais().filter(function (k) { return k.nome === x.c.canal; })[0], mercado = x.md || x.mn;
+          var p20 = precoPara(ch, base, 20, 0), p10 = precoPara(ch, base, 10, 0);
+          return { n: x.nome, mercado: mercado, p20: p20, d20: p20 ? p20 - mercado : null, p10: p10, d10: p10 ? p10 - mercado : null };
+        }).filter(function (x) { return x.p20; }).sort(function (a, b) { return a.d20 - b.d20; });
+        if (est.length && m.l < 19.995) {
+          var e = est[0], verba = num('verba');
+          r.push('💡 <b>Preço acima do mercado (vídeo + tráfego):</b> no ' + e.n + ', para lucrar R$ 20 o preço é <b>' + brl(e.p20) + '</b>, ' + (e.d20 > 0 ? brl(e.d20) + ' acima' : 'abaixo') + ' do mercado (' + brl(e.mercado) + '); para lucrar R$ 10, ' + brl(e.p10) + ' (' + (e.d10 > 0 ? brl(e.d10) + ' acima' : 'abaixo') + ').' + (verba > 0 ? ' Com R$ ' + verba + ' de anúncio, empata em ' + Math.ceil(verba / 20) + ' vendas a R$ 20 de lucro.' : ''));
+          r.push(e.d20 <= 20.005 ? '🟡 <b>Veredito:</b> dá para testar: fica até R$ 20 acima do concorrente; precisa de vídeo orgânico + tráfego pago para vender na escala.' : (e.d10 <= 20.005 ? '🟠 <b>Veredito:</b> só dá para testar lucrando perto de R$ 10 (R$ 20 de lucro fica ' + brl(e.d20) + ' acima do mercado).' : '❌ <b>Veredito:</b> mesmo com R$ 10 de lucro fica ' + brl(e.d10) + ' acima do mercado; muito difícil vender.'));
+        }
       }
       r.push('📦 <b>Nosso custo:</b> ' + brl(base) + (baratos[0].v < base ? ' · <b style="color:var(--red)">tem loja vendendo mais barato que o nosso custo</b>' : ' · o mais barato do mercado está ' + brl(baratos[0].v - base) + ' acima do nosso custo'));
     } else {
