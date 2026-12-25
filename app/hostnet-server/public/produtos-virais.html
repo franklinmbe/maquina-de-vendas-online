@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Produtos virais — Máquina de Vendas Online</title>
+<link rel="icon" href="/img/icons/icon-192.png" />
+<!--
+  🔥 Produtos virais (admin + afiliados; Franklin 25/12/2026). Os 20 mais vendidos de cada marketplace e
+  categoria, do jeito da aba do MarketPro, mas sem crédito. Dados: GET /api/virais (routes/virais.js).
+  A coleta é feita pelo Chrome do Franklin (o servidor é bloqueado como robô): o Claude lê as listas de
+  "mais vendidos" e abre esta página com #up=<token>|<json> — a página grava e limpa o endereço.
+  Cada produto tem "🧮 Calcular" (abre a calculadora com o nome e o preço do mercado) e "Ver no site".
+  O que interessa é o que a WeDrop (ou outro fornecedor nosso) também tem: conferir no catálogo antes de cadastrar.
+-->
+<style>
+  :root { --bg:#0a0d12; --panel:#12161f; --border:#232a37; --text:#f2f2f0; --muted:#b7bfcc; --cyan:#33d6cb; --green:#35d07f; --amber:#ffc400; --red:#ff6b6b; --hot:#ff5a36; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui,-apple-system,sans-serif; max-width: 980px; margin: 0 auto; padding: 22px 14px 90px; background: var(--bg); color: var(--text); line-height: 1.5; }
+  a { color: var(--cyan); }
+  .hero { border: 2px solid var(--hot); border-radius: 16px; padding: 18px; background: linear-gradient(135deg,#2a0f08,#12161f); box-shadow: 0 0 18px rgba(255,90,54,.3); margin-bottom: 16px; }
+  .hero h1 { margin: 0 0 6px; font-size: 1.45rem; }
+  .hero p { margin: 0; color: var(--muted); }
+  .box { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill { padding: 8px 12px; border-radius: 999px; border: 1px solid var(--border); background: #0d1118; color: var(--text); font-size: .92rem; cursor: pointer; }
+  .pill.on { border-color: var(--hot); background: rgba(255,90,54,.15); color: #fff; font-weight: 700; }
+  .pill.off { opacity: .45; cursor: default; }
+  label { display: block; font-size: .85rem; color: var(--muted); margin: 12px 0 6px; }
+  select { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: #0d1118; color: var(--text); font-size: 1rem; }
+  .meta { font-size: .85rem; color: var(--muted); margin-top: 10px; }
+  .item { display: grid; grid-template-columns: 34px 76px 1fr; gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .rank { font-size: 1.2rem; font-weight: 900; color: var(--amber); text-align: center; }
+  .item img { width: 76px; height: 76px; object-fit: contain; background: #fff; border-radius: 10px; }
+  .nome { font-weight: 700; font-size: .95rem; }
+  .nums { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: .88rem; color: var(--muted); margin: 4px 0 6px; }
+  .nums b { color: var(--text); }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn { display: inline-block; padding: 7px 12px; border-radius: 10px; border: 2px solid var(--amber); background: #2a2205; color: var(--amber); font-weight: 700; font-size: .85rem; text-decoration: none; cursor: pointer; }
+  .btn.sec { border-color: var(--border); background: #0d1118; color: var(--muted); font-weight: 600; }
+  .aviso { border: 1px dashed var(--amber); border-radius: 12px; padding: 10px 12px; font-size: .88rem; color: var(--muted); }
+  .ok { color: var(--green); font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="hero">
+    <h1>🔥 Produtos virais</h1>
+    <p>Os <b>20 mais vendidos do momento</b> em cada marketplace e categoria. Escolha abaixo. Em cada produto, <b>🧮 Calcular</b> mostra se dá lucro para nós no preço que o mercado está vendendo.</p>
+  </div>
+
+  <div id="upMsg"></div>
+
+  <div class="box">
+    <div class="pills" id="mps"></div>
+    <label for="cat">Categoria</label>
+    <select id="cat"></select>
+    <div class="meta" id="meta"></div>
+  </div>
+
+  <div class="box"><div id="lista"><p class="meta">Carregando…</p></div></div>
+
+  <div class="aviso">💡 Só interessa o que um fornecedor nosso também tem (WeDrop, AliExpress). Antes de cadastrar, procure o produto ou um parecido no catálogo da WeDrop e faça a conta na calculadora. Marcas grandes (Omo, Mondial, Samsung…) normalmente não estão nos fornecedores.</div>
+
+<script>
+(function () {
+  var MPS = [
+    { id: 'mercadolivre', nome: 'Mercado Livre', base: 'https://www.mercadolivre.com.br/', base2: 'https://produto.mercadolivre.com.br/', img: 'https://http2.mlstatic.com/', imgFim: '-AB.webp', canal: 'ml' },
+    { id: 'shopee', nome: 'Shopee', off: 'A Shopee bloqueia a leitura com captcha. Use a busca da calculadora.' },
+    { id: 'amazon', nome: 'Amazon', off: 'Em breve.' },
+    { id: 'tiktok', nome: 'TikTok Shop', off: 'Em breve.' },
+    { id: 'shein', nome: 'Shein', off: 'Em breve.' }
+  ];
+  var dados = { marketplaces: {} }, mpAtual = 'mercadolivre';
+  function $(id) { return document.getElementById(id); }
+  function brl(v) { return 'R$ ' + Number(v).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function quando(iso) { var d = new Date(iso); return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+  function vendNum(v) { var m = String(v).replace(/\+/g, '').trim().match(/([\d.,]+)\s*(mil|M)?/i); if (!m) return 0; var n = parseFloat(m[1].replace(/\./g, '').replace(',', '.')); if (/mil/i.test(m[2] || '')) n *= 1000; if (m[2] === 'M') n *= 1000000; return Math.round(n); }
+
+  function pills() {
+    $('mps').innerHTML = MPS.map(function (m) { return '<button class="pill' + (m.id === mpAtual ? ' on' : '') + (m.off ? ' off' : '') + '" data-mp="' + m.id + '" title="' + esc(m.off || '') + '">' + m.nome + (m.off ? ' ⏳' : '') + '</button>'; }).join('');
+  }
+  function cats() {
+    var mp = (dados.marketplaces || {})[mpAtual], ids = mp ? Object.keys(mp.categorias || {}) : [];
+    var antes = $('cat').value;
+    $('cat').innerHTML = ids.map(function (id) { return '<option value="' + id + '">' + esc(mp.categorias[id].c) + '</option>'; }).join('');
+    if (ids.indexOf(antes) > -1) $('cat').value = antes;
+  }
+  function render() {
+    var m = MPS.filter(function (x) { return x.id === mpAtual; })[0];
+    var mp = (dados.marketplaces || {})[mpAtual];
+    if (m.off) { $('meta').textContent = ''; $('lista').innerHTML = '<p class="meta">' + esc(m.off) + '</p>'; return; }
+    if (!mp || !$('cat').value) { $('meta').textContent = ''; $('lista').innerHTML = '<p class="meta">Ainda não tem coleta deste marketplace. Peça ao Claude para atualizar.</p>'; return; }
+    var c = mp.categorias[$('cat').value];
+    $('meta').innerHTML = 'Coletado em <b>' + quando(c.t || mp.atualizado) + '</b> na lista de mais vendidos do ' + m.nome + '. Para atualizar, peça ao Claude.';
+    $('lista').innerHTML = c.i.map(function (x, k) {
+      var nome = x[0], preco = x[1], vend = x[2], nota = x[3];
+      var link = String(x[4] || ''); link = link.charAt(0) === '~' ? m.base + link.slice(1) : (link.charAt(0) === '^' ? m.base2 + link.slice(1) : link);
+      var img = x[5] ? m.img + x[5] + m.imgFim : '';
+      var calc = '/calculadora-precos.html?' + new URLSearchParams({ nome: nome, termo: nome.split(' ').slice(0, 6).join(' '), ['pq_' + m.canal + '_med']: preco || '', ['pq_' + m.canal + '_vend']: vendNum(vend) || '' }).toString();
+      return '<div class="item"><div class="rank">' + (k + 1) + 'º</div>' + (img ? '<img loading="lazy" src="' + esc(img) + '" alt="">' : '<div></div>') +
+        '<div><div class="nome">' + esc(nome) + '</div><div class="nums">' + (preco ? '<span>Preço <b>' + brl(preco) + '</b></span>' : '') + (vend ? '<span>🔥 <b>' + esc(vend) + '</b> vendidos</span>' : '') + (nota ? '<span>⭐ ' + esc(nota) + '</span>' : '') + '</div>' +
+        '<div class="btns"><a class="btn" href="' + esc(calc) + '" target="_blank" rel="noopener">🧮 Calcular</a><a class="btn sec" href="' + esc(link) + '" target="_blank" rel="noopener">Ver no ' + m.nome + ' ↗</a></div></div></div>';
+    }).join('');
+  }
+  function carregar() {
+    return fetch('/api/virais', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) { dados = d || { marketplaces: {} }; cats(); render(); }).catch(function () { $('lista').innerHTML = '<p class="meta">Não consegui carregar a lista agora.</p>'; });
+  }
+  /* gravação de uma coleta (#up=token|json), feita pelo Claude no Chrome do Franklin */
+  function gravarSeTiver() {
+    var h = location.hash; if (h.indexOf('#up=') !== 0) return Promise.resolve();
+    var raw = decodeURIComponent(h.slice(4)), i = raw.indexOf('|');
+    history.replaceState(null, '', location.pathname + location.search);
+    if (i < 0) return Promise.resolve();
+    var tok = raw.slice(0, i), d; try { d = JSON.parse(raw.slice(i + 1)); } catch (e) { $('upMsg').innerHTML = '<div class="box">❌ Coleta com erro.</div>'; return Promise.resolve(); }
+    d.token = tok;
+    return fetch('/api/virais', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(d) }).then(function (r) { return r.json(); })
+      .then(function (r) { $('upMsg').innerHTML = '<div class="box">' + (r.ok ? '<span class="ok">✅ Coleta gravada:</span> ' + r.categorias + ' categorias do ' + esc(r.marketplace) : '❌ ' + esc(r.error || 'erro')) + '</div>'; if (r.ok) mpAtual = r.marketplace; });
+  }
+  $('mps').addEventListener('click', function (e) { var b = e.target.closest('[data-mp]'); if (!b) return; mpAtual = b.getAttribute('data-mp'); pills(); cats(); render(); });
+  $('cat').addEventListener('change', render);
+  pills();
+  gravarSeTiver().then(function () { pills(); return carregar(); });
+})();
+</script>
+</body>
+</html>

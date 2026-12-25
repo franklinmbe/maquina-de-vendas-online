@@ -133,6 +133,10 @@ app.post('/api/video-especial', upload.array('files'), videoEspecial.criar);
 app.get('/api/video-especial/arquivo/:client/:id', videoEspecial.arquivo);
 require('./lib/video-especial').recuperarInterrompidos().catch((e) => console.error('[video-especial] recuperar falhou:', e.message));
 // 🎬 Estúdio de Cinema → Meus projetos: aprovar o vídeo bloco por bloco (2026-10-31).
+// 🔥 Produtos virais (25/12/2026): GET lista pública; POST grava coleta (token próprio, corpo texto p/ não exigir preflight)
+const virais = require('./routes/virais');
+app.get('/api/virais', virais.get);
+app.post('/api/virais', express.text({ type: 'text/plain', limit: '2mb' }), virais.post);
 const cinemaProjetos = require('./routes/cinema-projetos');
 app.post('/api/cinema-projetos', cinemaProjetos.handler);
 app.post('/api/cinema-video', upload.array('files'), cinemaProjetos.video);
