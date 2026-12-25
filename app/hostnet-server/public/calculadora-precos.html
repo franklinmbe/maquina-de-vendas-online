@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculadora de preço — Máquina de Vendas Online</title>
+<link rel="icon" href="/img/icons/icon-192.png" />
+<!--
+  Calculadora de preço (admin, Franklin 25/12/2026). Painel da loja → "🧮 Calculadora de preço".
+  Cola o link do produto (WeDrop, depois AliExpress) + o custo, e a página calcula preço e lucro
+  líquido em cada canal: nossa loja, Shopee, Mercado Livre (Clássico/Premium), Shein e TikTok Shop.
+  Regras do Franklin:
+   - lucro alvo: ~20% do preço e de preferência R$ 20+; piso R$ 10 líquido (abaixo: não entra);
+   - R$ 10–19 líquido = "🔒 só nosso" + "⚠️ só vale com escala" (empate = verba ÷ lucro por unidade);
+   - afiliado ganha METADE do lucro líquido → só abre p/ afiliado com lucro ≥ R$ 20 (cada lado R$ 10–15).
+  Taxas: tabela TAXAS abaixo, conferidas em 25/12/2026 em fontes de mercado (não oficiais) — conferir
+  na central de cada marketplace e mudar aqui (ou na caixa "Taxas" da própria página, que guarda no aparelho).
+  Produtos calculados ficam guardados no aparelho (localStorage 'mvo_calc_produtos').
+  O servidor não lê o link da WeDrop (precisa de login): o custo é digitado, ou o Claude lê pelo Chrome do Franklin.
+-->
+<style>
+  :root { --bg:#0a0d12; --panel:#12161f; --border:#232a37; --text:#f2f2f0; --muted:#b7bfcc; --cyan:#33d6cb; --green:#35d07f; --amber:#ffc400; --red:#ff6b6b; --violet:#8b7cf6; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui,-apple-system,sans-serif; max-width: 980px; margin: 0 auto; padding: 22px 14px 90px; background: var(--bg); color: var(--text); line-height: 1.5; }
+  a { color: var(--cyan); }
+  .hero { border: 2px solid var(--amber); border-radius: 16px; padding: 18px; background: linear-gradient(135deg,#1d1a08,#12161f); box-shadow: 0 0 18px rgba(255,196,0,.25); margin-bottom: 18px; }
+  .hero h1 { margin: 0 0 6px; font-size: 1.45rem; }
+  .hero p { margin: 0; color: var(--muted); }
+  .box { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  .box h2 { margin: 0 0 12px; font-size: 1.1rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 12px; }
+  label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
+  input, select { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: #0d1118; color: var(--text); font-size: 1rem; }
+  input:focus { outline: 2px solid var(--amber); }
+  .full { grid-column: 1 / -1; }
+  .btn { display: inline-block; padding: 11px 16px; border-radius: 12px; border: 2px solid var(--amber); background: #2a2205; color: var(--amber); font-weight: 700; font-size: .98rem; cursor: pointer; }
+  .btn.sec { border-color: var(--border); background: #0d1118; color: var(--muted); font-weight: 600; }
+  .row-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { padding: 9px 6px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .82rem; }
+  td.n { white-space: nowrap; }
+  .big { font-size: 1.08rem; font-weight: 800; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .78rem; font-weight: 700; margin: 2px 2px 0 0; }
+  .ok { background: rgba(53,208,127,.15); color: var(--green); border: 1px solid var(--green); }
+  .warn { background: rgba(255,196,0,.12); color: var(--amber); border: 1px solid var(--amber); }
+  .bad { background: rgba(255,107,107,.12); color: var(--red); border: 1px solid var(--red); }
+  .lock { background: rgba(139,124,246,.14); color: var(--violet); border: 1px solid var(--violet); }
+  .small { font-size: .82rem; color: var(--muted); }
+  .scroll { overflow-x: auto; }
+  details summary { cursor: pointer; font-weight: 700; }
+  .rules li { margin-bottom: 4px; }
+  .linkcell { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
+</head>
+<body>
+  <div class="hero">
+    <h1>🧮 Calculadora de preço</h1>
+    <p>Cole o link do produto, digite o custo e veja <b>preço e lucro líquido em cada canal</b>, já descontados comissão, taxa fixa, frete e imposto.</p>
+  </div>
+
+  <div class="box">
+    <h2>1. Produto</h2>
+    <div class="grid">
+      <div class="full"><label>Link do produto (WeDrop ou AliExpress)</label><input id="link" placeholder="Cole aqui o link do produto" /></div>
+      <div class="full"><label>Nome do produto</label><input id="nome" placeholder="Ex.: Chaleira elétrica 2 L inox" /></div>
+      <div><label>Custo do produto (R$)</label><input id="custo" type="number" step="0.01" min="0" inputmode="decimal" /></div>
+      <div><label>Taxa do fornecedor por pedido (R$)</label><input id="taxaForn" type="number" step="0.01" min="0" value="0" inputmode="decimal" /></div>
+      <div><label>Frete que a gente paga (R$)</label><input id="frete" type="number" step="0.01" min="0" value="0" inputmode="decimal" /></div>
+      <div><label>Preço que quero cobrar (opcional, R$)</label><input id="precoMeu" type="number" step="0.01" min="0" inputmode="decimal" /></div>
+      <div><label>Verba de anúncio para testar (R$)</label><input id="verba" type="number" step="1" min="0" value="100" inputmode="decimal" /></div>
+      <div><label>Vendas esperadas com essa verba</label><input id="vendas" type="number" step="1" min="0" value="50" inputmode="numeric" /></div>
+    </div>
+    <p class="small" style="margin-top:10px">Na WeDrop, o custo é o preço que aparece no catálogo (logado). O sistema não consegue abrir o link da WeDrop sozinho, porque ela exige login.</p>
+  </div>
+
+  <div class="box">
+    <h2>2. Resultado por canal</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Canal</th><th>Preço sugerido<br><span class="small">(lucro alvo)</span></th><th>Preço mínimo<br><span class="small">(lucro R$ 10)</span></th><th id="thMeu">No seu preço</th><th>Situação</th></tr></thead>
+      <tbody id="res"></tbody>
+    </table></div>
+    <p class="small" id="resNota" style="margin-top:8px"></p>
+    <div class="row-btns">
+      <button class="btn" id="salvar">💾 Guardar este produto na lista</button>
+      <button class="btn sec" id="limpar">Limpar</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>3. Produtos calculados</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Produto</th><th>Custo</th><th>Shopee (sugerido)</th><th>Lucro Shopee</th><th>Situação</th><th></th></tr></thead>
+      <tbody id="lista"></tbody>
+    </table></div>
+    <p class="small">Fica guardado só neste aparelho.</p>
+  </div>
+
+  <div class="box">
+    <details>
+      <summary>📏 Regras usadas</summary>
+      <ul class="rules small" style="margin-top:10px">
+        <li><b>Lucro alvo:</b> ~20% do preço, e pelo menos R$ 20 (o maior dos dois).</li>
+        <li><b>Piso:</b> R$ 10 de lucro líquido. Abaixo disso o produto <b>não entra</b>.</li>
+        <li><b>R$ 10 a R$ 19:</b> 🔒 só nosso (sem afiliado) e ⚠️ só vale com escala.</li>
+        <li><b>R$ 20 ou mais:</b> ✅ dá para afiliado (o afiliado fica com metade do lucro).</li>
+        <li><b>Empate do anúncio</b> = verba ÷ lucro por unidade.</li>
+        <li><b>Lucro líquido</b> = preço − custo − taxa do fornecedor − frete − comissão e taxa fixa do canal − imposto.</li>
+      </ul>
+    </details>
+  </div>
+
+  <div class="box">
+    <details>
+      <summary>⚙️ Taxas de cada canal (conferidas em 25/12/2026)</summary>
+      <div class="grid" style="margin-top:12px">
+        <div><label>Reserva de imposto (% do preço)</label><input id="tImp" type="number" step="0.1" /></div>
+        <div><label>Nossa loja: Mercado Pago (%)</label><input id="tMP" type="number" step="0.1" /></div>
+        <div><label>Shopee: comissão de afiliado da Shopee (%)</label><input id="tShAf" type="number" step="0.1" /></div>
+        <div><label>Shopee CPF passou de 450 pedidos/90 dias (+R$ 3/item)?</label><select id="tShCpf"><option value="0">Não</option><option value="1">Sim</option></select></div>
+        <div><label>Mercado Livre Clássico (%)</label><input id="tMlC" type="number" step="0.1" /></div>
+        <div><label>Mercado Livre Premium (%)</label><input id="tMlP" type="number" step="0.1" /></div>
+        <div><label>Mercado Livre: custo fixo abaixo de R$ 79 (R$)</label><input id="tMlFix" type="number" step="0.01" /></div>
+        <div><label>Mercado Livre: parte do frete grátis a partir de R$ 79 (R$)</label><input id="tMlFrete" type="number" step="0.01" /></div>
+        <div><label>Shein: comissão (%)</label><input id="tShein" type="number" step="0.1" /></div>
+        <div><label>Shein: frete por unidade (R$)</label><input id="tSheinFrete" type="number" step="0.01" /></div>
+        <div><label>TikTok Shop: programa de frete (+6%, até R$ 50)?</label><select id="tTtFrete"><option value="1">Sim</option><option value="0">Não</option></select></div>
+      </div>
+      <div class="row-btns"><button class="btn sec" id="taxasPadrao">Voltar às taxas padrão</button></div>
+      <ul class="small" style="margin-top:12px">
+        <li><b>Shopee</b> (CPF e CNPJ iguais até 450 pedidos em 90 dias): até R$ 79,99 = 20% + R$ 4,50; R$ 80–99,99 = 14% + R$ 16; R$ 100–199,99 = 14% + R$ 20; R$ 200 ou mais = 14% + R$ 26. A taxa fixa é por item.</li>
+        <li><b>Mercado Livre:</b> Clássico 10–14% e Premium 15–19%, conforme a categoria. Abaixo de R$ 79 tem custo fixo (~R$ 6 a R$ 8,75 desde 02/03/2026, pelo peso). A partir de R$ 79 o vendedor paga parte do frete grátis: preencha o valor do anúncio.</li>
+        <li><b>Shein:</b> 18% (20% em moda feminina), sem taxa fixa, mais o frete por unidade conforme o peso.</li>
+        <li><b>TikTok Shop:</b> abaixo de R$ 50 = 10% + R$ 4; a partir de R$ 50 = 6% + R$ 6; programa de frete +6% (até R$ 50).</li>
+        <li><b>Nossa loja:</b> Mercado Pago ~5% (cartão; Pix é menos) + imposto. A regra antiga da loja (custo ÷ 0,65) aparece na nota.</li>
+        <li>Fontes de mercado, não oficiais: <a href="https://hunterhub.com.br/blog/shopee-faixas-comissao-taxas-exemplos-como-precificar/" target="_blank" rel="noopener">Shopee</a>, <a href="https://socalculadora.com.br/blog/taxas-mercado-livre-2026" target="_blank" rel="noopener">Mercado Livre</a>, <a href="https://www.goodds.com.br/suporte/tiktok/taxas-do-tiktok-shop-brasil" target="_blank" rel="noopener">TikTok Shop</a>, <a href="https://www.goodds.com.br/suporte/marketplaces/como-vender-na-shein-vendedor-brasileiro" target="_blank" rel="noopener">Shein</a>. Antes de cadastrar, confira na central de cada marketplace.</li>
+      </ul>
+    </details>
+  </div>
+
+<script>
+(function () {
+  var PADRAO = { imp: 6, mp: 5, shAf: 4, shCpf: 0, mlC: 12, mlP: 17, mlFix: 6.75, mlFrete: 0, shein: 18, sheinFrete: 0, ttFrete: 1 };
+  var CAMPOS = { imp: 'tImp', mp: 'tMP', shAf: 'tShAf', shCpf: 'tShCpf', mlC: 'tMlC', mlP: 'tMlP', mlFix: 'tMlFix', mlFrete: 'tMlFrete', shein: 'tShein', sheinFrete: 'tSheinFrete', ttFrete: 'tTtFrete' };
+  var LOJA_PRODUTOS = 'mvo_calc_produtos', LOJA_TAXAS = 'mvo_calc_taxas';
+  function $(id) { return document.getElementById(id); }
+  function num(id) { var v = parseFloat(String($(id).value).replace(',', '.')); return isFinite(v) ? v : 0; }
+  function brl(v) { return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function ler(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+
+  var T = Object.assign({}, PADRAO, ler(LOJA_TAXAS, {}));
+  function taxasParaTela() { Object.keys(CAMPOS).forEach(function (k) { $(CAMPOS[k]).value = T[k]; }); }
+  function taxasDaTela() { Object.keys(CAMPOS).forEach(function (k) { T[k] = num(CAMPOS[k]); }); localStorage.setItem(LOJA_TAXAS, JSON.stringify(T)); }
+
+  /* Cada canal: lista de faixas {de, ate, pct, fixo}. pct e fixo são do canal (sem o imposto). */
+  function canais() {
+    var cpf = T.shCpf ? 3 : 0, af = T.shAf / 100;
+    return [
+      { nome: 'Nossa loja', faixas: [{ de: 0, ate: Infinity, pct: T.mp / 100, fixo: 0 }] },
+      { nome: 'Shopee', destaque: true, faixas: [
+        { de: 0, ate: 79.99, pct: .20 + af, fixo: 4.5 + cpf },
+        { de: 80, ate: 99.99, pct: .14 + af, fixo: 16 + cpf },
+        { de: 100, ate: 199.99, pct: .14 + af, fixo: 20 + cpf },
+        { de: 200, ate: Infinity, pct: .14 + af, fixo: 26 + cpf }] },
+      { nome: 'Mercado Livre Clássico', faixas: [
+        { de: 12.5, ate: 78.99, pct: T.mlC / 100, fixo: T.mlFix },
+        { de: 79, ate: Infinity, pct: T.mlC / 100, fixo: T.mlFrete }] },
+      { nome: 'Mercado Livre Premium', faixas: [
+        { de: 12.5, ate: 78.99, pct: T.mlP / 100, fixo: T.mlFix },
+        { de: 79, ate: Infinity, pct: T.mlP / 100, fixo: T.mlFrete }] },
+      { nome: 'Shein', faixas: [{ de: 0, ate: Infinity, pct: T.shein / 100, fixo: T.sheinFrete }] },
+      { nome: 'TikTok Shop', faixas: [
+        { de: 0, ate: 49.99, pct: .10 + (T.ttFrete ? .06 : 0), fixo: 4 },
+        { de: 50, ate: Infinity, pct: .06 + (T.ttFrete ? .06 : 0), fixo: 6, tetoFrete: true }] }
+    ];
+  }
+  function faixaDe(c, p) { for (var i = 0; i < c.faixas.length; i++) { var f = c.faixas[i]; if (p >= f.de && p <= f.ate + 0.004) return f; } return null; }
+  /* lucro líquido a um preço */
+  function lucro(c, p, base) {
+    var f = faixaDe(c, p); if (!f) return null;
+    var pct = f.pct, extra = 0;
+    if (f.tetoFrete && T.ttFrete) { pct -= .06; extra = Math.min(p * .06, 50); }
+    return p - base - f.fixo - extra - p * (pct + T.imp / 100);
+  }
+  /* menor preço que dá pelo menos "lucro fixo L" e (se pctAlvo) pelo menos pctAlvo do preço */
+  function precoPara(c, base, L, pctAlvo) {
+    var melhor = null;
+    c.faixas.forEach(function (f) {
+      var pct = f.pct + T.imp / 100;
+      var cands = [];
+      var den = 1 - pct; if (den > 0) cands.push((base + f.fixo + L) / den);
+      if (pctAlvo) { var d2 = 1 - pct - pctAlvo; if (d2 > 0) cands.push((base + f.fixo) / d2); }
+      if (!cands.length) return;
+      var p = Math.max.apply(null, cands);
+      if (p < f.de) p = f.de;
+      if (p > f.ate + 0.004) return;
+      p = Math.ceil(p * 100) / 100;
+      var l = lucro(c, p, base); if (l === null) return;
+      /* ajuste fino (teto do frete do TikTok, arredondamento) */
+      var guard = 0; while ((l < L - 0.004 || (pctAlvo && l < p * pctAlvo - 0.004)) && guard++ < 5000) { p = Math.round((p + 0.05) * 100) / 100; if (p > f.ate + 0.004) return; l = lucro(c, p, base); }
+      if (melhor === null || p < melhor) melhor = p;
+    });
+    return melhor;
+  }
+  function situacao(l, verba, vendas) {
+    if (l === null) return '<span class="tag bad">fora da tabela</span>';
+    var s = '';
+    if (l < 9.995) s += '<span class="tag bad">❌ não entra (menos de R$ 10)</span>';
+    else if (l < 19.995) s += '<span class="tag lock">🔒 só nosso</span><span class="tag warn">⚠️ só vale com escala</span>';
+    else s += '<span class="tag ok">✅ dá para afiliado</span>';
+    if (l > 0 && verba > 0) {
+      var emp = Math.ceil(verba / l);
+      s += '<div class="small">Empate: ' + emp + ' venda' + (emp > 1 ? 's' : '') + ' para pagar ' + brl(verba);
+      if (vendas > 0) { var sobra = vendas * l - verba; s += '. Com ' + vendas + ' vendas: ' + (sobra >= 0 ? 'sobra ' : 'falta ') + brl(Math.abs(sobra)); }
+      s += '</div>';
+    }
+    if (l >= 19.995) s += '<div class="small">Afiliado: ' + brl(l / 2) + ' · nós: ' + brl(l / 2) + '</div>';
+    return s;
+  }
+  var ultimo = null;
+  function calcular() {
+    var custo = num('custo');
+    var base = custo + num('taxaForn') + num('frete');
+    var meu = num('precoMeu'), verba = num('verba'), vendas = num('vendas');
+    $('thMeu').innerHTML = meu > 0 ? 'No seu preço<br><span class="small">(' + brl(meu) + ')</span>' : 'No seu preço<br><span class="small">(preencha acima)</span>';
+    if (!(custo > 0)) { $('res').innerHTML = '<tr><td colspan="5" class="small">Digite o custo do produto.</td></tr>'; $('resNota').textContent = ''; ultimo = null; return; }
+    var linhas = [], dados = {};
+    canais().forEach(function (c) {
+      var pAlvo = precoPara(c, base, 20, 0.20), pMin = precoPara(c, base, 10, 0);
+      var lAlvo = pAlvo ? lucro(c, pAlvo, base) : null, lMin = pMin ? lucro(c, pMin, base) : null;
+      var lMeu = meu > 0 ? lucro(c, meu, base) : null;
+      var ref = meu > 0 ? lMeu : lAlvo;
+      dados[c.nome] = { precoAlvo: pAlvo, lucroAlvo: lAlvo, precoMin: pMin, lucroMeu: lMeu };
+      linhas.push('<tr' + (c.destaque ? ' style="background:rgba(255,196,0,.06)"' : '') + '>' +
+        '<td><b>' + c.nome + '</b></td>' +
+        '<td class="n">' + (pAlvo ? '<span class="big">' + brl(pAlvo) + '</span><div class="small">lucro ' + brl(lAlvo) + ' (' + Math.round(lAlvo / pAlvo * 100) + '%)</div>' : '—') + '</td>' +
+        '<td class="n">' + (pMin ? brl(pMin) + '<div class="small">lucro ' + brl(lMin) + '</div>' : '—') + '</td>' +
+        '<td class="n">' + (meu > 0 ? (lMeu === null ? '—' : '<b style="color:' + (lMeu >= 10 ? 'var(--green)' : 'var(--red)') + '">' + brl(lMeu) + '</b><div class="small">' + Math.round(lMeu / meu * 100) + '% do preço</div>') : '—') + '</td>' +
+        '<td>' + situacao(ref, verba, vendas) + '</td></tr>');
+    });
+    $('res').innerHTML = linhas.join('');
+    $('resNota').innerHTML = 'Base de custo: ' + brl(base) + ' (produto + taxa do fornecedor + frete). Regra antiga da nossa loja (custo ÷ 0,65): ' + brl(Math.ceil(base / 0.65 * 100) / 100) + '. A situação usa o seu preço, se preenchido; senão, o preço sugerido.';
+    ultimo = { link: $('link').value.trim(), nome: $('nome').value.trim() || 'Sem nome', custo: custo, base: base, canais: dados, data: new Date().toLocaleDateString('pt-BR') };
+  }
+  function lista() {
+    var arr = ler(LOJA_PRODUTOS, []);
+    if (!arr.length) { $('lista').innerHTML = '<tr><td colspan="6" class="small">Nenhum produto guardado ainda.</td></tr>'; return; }
+    $('lista').innerHTML = arr.map(function (p, i) {
+      var s = p.canais.Shopee || {};
+      var l = s.lucroMeu != null ? s.lucroMeu : s.lucroAlvo;
+      return '<tr><td>' + (p.link ? '<a href="' + encodeURI(p.link) + '" target="_blank" rel="noopener">' + esc(p.nome) + '</a>' : esc(p.nome)) + '<div class="small">' + p.data + '</div></td>' +
+        '<td class="n">' + brl(p.custo) + '</td><td class="n">' + (s.precoAlvo ? brl(s.precoAlvo) : '—') + '</td><td class="n">' + (l != null ? brl(l) : '—') + '</td>' +
+        '<td>' + situacao(l, 0, 0) + '</td><td><button class="btn sec" data-abrir="' + i + '">Abrir</button> <button class="btn sec" data-apagar="' + i + '">🗑️</button></td></tr>';
+    }).join('');
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  taxasParaTela();
+  Object.keys(CAMPOS).forEach(function (k) { $(CAMPOS[k]).addEventListener('input', function () { taxasDaTela(); calcular(); }); });
+  ['custo', 'taxaForn', 'frete', 'precoMeu', 'verba', 'vendas', 'nome', 'link'].forEach(function (id) { $(id).addEventListener('input', calcular); });
+  $('taxasPadrao').onclick = function () { T = Object.assign({}, PADRAO); localStorage.removeItem(LOJA_TAXAS); taxasParaTela(); calcular(); };
+  $('salvar').onclick = function () {
+    calcular(); if (!ultimo) { alert('Digite o custo do produto primeiro.'); return; }
+    ultimo.entrada = { taxaForn: num('taxaForn'), frete: num('frete'), precoMeu: num('precoMeu') };
+    var arr = ler(LOJA_PRODUTOS, []); arr.unshift(ultimo); localStorage.setItem(LOJA_PRODUTOS, JSON.stringify(arr)); lista();
+  };
+  $('limpar').onclick = function () { ['link', 'nome', 'custo', 'precoMeu'].forEach(function (id) { $(id).value = ''; }); $('taxaForn').value = 0; $('frete').value = 0; calcular(); };
+  $('lista').addEventListener('click', function (e) {
+    var arr = ler(LOJA_PRODUTOS, []), a = e.target.getAttribute('data-abrir'), d = e.target.getAttribute('data-apagar');
+    if (a !== null) { var p = arr[+a]; $('link').value = p.link || ''; $('nome').value = p.nome; $('custo').value = p.custo; var en = p.entrada || {}; $('taxaForn').value = en.taxaForn || 0; $('frete').value = en.frete || 0; $('precoMeu').value = en.precoMeu || ''; calcular(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    if (d !== null && confirm('Apagar "' + arr[+d].nome + '" da lista?')) { arr.splice(+d, 1); localStorage.setItem(LOJA_PRODUTOS, JSON.stringify(arr)); lista(); }
+  });
+  /* ?custo=&nome=&link= (o Claude pode mandar o link já preenchido) */
+  var q = new URLSearchParams(location.search);
+  ['custo', 'nome', 'link', 'taxaForn', 'frete', 'precoMeu'].forEach(function (k) { if (q.get(k)) $(k).value = q.get(k); });
+  calcular(); lista();
+})();
+</script>
+</body>
+</html>
