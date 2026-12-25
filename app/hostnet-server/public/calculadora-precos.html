@@ -94,7 +94,7 @@
       <tbody id="pq"></tbody>
     </table></div>
     <p id="pqBarato" style="margin:10px 0 0;font-size:.95rem"></p>
-    <p class="small" style="margin-top:8px">Serve para vender e para comprar: com os menores preços preenchidos, a linha acima mostra <b>onde o produto está mais barato</b>. Na Meta, em vez de vendas, anote <b>quantas lojas anunciam</b> o produto (Biblioteca de Anúncios): muitas lojas anunciando há bastante tempo costuma ser produto que vende.</p>
+    <p class="small" style="margin-top:8px">Serve para vender e para comprar: com os preços e as vendas preenchidos, a análise acima mostra onde está mais barato, onde mais vende, o preço médio, o melhor canal para nós e o veredito. Na Meta, em vez de vendas, anote <b>quantas lojas anunciam</b> o produto (Biblioteca de Anúncios): muitas lojas anunciando há bastante tempo costuma ser produto que vende.</p>
   </div>
 
   <div class="box">
@@ -369,9 +369,35 @@
       } else if (vd > 0) out = c.id === 'meta' ? '📣 ' + vd + ' lojas anunciando' : '🔥 ' + vd + ' vendidos';
       $('pqR_' + c.id).innerHTML = out;
     });
-    /* 🏷️ Onde está mais barato (Franklin 25/12): serve para vender e também para comprar */
-    var precos = PQ.map(function (c) { return { nome: c.nome, v: num('pq_' + c.id + '_min') }; }).filter(function (x) { return x.v > 0; }).sort(function (a, b) { return a.v - b.v; });
-    $('pqBarato').innerHTML = precos.length ? '🏷️ <b>Mais barato:</b> ' + precos.map(function (x, i) { return (i === 0 ? '<b style="color:var(--green)">' : '') + x.nome.replace(/ \(.*\)$/, '') + ' ' + brl(x.v) + (i === 0 ? '</b>' : ''); }).join(' · ') : '🏷️ Preencha o menor preço de cada canal para ver onde está mais barato.';
+    /* 📊 Análise do produto em todas as plataformas (Franklin 25/12): para vender e para comprar */
+    var L = PQ.map(function (c) { return { c: c, nome: c.nome.replace(/ \(.*\)$/, ''), mn: num('pq_' + c.id + '_min'), md: num('pq_' + c.id + '_med'), vd: num('pq_' + c.id + '_vend') }; });
+    var comPreco = L.filter(function (x) { return x.mn > 0 || x.md > 0; });
+    if (!comPreco.length) { $('pqBarato').innerHTML = '📊 Preencha os preços (e as vendas) das plataformas que você abriu: aqui aparece a análise do produto.'; return; }
+    var r = [];
+    var baratos = comPreco.map(function (x) { return { n: x.nome, v: x.mn || x.md }; }).sort(function (a, b) { return a.v - b.v; });
+    r.push('🏷️ <b>Mais barato:</b> <b style="color:var(--green)">' + baratos[0].n + ' ' + brl(baratos[0].v) + '</b>' + (baratos.length > 1 ? ' · mais caro: ' + baratos[baratos.length - 1].n + ' ' + brl(baratos[baratos.length - 1].v) + ' (diferença de ' + brl(baratos[baratos.length - 1].v - baratos[0].v) + ')' : ''));
+    var medios = comPreco.map(function (x) { return x.md || x.mn; });
+    var media = medios.reduce(function (a, b) { return a + b; }, 0) / medios.length;
+    r.push('💵 <b>Preço médio do mercado:</b> ' + brl(media) + ' (' + medios.length + ' plataforma' + (medios.length > 1 ? 's' : '') + ')');
+    var vendas = L.filter(function (x) { return x.vd > 0 && x.c.id !== 'meta' && x.c.id !== 'google'; }).sort(function (a, b) { return b.vd - a.vd; });
+    if (vendas.length) r.push('🔥 <b>Onde mais vende:</b> ' + vendas.map(function (x) { return x.nome + ' (' + x.vd.toLocaleString('pt-BR') + ')'; }).join(' · '));
+    var meta = L.filter(function (x) { return x.c.id === 'meta' && x.vd > 0; })[0];
+    if (meta) r.push('📣 <b>Anúncios na Meta:</b> ' + meta.vd + ' lojas anunciando' + (meta.vd >= 10 ? ' (muita gente anunciando: produto que vende, mas com concorrência)' : ' (pouca concorrência nos anúncios)'));
+    if (base > 0) {
+      var melhores = L.filter(function (x) { return x.c.canal && (x.md || x.mn); }).map(function (x) {
+        var ch = canais().filter(function (k) { return k.nome === x.c.canal; })[0], p = x.md || x.mn;
+        return { n: x.nome, p: p, l: lucro(ch, p, base) };
+      }).filter(function (x) { return x.l !== null; }).sort(function (a, b) { return b.l - a.l; });
+      if (melhores.length) {
+        var m = melhores[0];
+        r.push('🛒 <b>Para vender:</b> melhor canal ' + m.n + ', no preço do mercado (' + brl(m.p) + ') o lucro é <b style="color:' + (m.l >= 10 ? 'var(--green)' : 'var(--red)') + '">' + brl(m.l) + '</b>' + (melhores.length > 1 ? ' · ' + melhores.slice(1).map(function (x) { return x.n + ' ' + brl(x.l); }).join(' · ') : ''));
+        r.push(m.l >= 19.995 ? '✅ <b>Veredito:</b> vale a pena; dá lucro alvo e dá para afiliado.' : (m.l >= 9.995 ? '⚠️ <b>Veredito:</b> só vale com escala (lucro de R$ 10 a R$ 19, só nosso).' : '❌ <b>Veredito:</b> não vale; o mercado vende abaixo do nosso mínimo com esse custo.'));
+      }
+      r.push('📦 <b>Nosso custo:</b> ' + brl(base) + (baratos[0].v < base ? ' · <b style="color:var(--red)">tem loja vendendo mais barato que o nosso custo</b>' : ' · o mais barato do mercado está ' + brl(baratos[0].v - base) + ' acima do nosso custo'));
+    } else {
+      r.push('🛍️ <b>Para comprar:</b> o melhor preço está no ' + baratos[0].n + '. Digite o custo do fornecedor para ver também se dá para revender.');
+    }
+    $('pqBarato').innerHTML = '<div style="border:1px solid var(--cyan);border-radius:12px;padding:12px"><div style="font-weight:800;margin-bottom:6px">📊 Análise do produto</div>' + r.map(function (x) { return '<div style="margin:4px 0">' + x + '</div>'; }).join('') + '</div>';
   }
   function lista() {
     var arr = ler(LOJA_PRODUTOS, []);
