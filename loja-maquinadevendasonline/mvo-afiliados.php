@@ -166,7 +166,7 @@ function mvo_af_rotulo($st) {
 /* tabela de produtos com preço, custo, lucro e a parte do afiliado (transparência) */
 function mvo_af_tabela_produtos($pct_desc, $cod = '') {
   $share = mvo_af_share();
-  $h = '<p><input type="text" id="mvoAfBusca" placeholder="🔎 Procurar produto" style="width:100%"></p><div style="overflow-x:auto"><table id="mvoAfTab"><tr><th>Produto</th><th>Preço</th><th>Custo</th><th>Lucro da venda</th><th>Sua parte (' . $share . '%)</th>' . ($pct_desc > 0 ? '<th>Com seu cupom (' . $pct_desc . '%)</th>' : '') . '</tr>';
+  $h = '<p><input type="text" id="mvoAfBusca" placeholder="🔎 Procurar produto" style="width:100%"></p><div style="overflow-x:auto"><table id="mvoAfTab"><tr><th>Produto</th><th>Preço</th><th>Custo</th><th>Lucro da venda</th><th>Sua parte (' . $share . '%)</th>' . ($pct_desc > 0 ? '<th>Com seu cupom (' . $pct_desc . '%)</th>' : '') . '<th>🧮</th></tr>';
   foreach (wc_get_products(['status' => 'publish', 'limit' => -1, 'orderby' => 'title', 'order' => 'ASC']) as $p) {
     $ops = $p->is_type('variable') ? array_filter(array_map('wc_get_product', $p->get_children())) : [$p];
     $min = null;
@@ -179,9 +179,11 @@ function mvo_af_tabela_produtos($pct_desc, $cod = '') {
     if (!$min) continue;
     $lucro = mvo_af_lucro($min['preco'], $min['custo']);
     $comDesc = $pct_desc > 0 ? max(0, mvo_af_lucro($min['preco'] * (1 - $pct_desc / 100), $min['custo'])) * $share / 100 : 0;
-    $h .= sprintf('<tr><td><a href="%s">%s</a>%s</td><td>%s</td><td>%s</td><td>%s</td><td><b>%s</b></td>%s</tr>',
+    // Franklin 25/12/2026: botão que abre a calculadora já preenchida com este produto.
+    $calc = 'https://app.maquinadevendasonline.com.br/calculadora-precos.html?' . http_build_query(['nome' => $p->get_name(), 'custo' => round($min['custo'], 2), 'precoMeu' => round($min['preco'], 2), 'link' => get_permalink($p->get_id()), 'canal' => 'Nossa loja']);
+    $h .= sprintf('<tr><td><a href="%s">%s</a>%s</td><td>%s</td><td>%s</td><td>%s</td><td><b>%s</b></td>%s<td><a href="%s" target="_blank" rel="noopener" title="Abrir na calculadora">🧮</a></td></tr>',
       esc_url(($cod ? add_query_arg('ref', $cod, get_permalink($p->get_id())) : get_permalink($p->get_id()))), esc_html(mb_strimwidth($p->get_name(), 0, 60, '…')), count($ops) > 1 ? ' <small>(a partir de)</small>' : '',
-      mvo_af_brl($min['preco']), mvo_af_brl($min['custo']), mvo_af_brl($lucro), mvo_af_brl(max(0, $lucro) * $share / 100), $pct_desc > 0 ? '<td>' . mvo_af_brl($comDesc) . '</td>' : '');
+      mvo_af_brl($min['preco']), mvo_af_brl($min['custo']), mvo_af_brl($lucro), mvo_af_brl(max(0, $lucro) * $share / 100), $pct_desc > 0 ? '<td>' . mvo_af_brl($comDesc) . '</td>' : '', esc_url($calc));
   }
   $h .= '</table></div><p><small>Lucro = preço − 6% de imposto − ~5% do Mercado Pago − custo do produto. Produtos do AliExpress já incluem o frete no custo; nos de estoque próprio o frete da entrega também sai do lucro.</small></p>';
   $h .= '<script>(function(){var b=document.getElementById("mvoAfBusca"),t=document.getElementById("mvoAfTab");if(!b)return;b.addEventListener("input",function(){var q=b.value.toLowerCase();[].slice.call(t.rows,1).forEach(function(r){r.style.display=r.textContent.toLowerCase().indexOf(q)>-1?"":"none";});});})();</script>';

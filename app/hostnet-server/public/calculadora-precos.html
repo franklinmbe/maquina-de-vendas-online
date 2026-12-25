@@ -17,6 +17,10 @@
   na central de cada marketplace e mudar aqui (ou na caixa "Taxas" da própria página, que guarda no aparelho).
   Produtos calculados ficam guardados no aparelho (localStorage 'mvo_calc_produtos').
   O servidor não lê o link da WeDrop (precisa de login): o custo é digitado, ou o Claude lê pelo Chrome do Franklin.
+  Afiliados também usam (Franklin 25/12: "a calculadora é para afiliado"): link no app (caixa amarela do Marketplace),
+  em Minha conta → Afiliado (botão 🧮 em cada produto) e na aba de custos do produto. Esses botões abrem a página
+  já preenchida (?nome=&custo=&imp=&frete=&precoMeu=&link=). Seção "Divisão do lucro" = a mesma conta da aba
+  "Custos e sua comissão" do produto (lucro líquido ÷ 2, desconto até 10% sem prejuízo).
 -->
 <style>
   :root { --bg:#0a0d12; --panel:#12161f; --border:#232a37; --text:#f2f2f0; --muted:#b7bfcc; --cyan:#33d6cb; --green:#35d07f; --amber:#ffc400; --red:#ff6b6b; --violet:#8b7cf6; }
@@ -56,22 +60,23 @@
 <body>
   <div class="hero">
     <h1>🧮 Calculadora de preço</h1>
-    <p>Cole o link do produto, digite o custo e veja <b>preço e lucro líquido em cada canal</b>, já descontados comissão, taxa fixa, frete e imposto.</p>
+    <p>Para a loja e para os nossos afiliados. Digite o custo do produto (sem os nossos impostos) e veja <b>preço, lucro líquido e a divisão do lucro em cada canal</b>, já descontados comissão, taxa fixa, frete e imposto.</p>
   </div>
 
   <div class="box">
     <h2>1. Produto</h2>
     <div class="grid">
-      <div class="full"><label>Link do produto (WeDrop ou AliExpress)</label><input id="link" placeholder="Cole aqui o link do produto" /></div>
+      <div class="full"><label>Link do produto (opcional: nossa loja, WeDrop ou AliExpress)</label><input id="link" placeholder="Cole aqui o link do produto" /></div>
       <div class="full"><label>Nome do produto</label><input id="nome" placeholder="Ex.: Chaleira elétrica 2 L inox" /></div>
       <div><label>Custo do produto (R$)</label><input id="custo" type="number" step="0.01" min="0" inputmode="decimal" /></div>
+      <div><label>Imposto de importação + ICMS (R$, só importado)</label><input id="imp" type="number" step="0.01" min="0" value="0" inputmode="decimal" /></div>
       <div><label>Taxa do fornecedor por pedido (R$)</label><input id="taxaForn" type="number" step="0.01" min="0" value="0" inputmode="decimal" /></div>
       <div><label>Frete que a gente paga (R$)</label><input id="frete" type="number" step="0.01" min="0" value="0" inputmode="decimal" /></div>
       <div><label>Preço que quero cobrar (opcional, R$)</label><input id="precoMeu" type="number" step="0.01" min="0" inputmode="decimal" /></div>
       <div><label>Verba de anúncio para testar (R$)</label><input id="verba" type="number" step="1" min="0" value="100" inputmode="decimal" /></div>
       <div><label>Vendas esperadas com essa verba</label><input id="vendas" type="number" step="1" min="0" value="50" inputmode="numeric" /></div>
     </div>
-    <p class="small" style="margin-top:10px">Na WeDrop, o custo é o preço que aparece no catálogo (logado). O sistema não consegue abrir o link da WeDrop sozinho, porque ela exige login.</p>
+    <p class="small" style="margin-top:10px">Produto da nossa loja: em Minha conta → Afiliado, toque em 🧮 ao lado do produto e a calculadora abre já preenchida. Na WeDrop, o custo é o preço do catálogo (logado); o sistema não abre o link da WeDrop sozinho, porque ela exige login.</p>
   </div>
 
   <div class="box">
@@ -85,6 +90,15 @@
       <button class="btn" id="salvar">💾 Guardar este produto na lista</button>
       <button class="btn sec" id="limpar">Limpar</button>
     </div>
+  </div>
+
+  <div class="box" style="border-color:#35d07f">
+    <h2>💰 Divisão do lucro (loja × afiliado)</h2>
+    <div class="grid" style="margin-bottom:12px">
+      <div><label>Canal da venda</label><select id="canalDiv"></select></div>
+    </div>
+    <div class="scroll"><table><tbody id="div"></tbody></table></div>
+    <p class="small" style="margin-top:8px">O lucro líquido de cada venda que vem do afiliado (link ou cupom) é dividido <b>meio a meio</b>: metade do afiliado, metade da loja, que cuida do fornecedor, da entrega e do sistema. A parte do afiliado cai no Pix depois que o cliente recebe. Desconto para o cliente: no máximo 10%, sem dar prejuízo, e ele sai meio a meio.</p>
   </div>
 
   <div class="box">
@@ -220,10 +234,10 @@
   var ultimo = null;
   function calcular() {
     var custo = num('custo');
-    var base = custo + num('taxaForn') + num('frete');
+    var base = custo + num('imp') + num('taxaForn') + num('frete');
     var meu = num('precoMeu'), verba = num('verba'), vendas = num('vendas');
     $('thMeu').innerHTML = meu > 0 ? 'No seu preço<br><span class="small">(' + brl(meu) + ')</span>' : 'No seu preço<br><span class="small">(preencha acima)</span>';
-    if (!(custo > 0)) { $('res').innerHTML = '<tr><td colspan="5" class="small">Digite o custo do produto.</td></tr>'; $('resNota').textContent = ''; ultimo = null; return; }
+    if (!(custo > 0)) { $('res').innerHTML = '<tr><td colspan="5" class="small">Digite o custo do produto.</td></tr>'; $('resNota').textContent = ''; $('div').innerHTML = '<tr><td class="small">Digite o custo do produto.</td></tr>'; ultimo = null; return; }
     var linhas = [], dados = {};
     canais().forEach(function (c) {
       var pAlvo = precoPara(c, base, 20, 0.20), pMin = precoPara(c, base, 10, 0);
@@ -239,8 +253,40 @@
         '<td>' + situacao(ref, verba, vendas) + '</td></tr>');
     });
     $('res').innerHTML = linhas.join('');
-    $('resNota').innerHTML = 'Base de custo: ' + brl(base) + ' (produto + taxa do fornecedor + frete). Regra antiga da nossa loja (custo ÷ 0,65): ' + brl(Math.ceil(base / 0.65 * 100) / 100) + '. A situação usa o seu preço, se preenchido; senão, o preço sugerido.';
+    $('resNota').innerHTML = 'Custo total: ' + brl(base) + ' (produto + imposto de importação + taxa do fornecedor + frete). Regra antiga da nossa loja (custo ÷ 0,65): ' + brl(Math.ceil(base / 0.65 * 100) / 100) + '. A situação usa o seu preço, se preenchido; senão, o preço sugerido.';
+    divisao(base, meu, dados);
     ultimo = { link: $('link').value.trim(), nome: $('nome').value.trim() || 'Sem nome', custo: custo, base: base, canais: dados, data: new Date().toLocaleDateString('pt-BR') };
+  }
+  /* a mesma conta da aba "Custos e sua comissão" do produto na loja */
+  function divisao(base, meu, dados) {
+    var nomeC = $('canalDiv').value || 'Nossa loja', c = canais().filter(function (x) { return x.nome === nomeC; })[0];
+    var preco = meu > 0 ? meu : (dados[nomeC] && dados[nomeC].precoAlvo) || 0;
+    if (!c || !(preco > 0)) { $('div').innerHTML = '<tr><td class="small">Sem preço para este canal.</td></tr>'; return; }
+    var f = faixaDe(c, preco); if (!f) { $('div').innerHTML = '<tr><td class="small">Preço fora da tabela deste canal.</td></tr>'; return; }
+    var pct = f.pct, extra = 0; if (f.tetoFrete && T.ttFrete) { pct -= .06; extra = Math.min(preco * .06, 50); }
+    var taxaCanal = f.fixo + extra + preco * pct, impLoja = preco * T.imp / 100;
+    var l = preco - base - taxaCanal - impLoja;
+    var minimo = precoPara(c, base, 0.01, 0) || 0;
+    var desc = Math.max(0, Math.min(preco - minimo, preco * 0.10));
+    var pd = Math.max(minimo, Math.floor(preco - desc) + 0.90); if (pd > preco) pd = preco;
+    var ld = lucro(c, pd, base);
+    function cor(v) { return '<b style="color:' + (v < 0 ? 'var(--red)' : 'var(--green)') + '">' + brl(v) + '</b>'; }
+    var r = [
+      ['1. Produto (preço do fornecedor)', brl(num('custo'))],
+      ['2. Imposto de importação + ICMS', brl(num('imp'))],
+      ['3. Frete + taxa do fornecedor', brl(num('frete') + num('taxaForn'))],
+      ['<b>= Custo total</b>', '<b>' + brl(base) + '</b>'],
+      ['Preço de venda (' + (meu > 0 ? 'o seu preço' : 'preço sugerido') + ')', '<span class="big">' + brl(preco) + '</span>'],
+      ['− Taxas do canal (' + nomeC + ')', brl(taxaCanal)],
+      ['− Imposto da loja (' + T.imp + '%)', brl(impLoja)],
+      ['<b>= Lucro líquido da venda</b>', cor(l) + ' <span class="small">(' + Math.round(l / preco * 100) + '% do preço)</span>'],
+      ['💰 Parte do afiliado (metade)', l > 0 ? cor(l / 2) : '—'],
+      ['🏪 Parte da loja (metade)', l > 0 ? cor(l / 2) : '—'],
+      ['Menor preço sem prejuízo', brl(Math.ceil(minimo * 100) / 100)],
+      ['Desconto permitido (até 10%)', brl(desc) + ' → cliente paga <b>' + brl(pd) + '</b>'],
+      ['Lucro com o desconto', ld === null ? '—' : cor(ld) + (ld > 0 ? ' · afiliado ' + brl(ld / 2) + ' · loja ' + brl(ld / 2) : '')]
+    ];
+    $('div').innerHTML = r.map(function (x) { return '<tr><td>' + x[0] + '</td><td class="n" style="text-align:right">' + x[1] + '</td></tr>'; }).join('');
   }
   function lista() {
     var arr = ler(LOJA_PRODUTOS, []);
@@ -256,23 +302,26 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   taxasParaTela();
+  $('canalDiv').innerHTML = canais().map(function (c) { return '<option>' + c.nome + '</option>'; }).join('');
+  $('canalDiv').addEventListener('change', calcular);
   Object.keys(CAMPOS).forEach(function (k) { $(CAMPOS[k]).addEventListener('input', function () { taxasDaTela(); calcular(); }); });
-  ['custo', 'taxaForn', 'frete', 'precoMeu', 'verba', 'vendas', 'nome', 'link'].forEach(function (id) { $(id).addEventListener('input', calcular); });
+  ['custo', 'imp', 'taxaForn', 'frete', 'precoMeu', 'verba', 'vendas', 'nome', 'link'].forEach(function (id) { $(id).addEventListener('input', calcular); });
   $('taxasPadrao').onclick = function () { T = Object.assign({}, PADRAO); localStorage.removeItem(LOJA_TAXAS); taxasParaTela(); calcular(); };
   $('salvar').onclick = function () {
     calcular(); if (!ultimo) { alert('Digite o custo do produto primeiro.'); return; }
-    ultimo.entrada = { taxaForn: num('taxaForn'), frete: num('frete'), precoMeu: num('precoMeu') };
+    ultimo.entrada = { imp: num('imp'), taxaForn: num('taxaForn'), frete: num('frete'), precoMeu: num('precoMeu') };
     var arr = ler(LOJA_PRODUTOS, []); arr.unshift(ultimo); localStorage.setItem(LOJA_PRODUTOS, JSON.stringify(arr)); lista();
   };
-  $('limpar').onclick = function () { ['link', 'nome', 'custo', 'precoMeu'].forEach(function (id) { $(id).value = ''; }); $('taxaForn').value = 0; $('frete').value = 0; calcular(); };
+  $('limpar').onclick = function () { ['link', 'nome', 'custo', 'precoMeu'].forEach(function (id) { $(id).value = ''; }); $('imp').value = 0; $('taxaForn').value = 0; $('frete').value = 0; calcular(); };
   $('lista').addEventListener('click', function (e) {
     var arr = ler(LOJA_PRODUTOS, []), a = e.target.getAttribute('data-abrir'), d = e.target.getAttribute('data-apagar');
-    if (a !== null) { var p = arr[+a]; $('link').value = p.link || ''; $('nome').value = p.nome; $('custo').value = p.custo; var en = p.entrada || {}; $('taxaForn').value = en.taxaForn || 0; $('frete').value = en.frete || 0; $('precoMeu').value = en.precoMeu || ''; calcular(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    if (a !== null) { var p = arr[+a]; $('link').value = p.link || ''; $('nome').value = p.nome; $('custo').value = p.custo; var en = p.entrada || {}; $('imp').value = en.imp || 0; $('taxaForn').value = en.taxaForn || 0; $('frete').value = en.frete || 0; $('precoMeu').value = en.precoMeu || ''; calcular(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
     if (d !== null && confirm('Apagar "' + arr[+d].nome + '" da lista?')) { arr.splice(+d, 1); localStorage.setItem(LOJA_PRODUTOS, JSON.stringify(arr)); lista(); }
   });
   /* ?custo=&nome=&link= (o Claude pode mandar o link já preenchido) */
   var q = new URLSearchParams(location.search);
-  ['custo', 'nome', 'link', 'taxaForn', 'frete', 'precoMeu'].forEach(function (k) { if (q.get(k)) $(k).value = q.get(k); });
+  ['custo', 'nome', 'link', 'imp', 'taxaForn', 'frete', 'precoMeu'].forEach(function (k) { if (q.get(k)) $(k).value = q.get(k); });
+  if (q.get('canal')) $('canalDiv').value = q.get('canal');
   calcular(); lista();
 })();
 </script>
