@@ -17,7 +17,7 @@ const PRODUTOS = [
   ['58226372222', 'AR0559', 'Chaleira elétrica inox 2 L 127V', 33.99, 69.28, '9aysm9x4g04-xl.jpg', ''],
   ['58276391101', 'AR0560', 'Chaleira elétrica inox 2 L 220V', 33.99, 69.28, 'rp0akyxmft-xl.jpg', ''],
   ['22599906813', 'N1005.C01', 'Coqueteleira Boston inox 820 ml', 17.99, 46.43, 'ey5s7kp9a2i-xl.jpg', ''],
-  ['58276391192', 'PL001.U02', 'Balança digital de cozinha 10 kg', 10.99, 36.43, 'p56w2m2s2h-xl.jpg', 'Foto refeita em 26/12: falta aprovar e pôr na Shopee'],
+  ['58276391192', 'PL001.U02', 'Balança digital de cozinha 10 kg', 10.99, 36.43, 'p56w2m2s2h-xl.jpg', ''],
   ['23099913214', 'CO9115676', 'Cafeteira francesa 300 ml', 14.39, 41.28, '4l5jwwx7eq-xl.jpg', ''],
   ['58226372384', 'V1066.U12', 'Pote de vidro retangular 640 ml', 10.49, 35.71, 'vhtvqvatxf-xl.jpg', ''],
   ['23899934321', 'TRC0135', 'Garrafa caixa de leite 500 ml', 12.99, 39.28, '06fec6z2xpaj-xl.jpg', ''],
