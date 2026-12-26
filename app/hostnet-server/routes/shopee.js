@@ -13,14 +13,14 @@ const SHOP_ID = '929554422';
 const FOTO = 'https://wedrop-products-images.nyc3.cdn.digitaloceanspaces.com/';
 // [id do item na Shopee, sku, nome, custo WeDrop, preço, foto, pendência]
 const PRODUTOS = [
-  ['58276389871', 'TRC8401', 'Bacia retrátil de silicone', 20.99, 50.70, 'nh354dqaya-xl.jpg', 'Falta foto: a Shopee pede pelo menos 2 para dar o tráfego de item novo'],
+  ['58276389871', 'TRC8401', 'Bacia retrátil de silicone', 20.99, 50.70, 'nh354dqaya-xl.jpg', ''],
   ['58226372222', 'AR0559', 'Chaleira elétrica inox 2 L 127V', 33.99, 69.28, '9aysm9x4g04-xl.jpg', ''],
   ['58276391101', 'AR0560', 'Chaleira elétrica inox 2 L 220V', 33.99, 69.28, 'rp0akyxmft-xl.jpg', ''],
   ['22599906813', 'N1005.C01', 'Coqueteleira Boston inox 820 ml', 17.99, 46.43, 'ey5s7kp9a2i-xl.jpg', ''],
-  ['58276391192', 'PL001.U02', 'Balança digital de cozinha 10 kg', 10.99, 36.43, 'p56w2m2s2h-xl.jpg', 'Melhorar foto: 4 de 5 itens da Shopee cumpridos'],
+  ['58276391192', 'PL001.U02', 'Balança digital de cozinha 10 kg', 10.99, 36.43, 'p56w2m2s2h-xl.jpg', 'Foto refeita em 26/12: falta aprovar e pôr na Shopee'],
   ['23099913214', 'CO9115676', 'Cafeteira francesa 300 ml', 14.39, 41.28, '4l5jwwx7eq-xl.jpg', ''],
   ['58226372384', 'V1066.U12', 'Pote de vidro retangular 640 ml', 10.49, 35.71, 'vhtvqvatxf-xl.jpg', ''],
-  ['23899934321', 'TRC0135', 'Garrafa caixa de leite 500 ml', 12.99, 39.28, '06fec6z2xpaj-xl.jpg', 'Sem o tráfego de item novo: ver no anúncio o que falta'],
+  ['23899934321', 'TRC0135', 'Garrafa caixa de leite 500 ml', 12.99, 39.28, '06fec6z2xpaj-xl.jpg', ''],
   ['58276391377', 'V1134.U03', 'Pote de vidro quadrado 700 ml tampa inox', 8.99, 33.56, 'qr8bj1tej9f-xl.jpg', ''],
   ['58276391408', 'V1133.U03', 'Pote de vidro redondo 1,5 L tampa inox', 12.99, 39.28, 'yn9c6zwp4o-xl.jpg', ''],
 ];
