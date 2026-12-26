@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Nossa loja na Shopee</title>
+<style>
+:root{--ground:#111315;--surface:#1A1D21;--ink:#E9EBEE;--muted:#A6AEB8;--line:#2E3339;--sh:#EE4D2D;--sh2:#FF8A5C;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 60px;display:grid;gap:26px}
+.top{display:flex;align-items:center;gap:12px}
+.back{color:var(--ink);text-decoration:none;font-size:1.8rem;line-height:1;padding:4px 10px 4px 0}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#331710;border:1px solid var(--sh);color:var(--sh2);font-weight:800;font-size:.85rem;text-transform:uppercase}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--sh);box-shadow:0 0 8px var(--sh);animation:pisca 1.6s ease-in-out infinite}
+.hero{display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,#3A1A11,#16181B 75%);border:1px solid #6B2A1A;border-radius:18px;padding:20px 18px}
+.hero-ico{font-size:2.4rem;width:68px;height:68px;flex:none;display:grid;place-items:center;border-radius:18px;background:#26100A;border:2px solid var(--sh);box-shadow:0 0 18px rgba(238,77,45,.5);animation:balanca 2.4s ease-in-out infinite}
+h1{font-size:clamp(1.5rem,6vw,2.2rem);line-height:1.15;margin:0;color:#FFF3EF;text-shadow:0 0 6px rgba(238,77,45,.9),0 0 18px rgba(238,77,45,.6);animation:acende 2.2s ease-in-out infinite}
+@keyframes acende{50%{text-shadow:0 0 3px rgba(238,77,45,.5),0 0 8px rgba(238,77,45,.25)}}
+@keyframes pisca{50%{opacity:.3}}
+@keyframes balanca{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){h1,.hero-ico,.dot{animation:none}}
+h2{font-size:1.2rem;margin:0}
+p{margin:0}.mut{color:var(--muted);font-size:.9rem}
+section{display:grid;gap:12px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--sh);border-radius:14px;padding:12px 14px;display:grid}
+.kpi b{font-size:1.5rem;font-variant-numeric:tabular-nums}.kpi span{font-size:.85rem;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{display:grid;gap:2px;align-content:start;text-decoration:none;color:var(--ink);background:var(--surface);border:2px solid var(--tc,var(--sh));border-radius:14px;padding:14px;box-shadow:0 0 6px var(--tc,var(--sh))}
+.tile:hover{box-shadow:0 0 18px var(--tc,var(--sh))}
+.janela{border:2px solid var(--sh)}.janela>summary{font-size:1.15rem}.janela .prod{background:var(--ground)}
+.tile i{font-style:normal;font-size:1.5rem}.tile span{font-size:.84rem;color:var(--muted)}
+.prod{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.prod img{width:76px;height:76px;object-fit:contain;background:#fff;border-radius:10px}
+.bts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.bts a{color:#fff;text-decoration:none;font-weight:700;font-size:.86rem;padding:9px 8px;border-radius:10px;white-space:nowrap;border:2px solid var(--sh)}.bts a+a{background:#D43F20}
+.linha{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.9rem}
+.linha b{color:var(--sh2)}
+.pend{color:#F6C177;font-size:.88rem}
+.entrar{display:grid;gap:10px}.grande{display:block;text-align:center;text-decoration:none;font-weight:900;font-size:1.15rem;padding:17px 14px;border-radius:16px;background:#D43F20;border:2px solid var(--sh2);color:#fff;box-shadow:0 0 18px rgba(238,77,45,.5)}.grande:hover{box-shadow:0 0 28px rgba(238,77,45,.9)}.grande.vaz{background:transparent;border-color:var(--sh);box-shadow:none;font-size:1rem;padding:13px}
+.btn{font:inherit;font-weight:800;padding:13px 18px;border-radius:12px;border:0;background:var(--sh);color:#fff;cursor:pointer}
+.btn:disabled{opacity:.6}
+details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+summary{cursor:pointer;font-weight:800}
+form{display:grid;gap:14px;margin-top:14px}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.campos.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
+label{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
+input{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--ground);color:var(--ink)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-size:.82rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="/" class="back" aria-label="Voltar">‹</a><span class="badge"><span class="dot"></span>Shopee</span></div>
+  <header class="hero"><div class="hero-ico" aria-hidden="true">🛍️</div><div><h1>Nossa loja na Shopee</h1><p class="mut">Pedidos, tráfego e produtos em um lugar só.</p></div></header>
+  <div class="entrar"><a class="grande" target="_blank" rel="noopener" href="https://shopee.com.br/franklinmorais044">🛒 Entrar na nossa loja na Shopee</a><a class="grande vaz" target="_blank" rel="noopener" href="https://seller.shopee.com.br/">🔑 Central do Vendedor</a></div>
+  <p id="msg" role="status">Carregando…</p>
+  <form id="login" hidden><label>E-mail ou telefone<input id="li" autocomplete="username"></label><label>Senha<input id="lp" type="password" autocomplete="current-password"></label><button class="btn">Entrar</button></form>
+  <div id="tudo" hidden style="display:grid;gap:26px">
+    <section id="fazer" hidden><h2>⚠️ Para fazer</h2><ul id="lista-fazer" style="margin:0;padding-left:20px;display:grid;gap:6px"></ul></section>
+    <section><h2>📊 Como está a loja</h2><p class="mut" id="quando"></p><div class="kpis" id="kpis"></div></section>
+    <section><h2>⚡ Acompanhar agora</h2><p class="mut">Abre direto na tela certa, com os números do momento.</p><div class="tiles">
+      <a class="tile" target="_blank" rel="noopener" href="https://seller.shopee.com.br/portal/sale/order"><i>📦</i><b>Pedidos</b><span>vendas na Shopee</span></a>
+      <a class="tile" target="_blank" rel="noopener" href="https://dash.wedrop.com.br/my_orders"><i>💳</i><b>Pagar pedido</b><span>na WeDrop, para ela enviar</span></a>
+      <a class="tile" target="_blank" rel="noopener" href="https://seller.shopee.com.br/datacenter/dashboard"><i>📈</i><b>Tráfego</b><span>visitas, cliques e curtidas</span></a>
+      <a class="tile" target="_blank" rel="noopener" href="https://seller.shopee.com.br/portal/finance/income"><i>💰</i><b>Minha renda</b><span>o que a Shopee vai pagar</span></a>
+      <a class="tile" target="_blank" rel="noopener" href="https://seller.shopee.com.br/portal/product/list/all"><i>🏷️</i><b>Produtos</b><span>editar preço e fotos</span></a>
+      <a class="tile" target="_blank" rel="noopener" href="https://seller.shopee.com.br/webchat/conversations"><i>💬</i><b>Mensagens</b><span>responder os clientes</span></a>
+      <a class="tile" target="_blank" rel="noopener" href="https://seller.shopee.com.br/portal/settings/shop/rating"><i>⭐</i><b>Avaliações</b><span>notas e comentários</span></a>
+      <a class="tile" target="_blank" rel="noopener" href="https://seller.shopee.com.br/portal/sale/return"><i>↩️</i><b>Devoluções</b><span>trocas e reembolsos</span></a>
+    </div></section>
+    <section><h2>🧰 Escolher e anunciar produtos</h2><div class="tiles">
+      <a class="tile" style="--tc:#ff5a36" target="_blank" rel="noopener" href="/produtos-virais.html"><i>🔥</i><b>Produtos virais</b><span>os mais vendidos do mercado</span></a>
+      <a class="tile" style="--tc:#ffc400" target="_blank" rel="noopener" href="/calculadora-precos.html"><i>🧮</i><b>Calculadora</b><span>preço e lucro na Shopee</span></a>
+      <a class="tile" target="_blank" rel="noopener" href="https://dash.wedrop.com.br/catalog"><i>📚</i><b>Catálogo WeDrop</b><span>procurar produto novo</span></a>
+      <a class="tile" target="_blank" rel="noopener" href="https://dash.wedrop.com.br/robo-shopee"><i>🤖</i><b>Anunciar produto</b><span>Robozinho: até 20 por mês</span></a>
+      <a class="tile" target="_blank" rel="noopener" href="https://dash.wedrop.com.br/my_wallet"><i>👛</i><b>Carteira WeDrop</b><span>saldo para pagar os pedidos</span></a>
+      <a class="tile" target="_blank" rel="noopener" href="https://affiliate.shopee.com.br/"><i>🤝</i><b>Afiliado Shopee</b><span>inscrição enviada em 26/12</span></a>
+      <a class="tile" target="_blank" rel="noopener" href="/trilha-wedrop.html#lista-shopee"><i>🗺️</i><b>Trilha da loja</b><span>pesquisa e decisões</span></a>
+    </div></section>
+    <details class="janela"><summary>🏷️ Produtos no ar (<span id="qtd"></span>)</summary><p class="mut" style="margin:10px 0">Lucro por venda já sem a taxa da Shopee, 4% de afiliado e 6% de imposto.</p><div id="prods" style="display:grid;gap:10px"></div></details>
+    <details><summary>✏️ Registrar os números de hoje</summary><form id="nums"><p class="mut">Copie do botão Tráfego, período de 30 dias. Deixe vazio o que não souber.</p><div class="campos" id="campos"></div><details><summary>Por produto</summary><div id="porprod" style="display:grid;gap:12px;margin-top:12px"></div></details><button class="btn">Salvar</button></form></details>
+    <section><h2>🗓️ Histórico</h2><div class="tbl"><table id="hist"></table></div></section>
+  </div>
+</div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},C=null;
+  var F=[['pedidos','Pedidos'],['vendas','Vendido (R$)'],['visitantes','Visitantes'],['impressoes','Impressões'],['curtidas','Curtidas'],['seguidores','Seguidores']];
+  var I=[['vendidos','Vendidos'],['visitas','Visitas'],['curtidas','Curtidas']];
+  function rs(n){return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+  function val(k,v){return v==null?'—':k==='vendas'?rs(v):v.toLocaleString('pt-BR')}
+  function data(d){return d.split('-').reverse().join('/')}
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  function campo(k,nome,dec){var l=el('label','',nome),i=el('input');i.type='number';i.min=0;i.step=dec?'0.01':'1';i.inputMode='decimal';i.dataset.k=k;l.appendChild(i);return l}
+  function pinta(d){
+    var u={},q={};d.dias.forEach(function(x){F.forEach(function(f){if(x[f[0]]!=null){u[f[0]]=x[f[0]];q[f[0]]=x.dia}})});
+    var ult=d.dias.length?d.dias[d.dias.length-1].dia:null;
+    $('quando').textContent=ult?'Últimos números registrados em '+data(ult)+' (soma dos últimos 30 dias). A Shopee ainda não atualiza sozinha aqui.':'Nenhum número registrado ainda.';
+    var k=$('kpis');k.innerHTML='';
+    F.forEach(function(f){var c=el('div','kpi');c.appendChild(el('span','',f[1].replace(' (R$)','')));c.appendChild(el('b','',val(f[0],u[f[0]])));if(q[f[0]]&&q[f[0]]!==ult)c.appendChild(el('span','','em '+data(q[f[0]])));k.appendChild(c)});
+    var tem=false,lc=0;d.produtos.forEach(function(x){if(x.numeros.vendidos!=null){tem=true;lc+=x.numeros.vendidos*x.lucro}});var kc=el('div','kpi');kc.appendChild(el('span','','Lucro estimado'));kc.appendChild(el('b','',tem?rs(lc):'—'));k.appendChild(kc);
+    var lf=$('lista-fazer');lf.innerHTML='';d.produtos.forEach(function(x){if(x.pendencia)lf.appendChild(el('li','',x.nome+': '+x.pendencia))});$('fazer').hidden=!lf.children.length;
+    $('qtd').textContent=d.produtos.length;
+    var p=$('prods'),pp=$('porprod');p.innerHTML='';pp.innerHTML='';
+    d.produtos.forEach(function(x){
+      var c=el('div','prod'),im=el('img');im.src=x.foto;im.alt='';im.loading='lazy';c.appendChild(im);
+      var b=el('div'),a=el('b','',x.nome);b.appendChild(a);
+      var l=el('div','linha');[['Preço',rs(x.preco)],['Custo',rs(x.custo)],['Lucro',rs(x.lucro)]].forEach(function(z){var s=el('span','',z[0]+' ');s.appendChild(el('b','',z[1]));l.appendChild(s)});b.appendChild(l);
+      var m=el('div','linha mut');I.forEach(function(z){m.appendChild(el('span','',z[1]+' '+val('',x.numeros[z[0]])))});b.appendChild(m);
+      if(x.pendencia)b.appendChild(el('div','pend','⚠️ '+x.pendencia));var bs=el('div','bts');[['👁️ Ver na loja',x.link],['✏️ Alterar','https://seller.shopee.com.br/portal/product/'+x.id]].forEach(function(z){var y=el('a','',z[0]);y.href=z[1];y.target='_blank';y.rel='noopener';y.setAttribute('aria-label',z[0].slice(3)+': '+x.nome);bs.appendChild(y)});b.appendChild(bs);c.appendChild(b);p.appendChild(c);
+      var g=el('div');g.dataset.id=x.id;g.appendChild(el('b','',x.nome));var t=el('div','campos tres');I.forEach(function(z){t.appendChild(campo(z[0],z[1]))});g.appendChild(t);pp.appendChild(g);
+    });
+    var cs=$('campos');cs.innerHTML='';F.forEach(function(f){cs.appendChild(campo(f[0],f[1],f[0]==='vendas'))});
+    var h=$('hist');h.innerHTML='';var r=el('tr');r.appendChild(el('th','','Dia'));F.forEach(function(f){r.appendChild(el('th','',f[1]))});h.appendChild(r);
+    d.dias.slice().reverse().slice(0,30).forEach(function(x){var r=el('tr');r.appendChild(el('td','',data(x.dia)));F.forEach(function(f){r.appendChild(el('td','',val(f[0],x[f[0]])))});h.appendChild(r)});
+  }
+  function pede(extra){return fetch('/api/shopee',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({identifier:C.identifier,password:C.password},extra))}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Não consegui carregar.');return j})})}
+  function abre(c){C=c;$('msg').textContent='Carregando…';return pede({}).then(function(d){pinta(d);$('msg').textContent='';$('login').hidden=true;$('tudo').hidden=false}).catch(function(e){$('msg').textContent=e.message;$('login').hidden=false})}
+  function ler(cx){var o={};cx.querySelectorAll('input').forEach(function(i){if(i.value!=='')o[i.dataset.k]=i.value});return o}
+  $('nums').addEventListener('submit',function(e){e.preventDefault();var b=e.submitter||this.querySelector('.btn'),it={};document.querySelectorAll('#porprod>div').forEach(function(g){it[g.dataset.id]=ler(g)});b.disabled=true;
+    pede({action:'salvar',numeros:ler($('campos')),itens:it}).then(function(d){pinta(d);$('msg').textContent='✅ Números salvos.';$('msg').scrollIntoView({block:'center'})}).catch(function(x){alert(x.message)}).then(function(){b.disabled=false})});
+  $('login').addEventListener('submit',function(e){e.preventDefault();abre({identifier:$('li').value.trim(),password:$('lp').value})});
+  var s=null;['mvo_admin_session','mvo_session'].some(function(k){try{var j=JSON.parse(localStorage.getItem(k)||'null');if(j&&j.identifier&&j.password){s=j;return true}}catch(e){}});
+  if(s)abre(s);else{$('msg').textContent='Entre com o seu login do app.';$('login').hidden=false}
+})();
+</script>
+</body>
+</html>

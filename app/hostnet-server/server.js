@@ -137,6 +137,10 @@ require('./lib/video-especial').recuperarInterrompidos().catch((e) => console.er
 const virais = require('./routes/virais');
 app.get('/api/virais', virais.get);
 app.post('/api/virais', express.text({ type: 'text/plain', limit: '2mb' }), virais.post);
+// 🟠 Nossa loja na Shopee (26/12/2026): GET público (vitrine do botão); POST só admin (painel-shopee.html)
+const shopee = require('./routes/shopee');
+app.get('/api/shopee', shopee.get);
+app.post('/api/shopee', (req, res, next) => shopee.post(req, res).catch(next));
 const cinemaProjetos = require('./routes/cinema-projetos');
 app.post('/api/cinema-projetos', cinemaProjetos.handler);
 app.post('/api/cinema-video', upload.array('files'), cinemaProjetos.video);
