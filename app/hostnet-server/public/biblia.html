@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Teologia: o estudo da Bíblia | Máquina de Vendas Online</title>
+<meta name="description" content="O estudo da Bíblia e a vida de Jesus Cristo em vídeo: página por página, um vídeo com a leitura e outro com a explicação." />
+<style>
+:root{--ground:#0E1318;--surface:#17202A;--ink:#EEF4F8;--muted:#A9B7C3;--line:#2A3743;--accent:#8FD8FF;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:Archivo,"Segoe UI",Roboto,Arial,sans-serif;font-size:19px;line-height:1.5}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 80px;display:grid;gap:26px}
+.top{display:flex;align-items:center;gap:12px}
+.back{color:var(--ink);text-decoration:none;font-size:2rem;line-height:1;padding:4px 10px 8px 0}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#122634;border:1px solid var(--accent);color:var(--accent);font-weight:800;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
+.badge i{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:pisca 1.6s ease-in-out infinite}
+.hero{display:flex;align-items:center;min-height:230px;background:linear-gradient(90deg,#0e1015 34%,rgba(14,16,21,.5) 58%,transparent 80%),#0e1015 url(/img/leao-de-juda.jpg) right center/auto 100% no-repeat;border:1px solid #2A4E63;border-radius:18px;padding:20px 18px}.hero>div{max-width:58%}
+h1{margin:0;font-size:2.4rem;font-weight:800;line-height:1.1;text-shadow:0 0 6px rgba(143,216,255,.8),0 0 20px rgba(143,216,255,.45);animation:acende 2.4s ease-in-out infinite}
+.sub{margin:4px 0 0;font-size:1.2rem;font-weight:700;color:var(--accent)}
+@keyframes acende{50%{text-shadow:0 0 3px rgba(143,216,255,.5)}}
+@keyframes pisca{50%{opacity:.3}}
+h2{margin:0;font-size:1.35rem;font-weight:800}
+p{margin:0}.muted{color:var(--muted)}
+section{display:grid;gap:14px}
+.como{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:6px;align-content:start}
+.card strong{font-size:1.1rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{font:inherit;color:inherit;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:14px;min-height:92px;display:grid;gap:4px;align-content:center}
+.tile strong{font-size:1.1rem;line-height:1.2;overflow-wrap:anywhere}.tile span{font-size:.85rem;color:var(--muted)}
+button.tile{cursor:pointer;border-color:var(--accent)}
+button.tile:hover{box-shadow:0 0 16px rgba(143,216,255,.55)}
+button.tile span{color:var(--accent);font-weight:700}
+details{border:1px solid var(--line);border-radius:14px;padding:4px 14px}
+summary{cursor:pointer;padding:14px 0;font-weight:800;font-size:1.15rem}
+details .tiles{padding:4px 0 14px}
+.btn{font:inherit;font-weight:800;padding:14px 18px;border-radius:12px;border:0;cursor:pointer;background:var(--accent);color:#06202E}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--accent)}
+.btn:disabled{opacity:.35;cursor:default}
+.video{aspect-ratio:16/9;width:100%;border:0;border-radius:14px;background:#000;display:block}
+.texto{font-size:1.45rem;line-height:1.65;display:grid;gap:12px}
+.texto h3{margin:14px 0 0;font-size:1.6rem;color:var(--accent)}.texto h4{margin:8px 0 0;font-size:1.25rem}
+.texto sup{color:var(--accent);font-weight:800;font-size:.8em;margin-right:6px;vertical-align:baseline}
+#livro-paginas{display:grid;gap:22px}#livro-paginas>div{display:grid;gap:10px}#livro-paginas h3{margin:0;color:var(--accent)}
+.nav{display:flex;gap:12px;justify-content:space-between}
+.nota{font-size:.9rem;color:var(--muted);border-top:1px solid var(--line);padding-top:18px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+@media (max-width:520px){.hero{padding:16px 14px}h1{font-size:2rem}.sub{font-size:1.05rem}.como{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){h1,.badge i{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="/" class="back" id="voltar" aria-label="Voltar">‹</a><span class="badge"><i></i>Livro digital em vídeo</span></div>
+
+  <div id="capa" style="display:grid;gap:26px">
+    <header class="hero">
+      <div><h1>Teologia</h1><p class="sub">O estudo da Bíblia. A vida de Jesus Cristo.</p></div>
+    </header>
+
+    <button type="button" class="btn" id="continuar" hidden></button>
+
+    <section>
+      <h2>Cada página tem 2 vídeos</h2>
+      <div class="como">
+        <div class="card"><strong>🔊 A leitura</strong><p class="muted">A passagem da Bíblia narrada, com imagens.</p></div>
+        <div class="card"><strong>💡 A explicação</strong><p class="muted">O que o texto quer dizer e o que ele ensina para a vida, a família e o trabalho.</p></div>
+      </div>
+      <p class="card" id="preparo" hidden>🎬 As primeiras páginas estão sendo preparadas. Em breve você assiste aqui.</p>
+    </section>
+
+    <section><h2>✝️ A vida de Jesus Cristo</h2><div class="tiles" id="jesus"></div></section>
+    <section>
+      <h2>📚 Todos os livros da Bíblia</h2>
+      <details><summary>Antigo Testamento</summary><div class="tiles" id="antigo"></div></details>
+      <details><summary>Novo Testamento</summary><div class="tiles" id="novo"></div></details>
+    </section>
+    <p class="nota">Um benefício aberto a quem quiser aprender, de qualquer fé. As explicações são feitas com ajuda de inteligência artificial e não substituem um pastor, um padre ou a leitura da sua própria Bíblia.</p>
+  </div>
+
+  <div id="livro" hidden style="display:grid;gap:18px"><h2 id="livro-nome" tabindex="-1"></h2><div id="livro-paginas"></div></div>
+
+  <div id="pagina" hidden style="display:grid;gap:22px">
+    <div><p class="muted" id="pg-onde"></p><h2 id="pg-titulo" tabindex="-1"></h2></div>
+    <section id="pg-leitura"><h2>🔊 A leitura</h2><div></div></section>
+    <section id="pg-explica"><h2>💡 A explicação</h2><div></div></section>
+    <section id="pg-texto"><h2>📖 O texto</h2><div class="texto"></div></section>
+    <div class="nav"><button type="button" class="btn sec" id="ant">‹ Anterior</button><button type="button" class="btn" id="prox">Próxima ›</button></div>
+  </div>
+</div>
+<script>
+// Estudo da Bíblia (Franklin, 28/12/2026): livro digital em vídeo, aberto a todos.
+// Páginas em /biblia/paginas.json, na ordem de leitura:
+// { livro:"Marcos", capitulo:1, pagina:1, titulo:"...", trecho:"Marcos 1:1-20", leitura:"<id YouTube>", explicacao:"<id YouTube>",
+//   texto:[ {capitulo:1}, {subtitulo:"..."}, {v:1, t:"..."}, {v:2, t:"..."} ] }
+// "capitulo" = capítulo em que a página começa; {capitulo:n} dentro do texto marca onde um capítulo novo começa.
+(function () {
+  var ANTIGO = 'Gênesis,Êxodo,Levítico,Números,Deuteronômio,Josué,Juízes,Rute,1 Samuel,2 Samuel,1 Reis,2 Reis,1 Crônicas,2 Crônicas,Esdras,Neemias,Ester,Jó,Salmos,Provérbios,Eclesiastes,Cantares,Isaías,Jeremias,Lamentações,Ezequiel,Daniel,Oseias,Joel,Amós,Obadias,Jonas,Miqueias,Naum,Habacuque,Sofonias,Ageu,Zacarias,Malaquias'.split(',');
+  var JESUS = ['Mateus', 'Marcos', 'Lucas', 'João'];
+  var NOVO = JESUS.concat('Atos,Romanos,1 Coríntios,2 Coríntios,Gálatas,Efésios,Filipenses,Colossenses,1 Tessalonicenses,2 Tessalonicenses,1 Timóteo,2 Timóteo,Tito,Filemom,Hebreus,Tiago,1 Pedro,2 Pedro,1 João,2 João,3 João,Judas,Apocalipse'.split(','));
+  var $ = function (id) { return document.getElementById(id); };
+  var paginas = [], atual = -1, KEY = 'mvo_biblia_pagina';
+
+  function doLivro(l) { return paginas.filter(function (p) { return p.livro === l; }); }
+  function chave(p) { return p.livro + '|' + p.pagina; }
+  function tile(titulo, sub, hash) {
+    var el = document.createElement(hash ? 'button' : 'div');
+    el.className = 'tile';
+    var b = document.createElement('strong'); b.textContent = titulo;
+    var s = document.createElement('span'); s.textContent = sub;
+    el.append(b, s);
+    if (hash) { el.type = 'button'; el.onclick = function () { location.hash = hash; }; }
+    return el;
+  }
+  function livros(id, lista) {
+    $(id).replaceChildren.apply($(id), lista.map(function (l) {
+      var n = doLivro(l).length;
+      return tile(l, n ? n + (n > 1 ? ' páginas' : ' página') : 'Em breve', n ? 'livro=' + encodeURIComponent(l) : null);
+    }));
+  }
+  function video(sec, id, titulo) {
+    var ok = /^[\w-]{11}$/.test(id || ''), box = $(sec).querySelector('div');
+    $(sec).hidden = !ok; box.replaceChildren();
+    if (!ok) return;
+    var f = document.createElement('iframe');
+    f.className = 'video'; f.title = titulo; f.allowFullscreen = true; f.loading = 'lazy';
+    f.allow = 'accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0';
+    box.append(f);
+  }
+  function el(tag, txt, cls) { var e = document.createElement(tag); if (txt) e.textContent = txt; if (cls) e.className = cls; return e; }
+  function texto(linhas) {
+    $('pg-texto').hidden = !linhas.length;
+    $('pg-texto').querySelector('.texto').replaceChildren.apply($('pg-texto').querySelector('.texto'), linhas.map(function (x) {
+      if (x.capitulo) return el('h3', 'Capítulo ' + x.capitulo);
+      if (x.subtitulo) return el('h4', x.subtitulo);
+      var p = el('p'); p.append(el('sup', String(x.v)), document.createTextNode(x.t)); return p;
+    }));
+  }
+  function mostrar(qual) { ['capa', 'livro', 'pagina'].forEach(function (v) { $(v).hidden = v !== qual; }); window.scrollTo(0, 0); }
+  function capa() {
+    livros('jesus', JESUS); livros('antigo', ANTIGO); livros('novo', NOVO);
+    $('preparo').hidden = paginas.length > 0;
+    var k; try { k = localStorage.getItem(KEY); } catch (e) {}
+    var i = paginas.findIndex(function (p) { return chave(p) === k; });
+    $('continuar').hidden = i < 0;
+    if (i >= 0) { $('continuar').textContent = '▶ Continuar: ' + paginas[i].livro + ', página ' + paginas[i].pagina; $('continuar').onclick = function () { location.hash = 'p=' + i; }; }
+    mostrar('capa');
+  }
+  function rota() {
+    var h = new URLSearchParams(location.hash.slice(1)), l = h.get('livro'), p = h.has('p') ? paginas[+h.get('p')] : null;
+    video('pg-leitura'); video('pg-explica'); // para o vídeo ao sair da página
+    $('voltar').href = p ? '#livro=' + encodeURIComponent(p.livro) : l ? '#' : '/';
+    if (p) {
+      atual = +h.get('p');
+      $('pg-onde').textContent = p.livro + ' · capítulo ' + p.capitulo + ' · página ' + p.pagina + (p.trecho ? ' · ' + p.trecho : '');
+      $('pg-titulo').textContent = p.titulo || p.trecho || p.livro;
+      video('pg-leitura', p.leitura, 'Leitura: ' + (p.trecho || p.livro));
+      video('pg-explica', p.explicacao, 'Explicação: ' + (p.trecho || p.livro));
+      texto(p.texto || []);
+      $('ant').disabled = atual === 0; $('prox').disabled = atual === paginas.length - 1;
+      try { localStorage.setItem(KEY, chave(p)); } catch (e) {}
+      mostrar('pagina'); $('pg-titulo').focus({ preventScroll: true });
+    } else if (l && doLivro(l).length) {
+      $('livro-nome').textContent = '📖 ' + l;
+      var grade = null, cap = null;
+      $('livro-paginas').replaceChildren();
+      doLivro(l).forEach(function (x) {
+        if (x.capitulo !== cap) {
+          cap = x.capitulo; grade = el('div', '', 'tiles');
+          var bloco = el('div'); bloco.append(el('h3', 'Capítulo ' + cap), grade); $('livro-paginas').append(bloco);
+        }
+        grade.append(tile(x.trecho || 'Página ' + x.pagina, 'Página ' + x.pagina + (x.titulo ? ' · ' + x.titulo : ''), 'p=' + paginas.indexOf(x)));
+      });
+      mostrar('livro'); $('livro-nome').focus({ preventScroll: true });
+    } else capa();
+  }
+  $('ant').onclick = function () { location.hash = 'p=' + (atual - 1); };
+  $('prox').onclick = function () { location.hash = 'p=' + (atual + 1); };
+  window.addEventListener('hashchange', rota);
+  fetch('/biblia/paginas.json', { cache: 'no-cache' }).then(function (r) { return r.json(); })
+    .then(function (d) { paginas = d.paginas || []; }).catch(function () {}).then(rota);
+})();
+</script>
+</body>
+</html>
