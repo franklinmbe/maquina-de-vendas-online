@@ -765,13 +765,19 @@
   .img-ico .img-spark { transform-origin: 33px 7.6px; animation: imgSpark 1.8s ease-in-out infinite; }
   @keyframes imgSpark { 0%, 100% { transform: scale(0.6); opacity: 0.5; } 50% { transform: scale(1.15); opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .img-ico .img-spark { animation: none; } }
-  /* Estudo da Bíblia (Franklin, 28/12/2026): acima do Marketplace, para todo mundo. */
-  a.biblia-topo { display: flex; align-items: center; min-height: 196px; margin: 12px 0; padding: 16px; border-radius: 18px; border: 2px solid #8FD8FF; background: linear-gradient(90deg, #0e1015 38%, rgba(14,16,21,.55) 58%, transparent 78%), #0e1015 url(/img/leao-de-juda.jpg) right center / auto 100% no-repeat; color: #fff; text-decoration: none; box-shadow: 0 0 14px rgba(143,216,255,.4); }
-  a.biblia-topo:hover, a.biblia-topo:focus-visible { box-shadow: 0 0 26px rgba(143,216,255,.8), inset 0 0 14px rgba(143,216,255,.25); }
-  .biblia-topo .bb-txt { display: grid; gap: 6px; min-width: 0; width: 58%; }
-  .biblia-topo b { font-size: 1.7rem; font-weight: 900; line-height: 1.05; text-transform: uppercase; text-shadow: 0 0 8px rgba(143,216,255,.8); }
-  .biblia-topo strong { font-size: 1.08rem; line-height: 1.25; color: #BFE8FF; }
-  .biblia-topo small { font-size: .88rem; color: #D5E3EC; }
+  /* Estudo da Bíblia (Franklin, 28/12/2026): acima do Marketplace, para todo mundo. Mesmo modelo do botão da Shopee,
+     em branco, com as imagens do estudo passando à esquerda. */
+  a.biblia-topo { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 10px 16px 10px 10px; min-height: 132px; border-radius: 18px; border: 2px solid #fff; background: linear-gradient(160deg, rgba(255,255,255,.22), rgba(255,255,255,.06)), #14171c; color: #fff; text-decoration: none; animation: bbGlow 2.4s ease-in-out infinite; }
+  a.biblia-topo:hover { box-shadow: 0 0 28px rgba(255,255,255,.85), inset 0 0 14px rgba(255,255,255,.3); }
+  a.biblia-topo:focus-visible { outline: 3px solid #4d9eff; outline-offset: 2px; }
+  @keyframes bbGlow { 0%, 100% { box-shadow: 0 0 8px rgba(255,255,255,.35); } 50% { box-shadow: 0 0 20px rgba(255,255,255,.7); } }
+  .biblia-topo .bb-fotos { position: relative; flex: none; width: 128px; height: 108px; border-radius: 14px; overflow: hidden; background: #0e1015; }
+  .biblia-topo .bb-fotos img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; opacity: 0; transition: opacity .5s ease; }
+  .biblia-topo .bb-fotos img.on { opacity: 1; }
+  .biblia-topo .bb-txt { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .biblia-topo .bb-tit { font-size: clamp(1.25rem, 6vw, 1.7rem); font-weight: 900; line-height: 1.1; text-transform: uppercase; text-shadow: 0 0 8px rgba(255,255,255,.75); }
+  .biblia-topo .bb-sub { font-size: .98rem; font-weight: 700; line-height: 1.3; }
+  @media (prefers-reduced-motion: reduce) { a.biblia-topo { animation: none; } .biblia-topo .bb-fotos img { transition: none; } }
   /* Loja + afiliados no lugar do QR Code (Franklin, 25/11/2026): caixa grande amarela. */
   details.loja-topo { margin: 12px 0; }
   details.loja-topo > summary.loja-promo { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; border: 2px solid #FFD93D; background: linear-gradient(160deg, rgba(255,225,77,.22), rgba(255,208,0,.06)); box-shadow: 0 0 18px rgba(255,217,61,.45), inset 0 0 12px rgba(255,217,61,.18); animation: lpGlow 2.4s ease-in-out infinite; }
@@ -2866,7 +2872,7 @@
   })();
   </script>
   <!-- Estudo da Bíblia (Franklin, 28/12/2026): benefício aberto a todos, com ou sem login. -->
-  <a class="biblia-topo" href="/biblia.html"><span class="bb-txt"><b>Teologia</b><strong>O estudo da Bíblia. A vida de Jesus Cristo.</strong><small>Página por página, em vídeo: a leitura e a explicação.</small></span></a>
+  <a class="biblia-topo" id="biblia-topo" href="/biblia.html"><span class="bb-fotos" aria-hidden="true"><img class="on" src="/biblia/leao.jpg" alt=""><img alt=""></span><span class="bb-txt"><b class="bb-tit">Teologia</b><span class="bb-sub">O estudo da Bíblia. A vida de Jesus Cristo.</span></span></a>
   <!-- Loja + afiliados (Franklin, 25/11/2026): PRIMEIRO botão da tela, logo abaixo da palavra
        APLICATIVO, no lugar do antigo QR Code. O admin vê o controle da loja; o cliente vê o convite. -->
   
@@ -9953,6 +9959,19 @@
     }
     mostra(); setInterval(function () { if (!document.hidden) mostra(); }, 3000);
   }).catch(function () {});
+})();
+</script>
+<script>
+// Estudo da Bíblia: imagens do estudo passando no botão branco, 3 s cada (Franklin, 28/12/2026)
+(function () {
+  var im = document.querySelectorAll('#biblia-topo .bb-fotos img'); if (im.length < 2) return;
+  var l = ['leao', 'criacao', 'arca', 'moises', 'belem', 'jesus'], k = 1, vez = 1;
+  setInterval(function () {
+    if (document.hidden) return;
+    var a = im[vez], o = im[1 - vez];
+    a.onload = function () { a.classList.add('on'); o.classList.remove('on'); vez = 1 - vez; };
+    a.src = '/biblia/' + l[k++ % l.length] + '.jpg';
+  }, 3000);
 })();
 </script>
 <script src="/js/academia-postar.js"></script>
