@@ -530,7 +530,7 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
       // Conteúdo da academia vai para as redes da academia; o resto, para as do Franklin.
       var marcado = x.a.platform !== 'telegram' && x.a.platform !== 'tiktok' && (dados.client !== 'frank' || /academia/i.test(x.a.name) === (linha === 'academia'));
       return '<label><input type="checkbox" value="' + x.n + '"' + (marcado ? ' checked' : '') + '><span><b>' + NOME[x.a.platform] + '</b> · ' + esc(x.a.name) + (x.a.platform === 'tiktok' ? '<br><small class="nota">postado pelo seu computador</small>' : '') + '</span></label>';
-    }).join('') : '<p class="msg info">Você ainda não conectou uma rede social. Conecte na tela inicial, em “Conecte aqui as suas redes sociais”.</p>';
+    }).join('') : '<p class="msg info">Você ainda não conectou uma rede social. Na tela inicial, abra a Área administrativa e toque em “Conecte aqui as suas redes sociais”.</p>';
   }
 
   async function criar() {
