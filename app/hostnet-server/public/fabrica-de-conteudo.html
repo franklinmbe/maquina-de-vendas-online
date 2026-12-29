@@ -48,12 +48,16 @@ textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visibl
 .btn.fraco{border-color:#47505A}
 .btn:disabled{opacity:.55;cursor:wait}
 .btn.rec{background:#C62828;border-color:#FF8A8A;color:#fff}
-#linhas-box{display:grid;gap:10px}
+#linhas-box,#formatos-box{display:grid;gap:10px}
 .linhas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .linhas button{font:inherit;font-weight:800;font-size:.95rem;color:var(--ink);background:var(--surface);border:2px solid #47505A;border-radius:14px;padding:12px 4px;cursor:pointer;display:grid;gap:4px;justify-items:center;min-width:0}
 .linhas button span{font-size:1.6rem;line-height:1}
 .linhas button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);box-shadow:0 0 14px rgba(51,214,203,.5)}
 .linhas button:disabled{opacity:.55}
+.formatos button{position:relative;padding:16px 6px 12px}
+.formatos button::before{content:"";position:absolute;top:8px;right:8px;width:24px;height:24px;border:2px solid #7B8792;border-radius:7px;display:grid;place-items:center;font-size:1rem;line-height:1;color:#052220}
+.formatos button[aria-pressed="true"]::before{content:"✓";background:var(--accent);border-color:var(--accent)}
+.formatos .todo{grid-column:1/-1}
 .linhas small{font-weight:600;font-size:.78rem;color:var(--muted);line-height:1.2}
 .dp{font:inherit;color:inherit;text-align:left;width:100%;background:#111417;border:2px solid #47505A;border-radius:14px;padding:10px;cursor:pointer}
 .dp[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
@@ -148,10 +152,15 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
   </section>
   </div>
   <div class="ver" id="ver-ideia" hidden>
-  <div class="hero"><div class="hero-ico" aria-hidden="true">🏭</div><div><h1>A melhor publicidade do dia</h1><p class="lead">O app traz a ideia. Você junta com a sua. Só depois a gente cria.</p></div></div>
+  <div class="hero"><div class="hero-ico" aria-hidden="true">🏭</div><div><h1>A melhor publicidade do dia</h1><p class="lead">Escolha o formato e o app traz a ideia. Você junta com a sua. Só depois a gente cria.</p></div></div>
   <section id="linhas-box" hidden>
     <h2>Hoje o conteúdo é de quê?</h2>
     <div class="linhas" id="linhas"></div>
+  </section>
+  <section id="formatos-box" hidden>
+    <h2>Escolha o formato</h2>
+    <p class="nota">Marque um e a ideia aparece embaixo.</p>
+    <div class="linhas formatos" id="formatos"></div>
   </section>
   <div id="aviso" role="status" aria-live="polite"></div>
 
@@ -198,7 +207,7 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
   <section class="card" id="outra-box" hidden>
     <h2>Quer outra ideia?</h2>
     <label class="campo" id="produto-campo" hidden>Produto da loja<select id="produto"></select></label>
-    <label class="campo">Formato<select id="formato"><option value="">O app escolhe o melhor</option><option value="banner">Banner</option><option value="carrossel">Carrossel</option><option value="video">Vídeo narrado</option><option value="movimento">Vídeo em movimento</option></select></label>
+    <p class="nota">No mesmo formato. Para trocar, toque em outro formato lá em cima.</p>
     <div class="linha"><button class="btn" id="outra">🔄 Me dá outra ideia</button></div>
   </section>
 
@@ -210,7 +219,7 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
     <p class="nota">Nada é publicado agora. Você vê pronto e aprova antes.</p>
   </section>
 
-  <details class="card" id="ant-box" hidden><summary>Ideias dos outros dias</summary><div id="ant"></div></details>
+  <details class="card" id="ant-box" hidden><summary>Outras ideias que você já recebeu</summary><div id="ant"></div></details>
   </div>
   <div class="ver estudio" id="ver-cut" style="--accent:#ffc93c" hidden>
   <div class="hero"><div class="hero-ico" aria-hidden="true"><svg class="cut-cam" viewBox="0 0 50 40" aria-hidden="true"><defs><linearGradient id="h-flash" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0.95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="h-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4049"/><stop offset="1" stop-color="#1c1f24"/></linearGradient></defs><rect x="2" y="3" width="34" height="33" rx="5" fill="url(#h-body)" stroke="#111" stroke-width="1.6"/><rect x="5" y="6" width="28" height="16" rx="3" fill="#0f1114" stroke="#4a5059" stroke-width="0.8"/><circle cx="12" cy="14" r="6.2" fill="#3a3f47" stroke="#111" stroke-width="1.3"/><circle cx="12" cy="14" r="1.8" fill="#d6dbe2"/><g fill="#d6dbe2"><circle cx="12" cy="10.2" r="1.15"/><circle cx="8.7" cy="15.9" r="1.15"/><circle cx="15.3" cy="15.9" r="1.15"/><animateTransform attributeName="transform" type="rotate" from="0 12 14" to="360 12 14" dur="2s" repeatCount="indefinite"/></g><circle cx="26" cy="14" r="6.2" fill="#3a3f47" stroke="#111" stroke-width="1.3"/><circle cx="26" cy="14" r="1.8" fill="#d6dbe2"/><g fill="#d6dbe2"><circle cx="26" cy="10.2" r="1.15"/><circle cx="22.7" cy="15.9" r="1.15"/><circle cx="29.3" cy="15.9" r="1.15"/><animateTransform attributeName="transform" type="rotate" from="0 26 14" to="360 26 14" dur="2s" repeatCount="indefinite"/></g><path d="M12 20.2 C 16 22 22 22 26 20.2" fill="none" stroke="#8b929c" stroke-width="1.2"/><rect x="5" y="25" width="16" height="2.6" rx="1.3" fill="#4b515b"/><circle cx="29" cy="27" r="2" fill="#ff3b30"><animate attributeName="opacity" values="1;0.25;1" dur="1.2s" repeatCount="indefinite"/></circle><rect x="22" y="31.5" width="12" height="3" rx="1.2" fill="#08090b"/><path d="M36 13 L47 8 V31 L36 26 Z" fill="#a7aeb8" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><path d="M39 14.5 L44.5 12" stroke="#eef1f5" stroke-width="1.3" stroke-linecap="round"/><path d="M47 9 L74 1 V38 L47 30 Z" fill="url(#h-flash)" opacity="0"><animate attributeName="opacity" values="0;0;0.95;0;0" keyTimes="0;0.84;0.88;0.95;1" dur="3.6s" repeatCount="indefinite"/></path><circle cx="47.5" cy="19.5" r="3.6" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;0;0.95;0;0" keyTimes="0;0.84;0.88;0.95;1" dur="3.6s" repeatCount="indefinite"/></circle></svg></div><div><h1>Cut Studio Pro</h1><p class="lead">Criação e edição de conteúdos.</p></div></div>
@@ -351,15 +360,18 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var ICO = { banner: '🖼️', carrossel: '🔄', video: '🎬', movimento: '✨' };
-  var NOME = { facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube', telegram: 'Telegram' };
+  var NOME = { facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube', telegram: 'Telegram', tiktok: 'TikTok' };
+  // O app ainda não publica no TikTok: só o Franklin vê, e quem posta é o Claude no computador dele.
+  var TIKTOK_FRANK = { platform: 'tiktok', name: '@franklin_morais_influenc', client: 'frank' };
   var cred = null, dados = null, ideia = null, contas = null, ocupado = false, relogio = null, linha = 'agencia';
+  var FORMATOS = [['banner', 'Banner', 'imagem única'], ['carrossel', 'Carrossel', 'várias imagens'], ['video', 'Vídeo narrado', 'Reels com voz'], ['movimento', 'Vídeo em movimento', 'Reels com cenas']];
   var LINHA_ICO = { agencia: '📣', loja: '🛒', marketplace: '🤝', academia: '🏋️' };
 
   function lerSessao(k) { try { var s = JSON.parse(localStorage.getItem(k) || 'null'); return s && s.identifier && s.password ? { identifier: s.identifier, password: s.password } : null; } catch (e) { return null; } }
   cred = lerSessao('mvo_session') || (/[?&]visitante=1/.test(location.search) ? null : lerSessao('mvo_report_handoff'));
 
   function aviso(tipo, texto) { $('aviso').innerHTML = texto ? '<p class="msg ' + tipo + '">' + esc(texto) + '</p>' : ''; if (texto && tipo === 'err') $('aviso').scrollIntoView({ block: 'center' }); }
-  function travar(sim) { ocupado = sim; ['misturar', 'voltar', 'outra', 'criar', 'negocio-salvar'].forEach(function (id) { $(id).disabled = sim; }); document.querySelectorAll('#linhas button, #dicas button').forEach(function (b) { b.disabled = sim; }); }
+  function travar(sim) { ocupado = sim; ['misturar', 'voltar', 'outra', 'criar', 'negocio-salvar'].forEach(function (id) { $(id).disabled = sim; }); document.querySelectorAll('#linhas button, #formatos button, #dicas button').forEach(function (b) { b.disabled = sim; }); }
 
   async function api(url, corpo) {
     var r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({}, cred, corpo)) });
@@ -375,7 +387,7 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
     finally { travar(false); }
   }
 
-  function visitante() { ['linhas-box', 'dicas-box', 'outra-box', 'negocio-box', 'dia', 'sua', 'criar-box', 'pronto-box', 'ant-box'].forEach(function (id) { $(id).hidden = true; }); $('visitante').hidden = false; }
+  function visitante() { ['linhas-box', 'formatos-box', 'dicas-box', 'outra-box', 'negocio-box', 'dia', 'sua', 'criar-box', 'pronto-box', 'ant-box'].forEach(function (id) { $(id).hidden = true; }); $('visitante').hidden = false; }
 
   function corpoIdeia(i) {
     var falado = i.formato === 'video' || i.formato === 'movimento';
@@ -393,6 +405,10 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
     if (dados.linha) linha = linhaPedida = dados.linha;
     $('linhas-box').hidden = !dados.linhas;
     $('linhas').innerHTML = (dados.linhas || []).map(function (l) { return '<button type="button" data-linha="' + l.id + '" aria-pressed="' + (l.id === linha) + '"><span aria-hidden="true">' + LINHA_ICO[l.id] + '</span>' + esc(l.nome) + '<small>' + esc(l.sub) + '</small></button>'; }).join('');
+    var preco = {}; (dados.formatos || []).forEach(function (f) { preco[f.id] = custo(f); });
+    $('formatos-box').hidden = !!dados.precisaNegocio;
+    $('formatos').innerHTML = FORMATOS.map(function (f) { return '<button type="button" data-formato="' + f[0] + '" aria-pressed="' + !!(ideia && ideia.formato === f[0]) + '"><span aria-hidden="true">' + ICO[f[0]] + '</span>' + f[1] + '<small>' + (preco[f[0]] || f[2]) + '</small></button>'; }).join('') +
+      '<button type="button" class="todo" data-formato="" aria-pressed="false"><span aria-hidden="true">🤖</span>O app escolhe o melhor</button>';
     var dicas = dados.dicasLoja || [];
     $('dicas-box').hidden = !dicas.length;
     $('dicas').innerHTML = dicas.map(function (d) {
@@ -404,8 +420,7 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
     ['dia', 'sua', 'outra-box', 'criar-box'].forEach(function (id) { $(id).hidden = !ideia; });
     clearTimeout(relogio); $('pronto-box').hidden = true;
     if (ideia) {
-      $('dia').innerHTML = '<div class="fmt"><b>' + ICO[ideia.formato] + ' ' + esc(ideia.formatoNome) + '</b><span>' + custo(ideia) + ' para criar</span></div>' +
-        (ideia.produto ? '<div class="prod"><img alt="" src="/api/fabrica/foto/' + ideia.produto.id + '/0"><b>' + esc(ideia.produto.nome) + '</b></div>' : '') +
+      $('dia').innerHTML = (ideia.produto ? '<div class="prod"><img alt="" src="/api/fabrica/foto/' + ideia.produto.id + '/0"><b>' + esc(ideia.produto.nome) + '</b></div>' : '') +
         '<h2>' + esc(ideia.titulo) + '</h2><p class="dica"><b>' + (ideia.minha ? 'Como juntei as duas: ' : 'Por que hoje: ') + '</b>' + esc(ideia.porque) + '</p>' + corpoIdeia(ideia);
       $('sua-parte').textContent = ideia.suaParte || '';
       $('voltar').hidden = !ideia.temAnterior;
@@ -427,15 +442,16 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
       $('redes-lista').innerHTML = '<p class="nota">Carregando as suas redes...</p>';
       try {
         var j = await api('/api/connected-accounts', {});
-        contas = (j.accounts || []).filter(function (a) { return a.client === dados.client && !a.outroCliente && NOME[a.platform] && !/^⚠️/.test(a.name); });
+        contas = (j.accounts || []).filter(function (a) { return a.client === dados.client && !a.outroCliente && NOME[a.platform] && a.platform !== 'tiktok' && !/^⚠️/.test(a.name); });
+        if (dados.client === 'frank') contas.push(TIKTOK_FRANK);
       } catch (e) { $('redes-lista').innerHTML = '<p class="nota">Não consegui carregar as suas redes. Recarregue a página.</p>'; return; }
     }
     var video = ideia.format[0] === 'reels';
     var lista = contas.map(function (a, n) { return { a: a, n: n }; }).filter(function (x) { return x.a.platform !== 'youtube' || video; });
     $('redes-lista').innerHTML = lista.length ? lista.map(function (x) {
       // Conteúdo da academia vai para as redes da academia; o resto, para as do Franklin.
-      var marcado = x.a.platform !== 'telegram' && (dados.client !== 'frank' || /academia/i.test(x.a.name) === (linha === 'academia'));
-      return '<label><input type="checkbox" value="' + x.n + '"' + (marcado ? ' checked' : '') + '><span><b>' + NOME[x.a.platform] + '</b> · ' + esc(x.a.name) + '</span></label>';
+      var marcado = x.a.platform !== 'telegram' && x.a.platform !== 'tiktok' && (dados.client !== 'frank' || /academia/i.test(x.a.name) === (linha === 'academia'));
+      return '<label><input type="checkbox" value="' + x.n + '"' + (marcado ? ' checked' : '') + '><span><b>' + NOME[x.a.platform] + '</b> · ' + esc(x.a.name) + (x.a.platform === 'tiktok' ? '<br><small class="nota">postado pelo seu computador</small>' : '') + '</span></label>';
     }).join('') : '<p class="msg info">Você ainda não conectou uma rede social. Conecte na tela inicial, em “Conecte aqui as suas redes sociais”.</p>';
   }
 
@@ -470,7 +486,7 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
       var r = await fetch('/api/commit', { method: 'POST', body: fd });
       var j = await r.json().catch(function () { return {}; });
       if (!r.ok) throw new Error(j.error || 'Não consegui enviar. Tente de novo.');
-      dados = await api('/api/fabrica', { action: 'criada', linha: linha, id: atual.id, pasta: String(j.subfolder).split('/').pop() });
+      dados = await api('/api/fabrica', { action: 'criada', linha: linha, id: atual.id, tiktok: marcadas.some(function (m) { return m.platform === 'tiktok'; }), pasta: String(j.subfolder).split('/').pop() });
       $('fotos').value = ''; $('fotos-nome').textContent = '';
       aviso(); desenhar(); $('pronto-box').scrollIntoView({ block: 'center' });
     } catch (e) { aviso('err', e instanceof TypeError ? 'A conexão caiu no envio. Antes de repetir, veja na tela inicial se o pedido já chegou.' : e.message); }
@@ -488,7 +504,7 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
       var nomes = (j.revisao || []).map(function (f) { return f.name; });
       var st = (j.root || []).find(function (f) { return f.name === 'geracao-status.json'; });
       var status = st ? await fetch(st.download_url + '?t=' + Date.now()).then(function (r) { return r.json(); }).catch(function () { return {}; }) : {};
-      if (nomes.indexOf('publicacao-resultado.json') >= 0) { box.innerHTML = '<h2>✅ Aprovado</h2><p>Veja o resultado em cada rede.</p><div class="linha"><a class="btn" href="' + link + '">Ver o resultado</a></div>'; return; }
+      if (nomes.indexOf('publicacao-resultado.json') >= 0) { box.innerHTML = '<h2>✅ Aprovado</h2><p>Veja o resultado em cada rede.</p>' + (ideia && ideia.tiktok ? '<p class="msg info">🎵 Falta o TikTok: deixe o computador ligado e me peça no Claude: “poste o TikTok da Fábrica”.</p>' : '') + '<div class="linha"><a class="btn" href="' + link + '">Ver o resultado</a></div>'; return; }
       if (nomes.length && /^done/.test(status.status || '')) { box.innerHTML = '<h2>🎉 Ficou pronto</h2><p>Veja, e se gostar, aprove para publicar. Se quiser mudar, escreva em “Junte a sua ideia” e crie de novo.' + (ideia.produto ? ' As fotos do produto também aparecem lá: exclua as que não quiser publicar.' : '') + '</p><div class="linha"><a class="btn main" href="' + link + '">Ver e aprovar</a></div>'; return; }
       if (/^(failed|quota|blocked)/.test(status.status || '')) { box.innerHTML = '<h2>⚠️ Não foi criado</h2><p>' + esc(/^quota/.test(status.status) ? (status.lastError || 'Seus créditos do mês acabaram.') : 'A criação não deu certo desta vez. Toque em criar de novo.') + '</p>'; return; }
     } catch (e) { /* oscilou: tenta de novo na próxima volta */ }
@@ -524,11 +540,15 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
 
   $('linhas').onclick = function (e) {
     var b = e.target.closest('button'); if (!b || ocupado || b.dataset.linha === linha) return;
-    acao('hoje', { linha: b.dataset.linha }, 'Pensando na melhor publicidade para hoje...');
+    acao('hoje', { linha: b.dataset.linha, esperar: true }, 'Abrindo...');
+  };
+  $('formatos').onclick = async function (e) {
+    var b = e.target.closest('button'); if (!b || ocupado || b.getAttribute('aria-pressed') === 'true') return;
+    if (await acao('outra', { id: ideia && ideia.id, formato: b.dataset.formato, produtoId: ideia && ideia.produto && ideia.produto.id, reaproveitar: true }, 'Pensando na melhor ideia para este formato...')) $('formatos-box').scrollIntoView({ block: 'start' });
   };
   $('dicas').onclick = async function (e) {
     var b = e.target.closest('button'); if (!b || ocupado || b.getAttribute('aria-pressed') === 'true') return;
-    if (await acao('outra', { id: ideia && ideia.id, produtoId: b.dataset.produto }, 'Montando a ideia deste produto...')) $('dia').scrollIntoView({ block: 'start' });
+    if (await acao('outra', { id: ideia && ideia.id, formato: ideia && ideia.formato, produtoId: b.dataset.produto }, 'Montando a ideia deste produto...')) $('dia').scrollIntoView({ block: 'start' });
   };
   $('falar').onclick = falar;
   $('misturar').onclick = async function () {
@@ -536,8 +556,8 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
     if (await acao('misturar', { id: ideia.id, minha: $('minha').value }, 'Juntando as duas ideias...')) { $('minha').value = ''; $('dia').scrollIntoView({ block: 'start' }); }
   };
   $('voltar').onclick = function () { acao('voltar', { id: ideia.id }, 'Voltando...'); };
-  $('outra').onclick = async function () { if (await acao('outra', { id: ideia.id, formato: $('formato').value, produtoId: $('produto').value }, 'Pensando em outra ideia...')) $('dia').scrollIntoView({ block: 'start' }); };
-  $('negocio-salvar').onclick = async function () { if (await acao('negocio', { negocio: $('negocio').value }, 'Salvando...')) acao('hoje', {}, 'Pensando na melhor publicidade para hoje...'); };
+  $('outra').onclick = async function () { if (await acao('outra', { id: ideia.id, formato: ideia.formato, produtoId: $('produto').value }, 'Pensando em outra ideia...')) $('dia').scrollIntoView({ block: 'start' }); };
+  $('negocio-salvar').onclick = async function () { if (await acao('negocio', { negocio: $('negocio').value }, 'Salvando...')) acao('hoje', { esperar: true }, 'Abrindo...'); };
   $('foto-btn').onclick = function () { $('fotos').click(); };
   $('fotos').onchange = function () { var n = this.files.length; $('fotos-nome').textContent = n ? n + (n === 1 ? ' foto escolhida' : ' fotos escolhidas') : ''; };
   $('criar').onclick = criar;
@@ -553,7 +573,7 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
     if ($('demo').open) $('demo').close();
     $('back').href = v === 'menu' ? '/' : '#';
     window.scrollTo(0, 0);
-    if (v === 'ideia') { if (!cred) visitante(); else if (!dados || linhaPedida !== linha) acao('hoje', { linha: linhaPedida }, 'Pensando na melhor publicidade para hoje...'); }
+    if (v === 'ideia') { if (!cred) visitante(); else if (!dados || linhaPedida !== linha) acao('hoje', { linha: linhaPedida, esperar: true }, 'Abrindo...'); }
   }
   // Só a conta do Franklin tem quatro escolhas no automático e os projetos do Cinema.
   var AUTO = [['agencia', 'Agência', 'vender serviço'], ['loja', 'Loja', 'vender produto'], ['marketplace', 'Marketplace', 'atrair afiliados'], ['academia', 'Academia', 'VIP Saúde']];
