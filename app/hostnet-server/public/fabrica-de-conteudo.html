@@ -49,7 +49,7 @@ textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visibl
 .btn:disabled{opacity:.55;cursor:wait}
 .btn.rec{background:#C62828;border-color:#FF8A8A;color:#fff}
 #linhas-box{display:grid;gap:10px}
-.linhas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.linhas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .linhas button{font:inherit;font-weight:800;font-size:.95rem;color:var(--ink);background:var(--surface);border:2px solid #47505A;border-radius:14px;padding:12px 4px;cursor:pointer;display:grid;gap:4px;justify-items:center;min-width:0}
 .linhas button span{font-size:1.6rem;line-height:1}
 .linhas button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);box-shadow:0 0 14px rgba(51,214,203,.5)}
@@ -155,7 +155,7 @@ details summary{cursor:pointer;font-weight:800}
   var ICO = { banner: '🖼️', carrossel: '🔄', video: '🎬', movimento: '✨' };
   var NOME = { facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube', telegram: 'Telegram' };
   var cred = null, dados = null, ideia = null, contas = null, ocupado = false, relogio = null, linha = 'agencia';
-  var LINHA_ICO = { agencia: '📣', loja: '🛒', marketplace: '🤝' };
+  var LINHA_ICO = { agencia: '📣', loja: '🛒', marketplace: '🤝', academia: '🏋️' };
 
   function lerSessao(k) { try { var s = JSON.parse(localStorage.getItem(k) || 'null'); return s && s.identifier && s.password ? { identifier: s.identifier, password: s.password } : null; } catch (e) { return null; } }
   cred = lerSessao('mvo_session') || (/[?&]visitante=1/.test(location.search) ? null : lerSessao('mvo_report_handoff'));
@@ -235,7 +235,8 @@ details summary{cursor:pointer;font-weight:800}
     var video = ideia.format[0] === 'reels';
     var lista = contas.map(function (a, n) { return { a: a, n: n }; }).filter(function (x) { return x.a.platform !== 'youtube' || video; });
     $('redes-lista').innerHTML = lista.length ? lista.map(function (x) {
-      var marcado = x.a.platform !== 'telegram' && !(dados.client === 'frank' && /academia/i.test(x.a.name));
+      // Conteúdo da academia vai para as redes da academia; o resto, para as do Franklin.
+      var marcado = x.a.platform !== 'telegram' && (dados.client !== 'frank' || /academia/i.test(x.a.name) === (linha === 'academia'));
       return '<label><input type="checkbox" value="' + x.n + '"' + (marcado ? ' checked' : '') + '><span><b>' + NOME[x.a.platform] + '</b> · ' + esc(x.a.name) + '</span></label>';
     }).join('') : '<p class="msg info">Você ainda não conectou uma rede social. Conecte na tela inicial, em “Conecte aqui as suas redes sociais”.</p>';
   }

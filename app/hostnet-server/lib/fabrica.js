@@ -30,7 +30,7 @@ const NEGOCIO_PADRAO = {
   frank: 'Máquina de Vendas Online (Franklin, Empreendedor Digital): agência de marketing com aplicativo próprio para pequenas empresas. Ecossistema: aplicativo que cria e publica banners e vídeos com IA nas redes sociais; gestão de tráfego pago (Meta, TikTok e Google); social media; criação de sites, lojas online e aplicativos; atendente de WhatsApp com IA; treinamento para criar aplicativos; marketplace com programa de afiliados.',
 };
 // O Franklin decide no dia sobre o que é o conteúdo (Franklin, 2026-12-29).
-// Só a conta dele tem as três linhas; as outras têm uma só, a da empresa.
+// Só a conta dele tem todas as linhas; as outras têm uma só, a da empresa.
 const LINHAS = {
   agencia: { nome: 'Agência', sub: 'vender serviço' },
   loja: {
@@ -50,6 +50,19 @@ const LINHAS = {
     sub: 'atrair afiliados',
     negocio: 'Marketplace da Máquina de Vendas Online: rede em que a pessoa vira afiliada e ganha comissão indicando os produtos da loja, e em que fornecedores e prestadores de serviço podem participar.',
     regras: ['- Fale com quem quer ser afiliado, fornecedor ou prestador de serviço. Nunca cite percentual nem valor de ganho, e nunca prometa renda.'],
+  },
+  academia: {
+    nome: 'Academia',
+    sub: 'VIP Saúde',
+    negocio: 'Academia VIP Saúde, em Madureira, no Rio de Janeiro: academia aberta 24 horas, com aplicativo próprio que ajuda o aluno na postura e na execução dos exercícios e traz dicas de alimentação, nutrição e suplementação.',
+    regras: [
+      '- Assuntos: treino, postura e execução, motivação para começar, rotina, hidratação, alimentação, suplementação e o aplicativo da academia. Varie de um dia para o outro.',
+      '- Dica de exercício só básica e segura, para iniciante; na dúvida, peça orientação ao professor.',
+      '- NUNCA prometa resultado ou efeito no corpo (emagrecer, secar, ganhar massa, prazo, antes e depois), nem fale de doença, cura, remédio, hormônio ou "bomba".',
+      '- Não escreva endereço nem detalhe do local (morro, comunidade, difícil acesso) e não invente aparelho, aula, professor ou aluno.',
+      '- Em "suaParte", sugira algo rápido para filmar ou fotografar na academia.',
+      '- A legenda inclui #academiavipsaude, com hashtags tranquilas (treino, academia, saúde).',
+    ],
   },
 };
 const LOJA_API = 'https://maquinadevendasonline.com.br/wp-json/wc/store/v1/products?stock_status=instock&per_page=100&page=';
@@ -315,7 +328,7 @@ const acoes = {
       `Ideia atual: ${JSON.stringify(foto(i))}`,
       `Ideia da pessoa: """${minha}"""`,
       ...REGRAS,
-      ...(linhaDaIdeia(i) === 'marketplace' ? LINHAS.marketplace.regras : []),
+      ...(['marketplace', 'academia'].includes(linhaDaIdeia(i)) ? LINHAS[linhaDaIdeia(i)].regras : []),
       i.produto ? '- Suplemento e item de saúde: sem prometer resultado no corpo, cura ou diagnóstico.' : '',
       ...promptRulesFor(client),
       'Em "porque", explique em uma frase como as duas ideias foram juntadas.',
