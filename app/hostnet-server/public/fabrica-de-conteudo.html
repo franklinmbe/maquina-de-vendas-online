@@ -138,6 +138,7 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
 #demo .x{font:inherit;font-weight:800;width:42px;height:42px;flex:none;border-radius:50%;border:2px solid #47505A;background:transparent;color:var(--ink);cursor:pointer}
 #demo-player{margin-top:14px;display:grid;gap:10px;justify-items:center}
 #demo video{max-width:100%;max-height:52vh;aspect-ratio:9/16;border-radius:14px;background:#000}
+#recado{position:fixed;left:16px;right:16px;bottom:20px;z-index:50;max-width:520px;margin:0 auto;padding:14px 16px;border-radius:14px;background:#fff;color:#111;font-weight:800;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.6)}
 </style>
 </head>
 <body>
@@ -181,7 +182,7 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
     <ol><li>Celular tocando no balcão, com a loja cheia</li><li>A mensagem esperando resposta</li><li>O dono respondendo com calma, tudo organizado</li></ol>
     <p class="dica"><b>A sua parte:</b> conte uma vez em que isso aconteceu com você.</p>
     <p>Todo dia uma ideia feita para a sua empresa. Você mistura com a sua, aprova e publica nas suas redes.</p>
-    <div class="linha"><a class="btn main" href="/#cadastrar">Cadastrar e receber a minha ideia</a></div>
+    <div class="linha"><a class="btn main" id="visitante-btn" href="/#cadastrar">Cadastrar e receber a minha ideia</a></div>
   </section>
 
   <section class="card" id="negocio-box" hidden>
@@ -364,7 +365,7 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
               <li>Escreva o roteiro com a nossa ajuda, ou cole o seu.</li>
               <li>Toque em criar e dê o play. O filme fica em 📁 Minhas criações, pronto pra postar.</li>
             </ol>
-            <p><strong>Em breve aqui no app.</strong> Enquanto isso, a gente te ensina e monta junto com você pelo WhatsApp.</p>
+            <p id="cinema-breve"><strong>Em breve aqui no app.</strong> Enquanto isso, a gente te ensina e monta junto com você pelo WhatsApp.</p>
           </div>
           <div class="cinema-box">
             <h4>⚠️ Crie com segurança</h4>
@@ -373,10 +374,11 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
           <!-- Meus projetos (Franklin, 2026-10-31): aprovar o vídeo bloco por bloco. Só admin por enquanto. -->
           <a id="cinema-projetos-link" class="cinema-cta" hidden href="/cinema-projetos.html" style="--accent:#35d07f">📁 Meus projetos — acompanhar e aprovar os vídeos</a>
           <a class="cinema-cta" href="/estudio-de-cinema.html" style="--accent:#fff">📄 Ver tudo sobre o Estúdio de Cinema</a>
-          <a class="cinema-cta" href="https://wa.me/5521999059608?text=Ol%C3%A1!%20Quero%20aprender%20a%20criar%20hist%C3%B3rias%20no%20Cut%20Studio%20CINEMA." target="_blank" rel="noopener">🎓 Quer aprender a fazer esse tipo de vídeo? Fale com a gente no WhatsApp</a>
+          <a class="cinema-cta" id="cinema-zap" href="https://wa.me/5521999059608?text=Ol%C3%A1!%20Quero%20aprender%20a%20criar%20hist%C3%B3rias%20no%20Cut%20Studio%20CINEMA." target="_blank" rel="noopener">🎓 Quer aprender a fazer esse tipo de vídeo? Fale com a gente no WhatsApp</a>
         
   </div>
 </main>
+<p id="recado" role="status" hidden></p>
 <dialog id="demo" aria-labelledby="demo-nome">
   <form method="dialog"><h2 id="demo-nome"></h2><button class="x" aria-label="Fechar">✕</button></form>
   <div class="linha"><button type="button" class="btn" id="demo-ver">🎬 Ver como funciona</button><button type="button" class="btn main" id="demo-usar">✨ Usar agora</button></div>
@@ -398,6 +400,54 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
   function lerSessao(k) { try { var s = JSON.parse(localStorage.getItem(k) || 'null'); return s && s.identifier && s.password ? { identifier: s.identifier, password: s.password } : null; } catch (e) { return null; } }
   cred = lerSessao('mvo_session') || (/[?&]visitante=1/.test(location.search) ? null : lerSessao('mvo_report_handoff'));
 
+  // Aberta dentro do app da Academia VIP Saúde (Franklin, 29/12/2026): é esta mesma página, na janela dele.
+  // Quem é o aluno e o login dele vêm da academia (postMessage); a cada abertura pede de novo, porque o
+  // aparelho pode ter trocado de aluno. Lá, postar é de todo aluno; criar é do plano de R$ 49,90.
+  var ACADEMIA = 'https://academiavipsaude.com.br', acad = null, esperaLogin = null;
+  if (window.top !== window.self) {
+    try { if (/[?&]academia=1/.test(location.search)) sessionStorage.setItem('mvo_fabrica_academia', '1'); if (sessionStorage.getItem('mvo_fabrica_academia')) acad = {}; }
+    catch (e) { if (/[?&]academia=1/.test(location.search)) acad = {}; }
+  }
+  function recado(t) { $('recado').textContent = t || ''; $('recado').hidden = !t; clearTimeout(recado.t); if (t) recado.t = setTimeout(recado, 5000); }
+  function naAcademia(t) { parent.postMessage({ t: t }, ACADEMIA); }
+  function liberado() { // o WhatsApp abre no próprio toque, senão o celular bloqueia
+    if (!acad.logado) { naAcademia('fabrica-plano'); return false; }
+    if (!acad.afiliado) { window.open(acad.zap, '_blank'); return false; }
+    return true;
+  }
+  function entrar() {
+    if (cred) return Promise.resolve();
+    return new Promise(function (ok, erro) { esperaLogin = { ok: ok, erro: erro }; naAcademia('fabrica-entrar'); setTimeout(function () { erro(new Error('A academia não respondeu. Tente de novo.')); }, 20000); });
+  }
+  if (acad) {
+    cred = null;
+    addEventListener('message', function (ev) {
+      if (ev.origin !== ACADEMIA || !ev.data || typeof ev.data !== 'object') return;
+      if (ev.data.t === 'fabrica-config') {
+        acad = { pronto: true, logado: !!ev.data.logado, afiliado: !!ev.data.afiliado, zap: /^https:\/\/wa\.me\//.test(ev.data.zap) ? ev.data.zap : 'https://wa.me/5521999059608' };
+        $('visitante-btn').textContent = acad.logado ? 'Liberar no WhatsApp' : 'Contratar plano';
+        abrir();
+      }
+      if (ev.data.t === 'fabrica-entrada' && esperaLogin) {
+        var e = esperaLogin; esperaLogin = null;
+        try {
+          if (ev.data.erro) throw new Error(ev.data.erro);
+          var s = JSON.parse(decodeURIComponent(escape(atob(ev.data.d))));
+          if (!s.identifier || !/^sso:/.test(s.password || '')) throw new Error('Não deu para abrir agora. Tente de novo.');
+          cred = { identifier: s.identifier, password: s.password };
+          localStorage.setItem('mvo_session', JSON.stringify(cred));
+          e.ok();
+        } catch (x) { e.erro(x); }
+      }
+    });
+    document.querySelectorAll('#ver-postagem a[href="/#agendar"], #ver-postagem a[href="/calendario.html"]').forEach(function (a) { a.dataset.breve = '1'; a.querySelector('.tile-sub').textContent = 'em breve'; });
+    document.querySelector('#menu-auto small').textContent = 'a melhor publicidade para você postar hoje';
+    $('visitante-btn').onclick = function (e) { e.preventDefault(); liberado(); };
+    $('cinema-breve').innerHTML = '<strong>Pra fazer o seu vídeo, fale com a gente no WhatsApp.</strong> O Estúdio de Cinema faz parte do aplicativo Máquina de Vendas Online, com planos a partir de <strong>R$ 100 por mês</strong>. Se o seu negócio crescer, tudo isso já está pronto pra você.';
+    $('cinema-zap').textContent = '🎬 Quero fazer o meu vídeo: falar no WhatsApp';
+    $('cinema-zap').href = 'https://wa.me/5521999059608?text=' + encodeURIComponent('Olá! Sou aluno da Academia VIP Saúde e quero fazer um vídeo no Estúdio de Cinema da Máquina de Vendas Online.');
+  }
+
   function aviso(tipo, texto) { $('aviso').innerHTML = texto ? '<p class="msg ' + tipo + '">' + esc(texto) + '</p>' : ''; if (texto && tipo === 'err') $('aviso').scrollIntoView({ block: 'center' }); }
   function travar(sim) { ocupado = sim; ['misturar', 'voltar', 'outra', 'criar', 'negocio-salvar'].forEach(function (id) { $(id).disabled = sim; }); document.querySelectorAll('#linhas button, #formatos button, #dicas button').forEach(function (b) { b.disabled = sim; }); }
 
@@ -411,7 +461,7 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
     if (ocupado) return false;
     travar(true); aviso('info', esperando);
     try { dados = await api('/api/fabrica', Object.assign({ action: nome, linha: linha }, corpo)); aviso(); desenhar(); return true; }
-    catch (e) { if (e.status === 401) { cred = null; aviso(); visitante(); } else aviso('err', e instanceof TypeError ? 'Sem conexão agora. Tente de novo.' : e.message); return false; }
+    catch (e) { if (e.status === 401) { cred = null; aviso(); if (acad) aviso('err', 'A sua entrada venceu. Volte e abra a ideia do dia de novo.'); else visitante(); } else aviso('err', e instanceof TypeError ? 'Sem conexão agora. Tente de novo.' : e.message); return false; }
     finally { travar(false); }
   }
 
@@ -601,7 +651,11 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
     if ($('demo').open) $('demo').close();
     $('back').href = v === 'menu' ? '/' : '#';
     window.scrollTo(0, 0);
-    if (v === 'ideia') { if (!cred) visitante(); else if (!dados || linhaPedida !== linha) acao('hoje', { linha: linhaPedida, esperar: true }, 'Abrindo...'); }
+    if (v === 'ideia') {
+      if (acad && !acad.pronto) return; // a resposta da academia chama abrir() de novo
+      if (acad && acad.afiliado && !cred) { aviso('info', 'Abrindo...'); entrar().then(function () { aviso(); if (area() === 'ideia') abrir(); }, function (e) { aviso('err', e.message); }); return; }
+      if (!cred) visitante(); else if (!dados || linhaPedida !== linha) acao('hoje', { linha: linhaPedida, esperar: true }, 'Abrindo...');
+    }
   }
   // Só a conta do Franklin tem quatro escolhas no automático e os projetos do Cinema.
   var AUTO = [['agencia', 'Agência', 'vender serviço'], ['loja', 'Loja', 'vender produto'], ['marketplace', 'Marketplace', 'atrair afiliados'], ['academia', 'Academia', 'VIP Saúde']];
@@ -612,6 +666,14 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
   }).catch(function () { /* sem resposta: fica o botão único */ });
   // Leva a pessoa para a ferramenta já com o login; sem conta, vai para o cadastro.
   function usar(url) {
+    if (acad) {
+      if (url === '/estudio-de-cinema.html') { location.href = url; return; }
+      if (url === '/#postar') { if (acad.logado) location.href = '/?academia=1#postar'; else naAcademia('fabrica-plano'); return; }
+      if (!liberado()) return;
+      recado('Abrindo a ferramenta…');
+      entrar().then(function () { location.href = url; }, function (e) { recado(e.message); });
+      return;
+    }
     if (!cred) { location.href = '/#cadastrar'; return; }
     try { localStorage.setItem('mvo_report_handoff', JSON.stringify(cred)); } catch (e) { /* aparelho sem espaço: a tela pede o login */ }
     location.href = url;
@@ -621,6 +683,7 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
     t.onclick = function (e) {
       var el = e.target.closest('.tile, a'); if (!el) return;
       if (el.dataset.demo) { demonstrar(el); return; }
+      if (el.dataset.breve) { e.preventDefault(); recado('Em breve: ' + el.querySelector('.tile-name').textContent.toLowerCase() + '.'); return; }
       var url = el.getAttribute('href'); if (/^https:/.test(url)) return;
       e.preventDefault(); usar(url);
     };
@@ -630,7 +693,7 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
     var id = el.dataset.tile;
     $('demo-nome').textContent = el.dataset.demoTitle;
     $('demo-player').hidden = true; video.dataset.src = el.dataset.demo;
-    $('demo-usar').onclick = function () { if (id === 'estudio-guia') location.href = 'https://maquinadevendasonline.com.br/cut-estudio/'; else usar('/estudio.html' + CUT[id]); };
+    $('demo-usar').onclick = function () { if (id === 'estudio-guia') location.href = 'https://maquinadevendasonline.com.br/cut-estudio/'; else { if (acad) $('demo').close(); usar('/estudio.html' + CUT[id]); } };
     $('demo').showModal();
   }
   function somDemo() { $('demo-som').textContent = video.muted ? '🔊 Ouvir explicação' : '🔇 Tirar o som'; }
@@ -638,7 +701,7 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
   $('demo-som').onclick = function () { video.muted = !video.muted; if (!video.muted) { video.currentTime = 0; video.play().catch(function () {}); } somDemo(); };
   $('demo').onclose = function () { video.pause(); };
   $('demo').onclick = function (e) { if (e.target === this) this.close(); };
-  $('back').onclick = function (e) { if (area() === 'menu') return; e.preventDefault(); history.replaceState(null, '', location.pathname + location.search); abrir(); };
+  $('back').onclick = function (e) { if (area() === 'menu') { if (acad) { e.preventDefault(); parent.postMessage('mvo-fechar', ACADEMIA); } return; } e.preventDefault(); history.replaceState(null, '', location.pathname + location.search); abrir(); };
   // Estúdio de Imagem: as fotos dos produtos da loja passam no ícone, como era na tela inicial.
   fetch('https://maquinadevendasonline.com.br/wp-json/wc/store/v1/products?per_page=100').then(function (r) { return r.ok ? r.json() : []; }).then(function (ps) {
     var l = ps.filter(function (p) { return p.images && p.images.length; }).map(function (p) { return p.images[0].thumbnail || p.images[0].src; }).sort(function () { return Math.random() - .5; });
@@ -656,6 +719,7 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
   }).catch(function () { /* fica o desenho */ });
   window.addEventListener('hashchange', abrir);
   abrir();
+  if (acad) naAcademia('fabrica-pronto');
 })();
 </script>
 </body>

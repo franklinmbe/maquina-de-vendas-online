@@ -262,5 +262,6 @@
   lista.addEventListener('play', (e) => lista.querySelectorAll('audio').forEach((a) => { if (a !== e.target) a.pause(); }), true);
 })();
 </script>
+<script>if (/\/fabrica-de-conteudo/.test(document.referrer)) document.querySelectorAll('a[href="/"]').forEach(function (a) { a.href = '/fabrica-de-conteudo.html#cinema'; if (!a.classList.contains('brand')) a.textContent = 'Voltar para a Fábrica'; });</script>
 </body>
 </html>

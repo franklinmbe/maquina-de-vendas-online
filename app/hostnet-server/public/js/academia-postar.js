@@ -8,7 +8,8 @@
   if (!window.MVO_ACADEMIA) return;
   var ACADEMIA = 'https://academiavipsaude.com.br';
   var enviando = false;
-  function fechar() { parent.postMessage('mvo-fechar', '*'); }
+  // veio da Fábrica de Conteúdo (29/12/2026): o voltar devolve pra ela; senão fecha a janela da academia
+  function fechar() { if (/\/fabrica-de-conteudo/.test(document.referrer)) location.href = '/fabrica-de-conteudo.html?academia=1#postagem'; else parent.postMessage('mvo-fechar', '*'); }
   function aviso(t) { try { log(t); } catch (e) { var s = document.getElementById('composer-inline-status'); if (s) { s.hidden = false; s.textContent = t; } } }
 
   // abre direto a tela de Publicar agora
