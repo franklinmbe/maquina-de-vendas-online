@@ -177,8 +177,8 @@
     } catch (e) { fail(e); }
   }
 
-  const STEP_ICON = { feito: '✅', aguardando: '⏳', mudar: '✏️', andamento: '🔄', bloqueado: '🔒' };
-  const STEP_TXT = { feito: 'Feito', aguardando: 'Esperando você', mudar: 'Mudança pedida', andamento: 'Em andamento', bloqueado: 'Ainda não liberado' };
+  const STEP_ICON = { feito: '✅', aguardando: '⏳', mudar: '✏️', andamento: '🔄', bloqueado: '🔒', proximo: '👉' };
+  const STEP_TXT = { feito: 'Feito', aguardando: 'Esperando você', mudar: 'Mudança pedida', andamento: 'Em andamento', bloqueado: 'Ainda não liberado', proximo: 'Próximo' };
   // Etapas que se aprovam nos blocos: tocar nelas desce até os blocos.
   const GO_TO_BLOCOS = ['roteiro', 'cenas', 'revisao'];
   const ST_TXT = { pendente: '⏳ Esperando você', aprovado: '✅ Aprovado', mudar: '✏️ Mudança pedida' };
@@ -247,9 +247,10 @@
       : '<p class="empty">A lista de cenas aparece aqui depois que o roteiro for aprovado.</p>';
     const videoHtml = b.videoUrl
       ? `<video controls playsinline preload="metadata" src="${esc(b.videoUrl)}"></video>`
+      : b.youtube ? `<iframe style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px" src="https://www.youtube-nocookie.com/embed/${esc(b.youtube)}?rel=0" title="${esc(b.titulo)}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`
       : '<p class="empty">O vídeo deste bloco aparece aqui depois que as cenas forem aprovadas e geradas.</p>';
     return `<div class="card bloco">
-      <div class="bloco-head"><h3>Bloco ${b.n} — ${esc(b.titulo)}</h3><span class="tag">${esc(b.tempo || '')}${b.periodo ? ' · ' + esc(b.periodo) : ''}</span></div>
+      <div class="bloco-head"><h3>${esc(current.nomeBloco || 'Bloco')} ${b.n} — ${esc(b.titulo)}</h3><span class="tag">${esc(b.tempo || '')}${b.periodo ? ' · ' + esc(b.periodo) : ''}</span></div>
       <div class="part">
         <div class="part-title">📝 Roteiro ${statusPill(b, 'roteiro')}</div>
         <div class="roteiro">${roteiroHtml(b.roteiro)}</div>
@@ -263,6 +264,7 @@
         <div class="part-title">▶️ Vídeo do bloco ${b.videoUrl ? statusPill(b, 'video') : ''}</div>
         ${videoHtml}${b.videoUrl ? obsLine(b, 'video') + approvalBox(b, 'video') : ''}
       </div>
+      ${(b.links || []).length ? `<div class="part fontes"><div class="part-title">🔗 Onde foi publicado</div>${b.links.map((l) => `<p class="note">• ${l.url ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.titulo)}</a>` : esc(l.titulo)}</p>`).join('')}</div>` : ''}
       ${emPe(b, 'vertical', '📱 Em pé, com fundo desfocado', 'em-pe')}
       ${emPe(b, 'cheia', '📱 Em pé, tela cheia (Reels, Shorts, TikTok)', 'tela-cheia')}
     </div>`;
@@ -282,14 +284,18 @@
       <p class="sub">${esc(p.canal || '')} · ${esc(p.duracao || '')}</p>
       ${p.resumo ? `<p class="note">${esc(p.resumo)}</p>` : ''}
 
+      ${p.parou ? `<div class="card" style="border:2px solid var(--gold)"><div class="part-title">📍 ${esc(p.parou.titulo)}</div>${(p.parou.linhas || []).map((l) => `<p class="note" style="color:var(--text)">${esc(l)}</p>`).join('')}</div>` : ''}
+
       <div class="card">
-        <div class="budget-row"><span>💰 Orçamento</span><span>${money(gasto)} de ${money(teto)}</span></div>
-        <div class="bar"><i style="width:${pct}%;background:${barColor}"></i></div>
+        <div class="budget-row"><span>💰 ${teto ? 'Orçamento' : 'Gasto até agora'}</span><span>${teto ? `${money(gasto)} de ${money(teto)}` : `cerca de ${money(gasto)}`}</span></div>
+        ${teto ? `<div class="bar"><i style="width:${pct}%;background:${barColor}"></i></div>` : ''}
+        ${(p.gastos || []).length && !teto ? `<ul class="budget-items">${p.gastos.map((g) => `<li><span>${esc(g.item)}</span><b>${money(g.valor)}</b></li>`).join('')}</ul>` : ''}
+        ${p.tituloOrcamento ? `<div class="part-title" style="margin-top:18px">${esc(p.tituloOrcamento)}</div>` : ''}
         ${(p.orcamento || []).length ? `<ul class="budget-items">${p.orcamento.map((o) => `<li><span>${esc(o.item)}</span><b>${o.custo ? money(o.custo) : 'grátis'}</b></li>`).join('')}</ul>` : ''}
         <p class="note" style="margin-top:10px">Nada é gerado (e nada é gasto) sem a sua aprovação.</p>
       </div>
 
-      <h2>🪜 Etapas</h2>
+      <h2>🪜 ${esc(p.tituloEtapas || 'Etapas')}</h2>
       <div class="steps">${(p.etapas || []).map((e, i) => {
         const go = GO_TO_BLOCOS.includes(e.key) && e.status !== 'bloqueado';
         return `<div class="step ${e.status}${go ? ' go' : ''}"${go ? ' data-go="blocos" role="button" tabindex="0"' : ''}><span class="ico">${STEP_ICON[e.status] || '•'}</span><div><b>${i + 1}. ${esc(e.titulo)}</b><small>${STEP_TXT[e.status] || ''}${e.descricao ? ' · ' + esc(e.descricao) : ''}</small>${go ? '<span class="go-hint">Toque para abrir os blocos ⬇️</span>' : ''}</div></div>`;
@@ -307,7 +313,7 @@
         }).join('')}</div>
       </div>` : ''}
 
-      <h2 id="blocos">🎬 Blocos do vídeo</h2>
+      <h2 id="blocos">🎬 ${esc(p.tituloBlocos || 'Blocos do vídeo')}</h2>
       ${pendRoteiro ? `<div class="card" data-bloco="todos" data-alvo="roteiro"><p class="note">Leu tudo e está de acordo? Aprove o roteiro de todos os blocos de uma vez, ou aprove bloco por bloco lá embaixo.</p><button class="b b-all" data-act="aprovado">✅ Aprovar o roteiro inteiro</button></div>` : ''}
       ${(p.blocos || []).map(blocoHtml).join('')}
 
