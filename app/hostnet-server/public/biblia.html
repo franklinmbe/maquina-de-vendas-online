@@ -92,7 +92,10 @@ details .tiles{padding:4px 0 14px}
 
   <div id="pagina" hidden style="display:grid;gap:22px">
     <div><p class="muted" id="pg-onde"></p><h2 id="pg-titulo" tabindex="-1"></h2></div>
-    <section id="pg-leitura"><h2>🔊 A leitura</h2><div></div></section>
+    <section id="pg-leitura"><h2>🔊 A leitura</h2><div></div>
+      <div class="cp-grade" id="cp-leitura" style="margin-top:12px" hidden></div>
+      <p class="muted" id="cp-leitura-aviso" role="status"></p>
+    </section>
     <section id="pg-explica"><h2>💡 A explicação</h2><div></div></section>
     <section id="pg-deitado"><h2>🖥️ A explicação em tela deitada</h2><div></div></section>
     <section id="pg-partes" hidden><h2>📤 Compartilhar este capítulo</h2>
@@ -107,7 +110,7 @@ details .tiles{padding:4px 0 14px}
 <script>
 // Estudo da Bíblia (Franklin, 28/12/2026): livro digital em vídeo, aberto a todos.
 // Capítulos em /biblia/paginas.json, na ordem de leitura (1 item por capítulo):
-// { livro:"Marcos", capitulo:1, titulo:"...", trecho:"Marcos 1:1-45", leitura:"/biblia/x.mp3", deitado:"<id YouTube>", compartilhar:{mensagem, videos:[{nome,dica,arquivo}]}, explicacao:"/biblia/x.mp4" ou "<id YouTube>", capa:"/biblia/x.jpg",
+// { livro:"Marcos", capitulo:1, titulo:"...", trecho:"Marcos 1:1-45", leitura:"/biblia/x.mp3", deitado:"<id YouTube>", compartilhar:{mensagem, videos:[{nome,dica,arquivo}], leitura:{mensagem, arquivos:[{nome,dica,arquivo}]}}, explicacao:"/biblia/x.mp4" ou "<id YouTube>", capa:"/biblia/x.jpg",
 //   texto:[ {subtitulo:"..."}, {v:1, t:"..."}, {v:2, t:"..."} ] }
 (function () {
   var ANTIGO = 'Gênesis,Êxodo,Levítico,Números,Deuteronômio,Josué,Juízes,Rute,1 Samuel,2 Samuel,1 Reis,2 Reis,1 Crônicas,2 Crônicas,Esdras,Neemias,Ester,Jó,Salmos,Provérbios,Eclesiastes,Cantares,Isaías,Jeremias,Lamentações,Ezequiel,Daniel,Oseias,Joel,Amós,Obadias,Jonas,Miqueias,Naum,Habacuque,Sofonias,Ageu,Zacarias,Malaquias'.split(',');
@@ -163,35 +166,42 @@ details .tiles{padding:4px 0 14px}
   }
   // Compartilhar (Franklin, 28/12/2026): a mensagem vai antes e o vídeo depois. O celular só abre a
   // janela de compartilhar logo após um toque, por isso são 2 toques: 1º prepara o vídeo, 2º envia.
+  // Serve também para o áudio (Franklin, 29/12/2026): o Status do WhatsApp não aceita áudio, por isso a leitura tem um vídeo próprio.
   function compartilhar(p) {
-    var c = p.compartilhar; $('pg-partes').hidden = !c; $('cp-grade').replaceChildren(); $('cp-aviso').textContent = '';
+    var c = p.compartilhar, l = c && c.leitura;
+    $('pg-partes').hidden = !c; $('cp-leitura').hidden = !l;
+    ['cp-grade', 'cp-leitura'].forEach(function (i) { $(i).replaceChildren(); });
+    ['cp-aviso', 'cp-leitura-aviso'].forEach(function (i) { $(i).textContent = ''; });
     if (!c) return;
-    var msg = c.mensagem;
-    $('cp-msg').textContent = msg;
+    $('cp-msg').textContent = c.mensagem;
+    botoes(c.videos, c.mensagem, $('cp-grade'), $('cp-aviso'));
+    if (l) botoes(l.arquivos, l.mensagem, $('cp-leitura'), $('cp-leitura-aviso'));
+    var z = el('a', '', 'cp zap'); z.href = 'https://wa.me/?text=' + encodeURIComponent(c.mensagem); z.target = '_blank'; z.rel = 'noopener';
+    z.append(el('strong', '💬 Só a mensagem com o link'), el('span', 'Para o status ou uma conversa')); $('cp-grade').append(z);
+  }
+  function botoes(lista, msg, grade, aviso) {
     function copiar() { try { return navigator.clipboard.writeText(msg).catch(function () {}); } catch (e) { return Promise.resolve(); } }
-    c.videos.forEach(function (v) {
-      var b = el('button', '', 'cp'), t = el('strong', v.nome), s = el('span', v.dica), arq = null; b.type = 'button'; b.append(t, s);
-      function baixar() { var a = el('a'); a.href = v.arquivo; a.download = v.arquivo.split('/').pop(); a.click(); $('cp-aviso').textContent = 'Vídeo baixado e mensagem copiada. Poste no status e cole a mensagem na legenda.'; }
+    lista.forEach(function (v) {
+      var som = /\.mp3$/.test(v.arquivo), b = el('button', '', 'cp'), t = el('strong', v.nome), s = el('span', v.dica), arq = null; b.type = 'button'; b.append(t, s);
+      function baixar() { var a = el('a'); a.href = v.arquivo; a.download = v.arquivo.split('/').pop(); a.click(); aviso.textContent = som ? 'Áudio baixado e mensagem copiada. Anexe o áudio na conversa e cole a mensagem.' : 'Vídeo baixado e mensagem copiada. Poste no status e cole a mensagem na legenda.'; }
       b.onclick = function () {
         if (arq) {
           var d = { files: [arq], text: msg };
           copiar();
           if (navigator.canShare && navigator.canShare(d)) {
-            navigator.share(d).then(function () { $('cp-aviso').textContent = 'Pronto! Se a mensagem não aparecer, é só colar: ela já está copiada.'; })
+            navigator.share(d).then(function () { aviso.textContent = 'Pronto! Se a mensagem não aparecer, é só colar: ela já está copiada.'; })
               .catch(function (e) { if (e.name !== 'AbortError') baixar(); });
           } else baixar();
           return;
         }
-        b.disabled = true; s.textContent = 'Preparando o vídeo…';
+        b.disabled = true; s.textContent = som ? 'Preparando o áudio…' : 'Preparando o vídeo…';
         fetch(v.arquivo).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (x) {
-          arq = new File([x], v.arquivo.split('/').pop(), { type: 'video/mp4' });
+          arq = new File([x], v.arquivo.split('/').pop(), { type: som ? 'audio/mpeg' : 'video/mp4' });
           b.disabled = false; b.classList.add('pronto'); s.textContent = 'Pronto! Toque de novo para enviar';
         }).catch(function () { b.disabled = false; s.textContent = 'Sem internet? Toque para tentar de novo'; });
       };
-      $('cp-grade').append(b);
+      grade.append(b);
     });
-    var z = el('a', '', 'cp zap'); z.href = 'https://wa.me/?text=' + encodeURIComponent(msg); z.target = '_blank'; z.rel = 'noopener';
-    z.append(el('strong', '💬 Só a mensagem com o link'), el('span', 'Para o status ou uma conversa')); $('cp-grade').append(z);
   }
   function mostrar(qual) { ['capa', 'livro', 'pagina'].forEach(function (v) { $(v).hidden = v !== qual; }); window.scrollTo(0, 0); }
   function capa() {
