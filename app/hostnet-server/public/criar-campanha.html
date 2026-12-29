@@ -384,8 +384,8 @@ details .in{display:grid;gap:12px}
   }
   function precisa() {
     if (!INFO.liberadas.includes(st.rede)) return { titulo: `${NOME_REDE[st.rede]} não está no seu plano`, texto: 'Fale com a administração para liberar.' };
-    if (st.rede === 'meta' && !INFO.metaConectado) return { titulo: 'Primeiro, conecte seu Facebook e Instagram', texto: 'Na tela inicial, toque em "Conecte aqui as suas redes sociais".' };
-    if (st.rede === 'google' && !INFO.googleConectado) return { titulo: 'Primeiro, conecte o Google Ads', texto: 'Na tela inicial: "Conecte aqui as suas redes sociais" → Google Ads → Conectar.' };
+    if (st.rede === 'meta' && !INFO.metaConectado) return { titulo: 'Primeiro, conecte seu Facebook e Instagram', texto: 'Na tela inicial, abra a Área administrativa e toque em "Conecte aqui as suas redes sociais".' };
+    if (st.rede === 'google' && !INFO.googleConectado) return { titulo: 'Primeiro, conecte o Google Ads', texto: 'Na tela inicial: Área administrativa → "Conecte aqui as suas redes sociais" → Google Ads → Conectar.' };
     return null;
   }
 

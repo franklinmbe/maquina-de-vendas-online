@@ -147,7 +147,7 @@
       const data = await r.json();
       if (!r.ok) throw new Error(data.error || 'Falha ao consultar o TikTok');
       const acc = (data.accounts || [])[0];
-      if (!acc) { $('creator-name').textContent = 'Nenhuma conta do TikTok conectada'; $('creator-sub').textContent = 'Conecte em "Conecte aqui as suas redes sociais" > TikTok > CONECTAR.'; return; }
+      if (!acc) { $('creator-name').textContent = 'Nenhuma conta do TikTok conectada'; $('creator-sub').textContent = 'Abra a Área administrativa e toque em "Conecte aqui as suas redes sociais" > TikTok > CONECTAR.'; return; }
       if (acc.error) throw new Error(acc.error);
       creator = acc;
       $('creator-name').textContent = acc.creator_nickname || acc.displayName || 'TikTok';

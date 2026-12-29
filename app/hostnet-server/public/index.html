@@ -232,7 +232,7 @@
   .social-networks-row.as-list .social-item { min-width: 0; box-sizing: border-box; }
   .social-status, .social-networks-row.as-list .social-label { overflow-wrap: anywhere; }
   .social-networks-row.as-list .social-connect { width: auto; margin: 0; }
-  .area-redes { margin-bottom: 18px; }
+  .area-redes { margin-bottom: 0; }
   .area-group.area-redes .area-title { color: #FFC9E4; }
   .area-redes .social-networks-row.as-list { margin-top: 12px; }
   .social-networks-row.as-list .social-item {
@@ -621,6 +621,9 @@
   .area-tiles.hide { display: none; }
   .area-group { margin-top: 14px; }
   .area-group + .area-group { border-top: 1px solid var(--border); padding-top: 14px; }
+  /* celular: as 3 colunas nunca passam da tela, mesmo com palavra comprida ("Compartilhar") */
+  @media (max-width: 480px) { #area-admin-grid .tile-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } #area-admin-grid .tile-name { font-size: .72rem; letter-spacing: 0; } }
+  .area-group .area-redes + .area-user { border-top: none; padding-top: 0; }
   .area-title {
     list-style: none;
     cursor: pointer;
@@ -3010,98 +3013,11 @@
     <span class="contact-franklin-number">(21) 99905-9608</span>
   </button>
 
-  <!-- Fábrica de Conteúdo (Franklin, 29/12/2026): embaixo de "Personalizar meu aplicativo" e em cima das redes; o login move os dois juntos. -->
+  <!-- Fábrica de Conteúdo (Franklin, 29/12/2026): embaixo de "Personalizar meu aplicativo" (o login move o botão). -->
   <a class="fabrica-topo" id="fabrica-topo" href="/fabrica-de-conteudo.html">
     <span class="fb-ico" aria-hidden="true"><svg viewBox="0 0 120 100"><path d="M8 92V46l24 14V46l24 14V46l24 14V22h14v70z" fill="#33D6CB"/><path d="M80 22h14v70H80z" fill="#1FA79E"/><g fill="#0E1015"><rect x="16" y="70" width="12" height="10" rx="2"/><rect x="38" y="70" width="12" height="10" rx="2"/><rect x="60" y="70" width="12" height="10" rx="2"/></g><g class="fb-fumaca" fill="#fff"><circle cx="88" cy="13" r="5"/><circle cx="97" cy="8" r="4"/><circle cx="105" cy="5" r="3"/></g><path d="M4 94h112" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></span>
     <span class="fb-txt"><b class="fb-tit">Fábrica de Conteúdo</b><span class="fb-sub">A ideia do dia, vídeos, banners, histórias e postagem: tudo para criar e publicar.</span><span class="fb-estudios" aria-hidden="true"><i><svg class="post-ico" viewBox="0 0 40 36" aria-hidden="true"><rect x="9" y="2" width="22" height="33" rx="4" fill="#1c1f24" stroke="#111" stroke-width="1.6"/><rect x="12" y="6" width="16" height="22" rx="1.5" fill="#22c1ee"/><path d="M14 24l4-5 3 3 2-2 3 4z" fill="#35d07f"/><path class="post-arrow" d="M20 20V9M15.5 13.5L20 9l4.5 4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i><i><svg class="cut-cam" viewBox="0 0 50 40" aria-hidden="true"><defs><linearGradient id="fb-cut-flash" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0.95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="fb-cut-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4049"/><stop offset="1" stop-color="#1c1f24"/></linearGradient></defs><rect x="2" y="3" width="34" height="33" rx="5" fill="url(#fb-cut-body)" stroke="#111" stroke-width="1.6"/><rect x="5" y="6" width="28" height="16" rx="3" fill="#0f1114" stroke="#4a5059" stroke-width="0.8"/><circle cx="12" cy="14" r="6.2" fill="#3a3f47" stroke="#111" stroke-width="1.3"/><circle cx="12" cy="14" r="1.8" fill="#d6dbe2"/><g fill="#d6dbe2"><circle cx="12" cy="10.2" r="1.15"/><circle cx="8.7" cy="15.9" r="1.15"/><circle cx="15.3" cy="15.9" r="1.15"/><animateTransform attributeName="transform" type="rotate" from="0 12 14" to="360 12 14" dur="2s" repeatCount="indefinite"/></g><circle cx="26" cy="14" r="6.2" fill="#3a3f47" stroke="#111" stroke-width="1.3"/><circle cx="26" cy="14" r="1.8" fill="#d6dbe2"/><g fill="#d6dbe2"><circle cx="26" cy="10.2" r="1.15"/><circle cx="22.7" cy="15.9" r="1.15"/><circle cx="29.3" cy="15.9" r="1.15"/><animateTransform attributeName="transform" type="rotate" from="0 26 14" to="360 26 14" dur="2s" repeatCount="indefinite"/></g><path d="M12 20.2 C 16 22 22 22 26 20.2" fill="none" stroke="#8b929c" stroke-width="1.2"/><rect x="5" y="25" width="16" height="2.6" rx="1.3" fill="#4b515b"/><circle cx="29" cy="27" r="2" fill="#ff3b30"><animate attributeName="opacity" values="1;0.25;1" dur="1.2s" repeatCount="indefinite"/></circle><rect x="22" y="31.5" width="12" height="3" rx="1.2" fill="#08090b"/><path d="M36 13 L47 8 V31 L36 26 Z" fill="#a7aeb8" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><path d="M39 14.5 L44.5 12" stroke="#eef1f5" stroke-width="1.3" stroke-linecap="round"/><path d="M47 9 L74 1 V38 L47 30 Z" fill="url(#fb-cut-flash)" opacity="0"><animate attributeName="opacity" values="0;0;0.95;0;0" keyTimes="0;0.84;0.88;0.95;1" dur="3.6s" repeatCount="indefinite"/></path><circle cx="47.5" cy="19.5" r="3.6" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;0;0.95;0;0" keyTimes="0;0.84;0.88;0.95;1" dur="3.6s" repeatCount="indefinite"/></circle></svg></i><i><svg class="img-ico" viewBox="0 0 40 36" aria-hidden="true"><rect x="3" y="5" width="30" height="26" rx="3" fill="#1c1f24" stroke="#111" stroke-width="1.6"/><circle cx="12" cy="13" r="3.2" fill="#ffd60a"/><path d="M5 29l9-9 6 6 4-4 7 7z" fill="#35d07f"/><path class="img-spark" d="M33 2l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#ff4fa3"/></svg></i><i><svg class="cine-clap" viewBox="0 0 40 36" aria-hidden="true"><rect x="3" y="13" width="34" height="21" rx="2.5" fill="#1c1f24" stroke="#111" stroke-width="1.6"/><path d="M3 13h34v6H3z" fill="#fff" stroke="#111" stroke-width="1.4"/><path d="M8 13l4 6M16 13l4 6M24 13l4 6M32 13l4 6" stroke="#111" stroke-width="2.4"/><path d="M7 25h14M7 29h10" stroke="#8b929c" stroke-width="1.4" stroke-linecap="round"/><g class="cine-arm"><path d="M3 7h34v5.5H3z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 7l4 5.5M16 7l4 5.5M24 7l4 5.5M32 7l4 5.5" stroke="#111" stroke-width="2.4"/></g><circle cx="3.5" cy="12" r="1.6" fill="#ff3b30"/></svg></i></span></span>
   </a>
-  <!-- Redes (Franklin, 2026-10-16): título de área igual aos de baixo (sem
-       piscar); ao tocar abre a lista. Conectar sem login pede o plano. -->
-  <details class="area-group area-redes" id="social-area">
-  <summary class="area-title pill pill-branco pill-verde"><span class="pill-dot"></span><span class="pill-svg redes-rot" aria-hidden="true"><span class="rr rr-ig on"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="17.3" cy="6.7" r="1.3" fill="#fff"/></svg></span><span class="rr rr-fb"><svg viewBox="0 0 24 24"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.5V14h2.7v8z" fill="#fff"/></svg></span><span class="rr rr-yt"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="#fff"/><path d="M10 8.8v6.4l5.6-3.2z" fill="#ff0000"/></svg></span><span class="rr rr-tt"><svg viewBox="0 0 24 24"><g transform="translate(-.7 -.6)"><path d="M12.6 3h3c.3 2.2 1.8 3.8 4 4v3c-1.5 0-2.8-.5-4-1.3v6.6a5.3 5.3 0 1 1-5.3-5.3h.5v3.1h-.5a2.2 2.2 0 1 0 2.3 2.2z" fill="#25f4ee"/></g><g transform="translate(.7 .6)"><path d="M12.6 3h3c.3 2.2 1.8 3.8 4 4v3c-1.5 0-2.8-.5-4-1.3v6.6a5.3 5.3 0 1 1-5.3-5.3h.5v3.1h-.5a2.2 2.2 0 1 0 2.3 2.2z" fill="#fe2c55"/></g><path d="M12.6 3h3c.3 2.2 1.8 3.8 4 4v3c-1.5 0-2.8-.5-4-1.3v6.6a5.3 5.3 0 1 1-5.3-5.3h.5v3.1h-.5a2.2 2.2 0 1 0 2.3 2.2z" fill="#fff"/></svg></span><span class="rr rr-wa"><svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5z" fill="#fff"/><path d="M9 7.5c-.3 0-.7.1-1 .5-.3.4-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.3 5.2 4.5 2.6 1 3.1.8 3.7.7.6-.1 1.8-.7 2-1.5.3-.7.3-1.3.2-1.5l-.6-.4-2-1c-.3-.1-.5-.1-.7.2l-.9 1.1c-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6.3-.5c.1-.2 0-.4 0-.5l-.9-2.2c-.2-.5-.5-.5-.6-.5z" fill="#25d366"/></svg></span><span class="rr rr-in"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="3.4" height="11" fill="#fff"/><circle cx="5.7" cy="5.6" r="2" fill="#fff"/><path d="M10 9h3.2v1.6c.5-.9 1.7-1.9 3.6-1.9 3.4 0 4 2.2 4 5.1V20h-3.4v-5.4c0-1.3 0-2.9-1.8-2.9s-2.1 1.4-2.1 2.8V20H10z" fill="#fff"/></svg></span><span class="rr rr-tg"><svg viewBox="0 0 24 24"><path d="M3 11.4l16.6-6.5c.8-.3 1.5.2 1.2 1.4l-2.8 13.3c-.2.9-.8 1.2-1.6.7l-4.3-3.2-2.1 2c-.2.2-.4.4-.9.4l.3-4.4 8-7.2c.3-.3-.1-.5-.5-.2l-9.9 6.2-4.2-1.3c-.9-.3-.9-.9.2-1.2z" fill="#fff"/></svg></span></span><span class="pill-txt"><b>Conecte aqui as suas redes sociais</b><small>Facebook, Instagram, TikTok e mais</small></span></summary>
-  <div class="social-networks-row">
-    <div class="social-item" data-platform="meta">
-      <div class="social-icon" style="background:#0866FF;"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></div>
-      <span class="social-label">Facebook</span>
-    </div>
-    <div class="social-item" data-platform="meta">
-      <div class="social-icon" style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></div>
-      <span class="social-label">Instagram</span>
-    </div>
-    <div class="social-item">
-      <div class="social-icon" style="background:#0A66C2;"><svg viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M100.3 448l-92.9 0 0-299.1 92.9 0 0 299.1zM53.8 108.1C24.1 108.1 0 83.5 0 53.8 0 39.5 5.7 25.9 15.8 15.8s23.8-15.8 38-15.8 27.9 5.7 38 15.8 15.8 23.8 15.8 38c0 29.7-24.1 54.3-53.8 54.3zM447.9 448l-92.7 0 0-145.6c0-34.7-.7-79.2-48.3-79.2-48.3 0-55.7 37.7-55.7 76.7l0 148.1-92.8 0 0-299.1 89.1 0 0 40.8 1.3 0c12.4-23.5 42.7-48.3 87.9-48.3 94 0 111.3 61.9 111.3 142.3l0 164.3-.1 0z"/></svg></div>
-      <span class="social-label">LinkedIn</span>
-    </div>
-    <div class="social-item" data-platform="tiktok">
-      <div class="social-icon" style="background:#000;"><svg viewBox="0 0 256 290" xmlns="http://www.w3.org/2000/svg"><path fill="#ff004f" d="M189.72 104.421c18.678 13.345 41.56 21.197 66.273 21.197v-47.53a67 67 0 0 1-13.918-1.456v37.413c-24.711 0-47.59-7.851-66.272-21.195v96.996c0 48.523-39.356 87.855-87.9 87.855c-18.113 0-34.949-5.473-48.934-14.86c15.962 16.313 38.222 26.432 62.848 26.432c48.548 0 87.905-39.332 87.905-87.857v-96.995zm17.17-47.952c-9.546-10.423-15.814-23.893-17.17-38.785v-6.113h-13.189c3.32 18.927 14.644 35.097 30.358 44.898M69.673 225.607a40 40 0 0 1-8.203-24.33c0-22.192 18.001-40.186 40.21-40.186a40.3 40.3 0 0 1 12.197 1.883v-48.593c-4.61-.631-9.262-.9-13.912-.801v37.822a40.3 40.3 0 0 0-12.203-1.882c-22.208 0-40.208 17.992-40.208 40.187c0 15.694 8.997 29.281 22.119 35.9"/><path fill="#fff" d="M175.803 92.849c18.683 13.344 41.56 21.195 66.272 21.195V76.631c-13.794-2.937-26.005-10.141-35.186-20.162c-15.715-9.802-27.038-25.972-30.358-44.898h-34.643v189.843c-.079 22.132-18.049 40.052-40.21 40.052c-13.058 0-24.66-6.221-32.007-15.86c-13.12-6.618-22.118-20.206-22.118-35.898c0-22.193 18-40.187 40.208-40.187c4.255 0 8.356.662 12.203 1.882v-37.822c-47.692.985-86.047 39.933-86.047 87.834c0 23.912 9.551 45.589 25.053 61.428c13.985 9.385 30.82 14.86 48.934 14.86c48.545 0 87.9-39.335 87.9-87.857z"/><path fill="#00f2ea" d="M242.075 76.63V66.516a66.3 66.3 0 0 1-35.186-10.047a66.47 66.47 0 0 0 35.186 20.163M176.53 11.57a68 68 0 0 1-.728-5.457V0h-47.834v189.845c-.076 22.13-18.046 40.05-40.208 40.05a40.06 40.06 0 0 1-18.09-4.287c7.347 9.637 18.949 15.857 32.007 15.857c22.16 0 40.132-17.918 40.21-40.05V11.571zM99.966 113.58v-10.769a89 89 0 0 0-12.061-.818C39.355 101.993 0 141.327 0 189.845c0 30.419 15.467 57.227 38.971 72.996c-15.502-15.838-25.053-37.516-25.053-61.427c0-47.9 38.354-86.848 86.048-87.833"/></svg></div>
-      <span class="social-label">TikTok</span>
-    </div>
-    <div class="social-item" data-platform="youtube">
-      <div class="social-icon" style="background:#FF0000;"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></div>
-      <span class="social-label">YouTube</span>
-    </div>
-    <div class="social-item">
-      <div class="social-icon" style="background:#000;"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></div>
-      <span class="social-label">X</span>
-    </div>
-    <div class="social-item" data-platform="telegram">
-      <div class="social-icon" style="background:#26A5E4;"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></div>
-      <span class="social-label">Telegram</span>
-    </div>
-    <div class="social-item" data-platform="wordpress">
-      <div class="social-icon" style="background:#21759B;"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M21.469 6.825c.84 1.537 1.318 3.3 1.318 5.175 0 3.979-2.156 7.456-5.363 9.325l3.295-9.527c.615-1.54.82-2.771.82-3.864 0-.405-.026-.78-.07-1.11m-7.981.105c.647-.03 1.232-.105 1.232-.105.582-.075.514-.93-.067-.899 0 0-1.755.135-2.88.135-1.064 0-2.85-.15-2.85-.15-.585-.03-.661.855-.075.885 0 0 .54.061 1.125.09l1.68 4.605-2.37 7.08L5.354 6.9c.649-.03 1.234-.1 1.234-.1.585-.075.516-.93-.065-.896 0 0-1.746.138-2.874.138-.2 0-.438-.008-.69-.015C4.911 3.15 8.235 1.215 12 1.215c2.809 0 5.365 1.072 7.286 2.833-.046-.003-.091-.009-.141-.009-1.06 0-1.812.923-1.812 1.914 0 .89.513 1.643 1.06 2.531.411.72.89 1.643.89 2.977 0 .915-.354 1.994-.821 3.479l-1.075 3.585-3.9-11.61.001.014zM12 22.784c-1.059 0-2.081-.153-3.048-.437l3.237-9.406 3.315 9.087c.024.053.05.101.078.149-1.12.393-2.325.609-3.582.609M1.211 12c0-1.564.336-3.05.935-4.39L7.29 21.709C3.694 19.96 1.212 16.271 1.211 12M12 0C5.385 0 0 5.385 0 12s5.385 12 12 12 12-5.385 12-12S18.615 0 12 0"/></svg></div>
-      <span class="social-label">WordPress</span>
-    </div>
-    <div class="social-item">
-      <div class="social-icon" style="background:none;"><svg viewBox="0 0 100 100" style="width:44px;height:44px;" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="gmbBg" x1="0" y1="0" x2="100" y2="100">
-            <stop offset="0%" stop-color="#FFDE1A"/>
-            <stop offset="100%" stop-color="#FFA400"/>
-          </linearGradient>
-          <clipPath id="gmbCircle"><circle cx="50" cy="50" r="50"/></clipPath>
-          <clipPath id="gmbAwning"><path d="M22,34 L50,20 L78,34 L78,41 A5.6,5.6 0 0 1 66.8,41 A5.6,5.6 0 0 1 55.6,41 A5.6,5.6 0 0 1 44.4,41 A5.6,5.6 0 0 1 33.2,41 A5.6,5.6 0 0 1 22,41 Z"/></clipPath>
-        </defs>
-        <circle cx="50" cy="50" r="50" fill="url(#gmbBg)"/>
-        <path d="M54,1 L99,46 L99,99 L46,99 Z" fill="#FFA400" opacity="0.55" clip-path="url(#gmbCircle)"/>
-        <g clip-path="url(#gmbAwning)">
-          <rect x="22" y="18" width="11.2" height="24" fill="#3F51B5"/>
-          <rect x="33.2" y="18" width="11.2" height="24" fill="#5C6BC0"/>
-          <rect x="44.4" y="18" width="11.2" height="24" fill="#3F51B5"/>
-          <rect x="55.6" y="18" width="11.2" height="24" fill="#5C6BC0"/>
-          <rect x="66.8" y="18" width="11.2" height="24" fill="#283593"/>
-        </g>
-        <rect x="27" y="41" width="46" height="34" rx="2" fill="#7986CB"/>
-        <path d="M73,41 L73,75 L58,75 Z" fill="#5C6BC0" opacity="0.6"/>
-        <rect x="49" y="52" width="21" height="21" rx="3" fill="#fff"/>
-        <g transform="translate(52.2,55.2) scale(0.58)" fill="#3F51B5"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></g>
-      </svg></div>
-      <span class="social-label">Google Meu Negócio</span>
-    </div>
-    <div class="social-item">
-      <div class="social-icon" style="background:#000;"><svg viewBox="0 0 256 284" xmlns="http://www.w3.org/2000/svg"><path fill="#f9ab00" d="M256.003 247.933a35.224 35.224 0 0 1-39.376 35.161c-18.044-2.67-31.266-18.371-30.826-36.606V36.845C185.365 18.591 198.62 2.881 216.687.24a35.22 35.22 0 0 1 39.316 35.16z"/><path fill="#e37400" d="M35.101 213.193c19.386 0 35.101 15.716 35.101 35.101c0 19.386-15.715 35.101-35.101 35.101S0 267.68 0 248.295s15.715-35.102 35.101-35.102m92.358-106.387c-19.477 1.068-34.59 17.406-34.137 36.908v94.285c0 25.588 11.259 41.122 27.755 44.433a35.16 35.16 0 0 0 42.146-34.56V142.089a35.22 35.22 0 0 0-35.764-35.282"/></svg></div>
-      <span class="social-label">Google Analytics</span>
-    </div>
-    <div style="flex-basis:100%;height:0;"></div>
-    <div class="social-item">
-      <div class="social-icon" style="background:#fff;"><svg viewBox="0 0 256 230" xmlns="http://www.w3.org/2000/svg"><path fill="#fbbc04" d="M5.888 166.405L90.88 20.9c10.796 6.356 65.236 36.484 74.028 42.214L79.916 208.627c-9.295 12.28-85.804-23.587-74.028-42.23z"/><path fill="#4285f4" d="M250.084 166.402L165.092 20.906C153.21 1.132 127.62-6.054 106.601 5.625S79.182 42.462 91.064 63.119l84.992 145.514c11.882 19.765 37.473 26.95 58.492 15.272c20.1-11.68 27.418-37.73 15.536-57.486z"/><ellipse cx="42.664" cy="187.924" fill="#34a853" rx="42.664" ry="41.604"/></svg></div>
-      <span class="social-label">Google Ads</span>
-    </div>
-    <div class="social-item">
-      <div class="social-icon" style="background:#004182;"><svg viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M100.3 448l-92.9 0 0-299.1 92.9 0 0 299.1zM53.8 108.1C24.1 108.1 0 83.5 0 53.8 0 39.5 5.7 25.9 15.8 15.8s23.8-15.8 38-15.8 27.9 5.7 38 15.8 15.8 23.8 15.8 38c0 29.7-24.1 54.3-53.8 54.3zM447.9 448l-92.7 0 0-145.6c0-34.7-.7-79.2-48.3-79.2-48.3 0-55.7 37.7-55.7 76.7l0 148.1-92.8 0 0-299.1 89.1 0 0 40.8 1.3 0c12.4-23.5 42.7-48.3 87.9-48.3 94 0 111.3 61.9 111.3 142.3l0 164.3-.1 0z"/></svg></div>
-      <span class="social-label">LinkedIn Ads</span>
-    </div>
-    <div class="social-item">
-      <div class="social-icon" style="background:#555;"><svg viewBox="0 0 256 290" xmlns="http://www.w3.org/2000/svg"><path fill="#ff004f" d="M189.72 104.421c18.678 13.345 41.56 21.197 66.273 21.197v-47.53a67 67 0 0 1-13.918-1.456v37.413c-24.711 0-47.59-7.851-66.272-21.195v96.996c0 48.523-39.356 87.855-87.9 87.855c-18.113 0-34.949-5.473-48.934-14.86c15.962 16.313 38.222 26.432 62.848 26.432c48.548 0 87.905-39.332 87.905-87.857v-96.995zm17.17-47.952c-9.546-10.423-15.814-23.893-17.17-38.785v-6.113h-13.189c3.32 18.927 14.644 35.097 30.358 44.898M69.673 225.607a40 40 0 0 1-8.203-24.33c0-22.192 18.001-40.186 40.21-40.186a40.3 40.3 0 0 1 12.197 1.883v-48.593c-4.61-.631-9.262-.9-13.912-.801v37.822a40.3 40.3 0 0 0-12.203-1.882c-22.208 0-40.208 17.992-40.208 40.187c0 15.694 8.997 29.281 22.119 35.9"/><path fill="#fff" d="M175.803 92.849c18.683 13.344 41.56 21.195 66.272 21.195V76.631c-13.794-2.937-26.005-10.141-35.186-20.162c-15.715-9.802-27.038-25.972-30.358-44.898h-34.643v189.843c-.079 22.132-18.049 40.052-40.21 40.052c-13.058 0-24.66-6.221-32.007-15.86c-13.12-6.618-22.118-20.206-22.118-35.898c0-22.193 18-40.187 40.208-40.187c4.255 0 8.356.662 12.203 1.882v-37.822c-47.692.985-86.047 39.933-86.047 87.834c0 23.912 9.551 45.589 25.053 61.428c13.985 9.385 30.82 14.86 48.934 14.86c48.545 0 87.9-39.335 87.9-87.857z"/><path fill="#00f2ea" d="M242.075 76.63V66.516a66.3 66.3 0 0 1-35.186-10.047a66.47 66.47 0 0 0 35.186 20.163M176.53 11.57a68 68 0 0 1-.728-5.457V0h-47.834v189.845c-.076 22.13-18.046 40.05-40.208 40.05a40.06 40.06 0 0 1-18.09-4.287c7.347 9.637 18.949 15.857 32.007 15.857c22.16 0 40.132-17.918 40.21-40.05V11.571zM99.966 113.58v-10.769a89 89 0 0 0-12.061-.818C39.355 101.993 0 141.327 0 189.845c0 30.419 15.467 57.227 38.971 72.996c-15.502-15.838-25.053-37.516-25.053-61.427c0-47.9 38.354-86.848 86.048-87.833"/></svg></div>
-      <span class="social-label">TikTok Ads</span>
-    </div>
-    <div class="social-item">
-      <div class="social-icon" style="background:#0467DF;"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M6.915 4.03c-1.968 0-3.683 1.28-4.871 3.113C.704 9.208 0 11.883 0 14.449c0 .706.07 1.369.21 1.973a6.624 6.624 0 0 0 .265.86 5.297 5.297 0 0 0 .371.761c.696 1.159 1.818 1.927 3.593 1.927 1.497 0 2.633-.671 3.965-2.444.76-1.012 1.144-1.626 2.663-4.32l.756-1.339.186-.325c.061.1.121.196.183.3l2.152 3.595c.724 1.21 1.665 2.556 2.47 3.314 1.046.987 1.992 1.22 3.06 1.22 1.075 0 1.876-.355 2.455-.843a3.743 3.743 0 0 0 .81-.973c.542-.939.861-2.127.861-3.745 0-2.72-.681-5.357-2.084-7.45-1.282-1.912-2.957-2.93-4.716-2.93-1.047 0-2.088.467-3.053 1.308-.652.57-1.257 1.29-1.82 2.05-.69-.875-1.335-1.547-1.958-2.056-1.182-.966-2.315-1.303-3.454-1.303zm10.16 2.053c1.147 0 2.188.758 2.992 1.999 1.132 1.748 1.647 4.195 1.647 6.4 0 1.548-.368 2.9-1.839 2.9-.58 0-1.027-.23-1.664-1.004-.496-.601-1.343-1.878-2.832-4.358l-.617-1.028a44.908 44.908 0 0 0-1.255-1.98c.07-.109.141-.224.211-.327 1.12-1.667 2.118-2.602 3.358-2.602zm-10.201.553c1.265 0 2.058.791 2.675 1.446.307.327.737.871 1.234 1.579l-1.02 1.566c-.757 1.163-1.882 3.017-2.837 4.338-1.191 1.649-1.81 1.817-2.486 1.817-.524 0-1.038-.237-1.383-.794-.263-.426-.464-1.13-.464-2.046 0-2.221.63-4.535 1.66-6.088.454-.687.964-1.226 1.533-1.533a2.264 2.264 0 0 1 1.088-.285z"/></svg></div>
-      <span class="social-label">Meta Ads</span>
-    </div>
-  </div>
-  </details>
-
   <div class="tabs">
     <button type="button" class="tab-btn active" id="tab-login-btn">Entrar</button>
     <button type="button" class="tab-btn" id="tab-signup-btn">Cadastrar</button>
@@ -3240,6 +3156,95 @@
            todo mundo; Área administrativa muda conforme quem entrou (admin vê
            a gestão da Máquina de Vendas; o empresário vê os relatórios dele). -->
       <div id="area-tiles" class="area-tiles hide">
+        <details class="area-group">
+          <summary class="area-title pill pill-branco pill-verde"><span class="pill-dot"></span><span class="pill-svg"><svg class="adm-ico" viewBox="0 0 40 36" aria-hidden="true"><rect x="3" y="3" width="34" height="30" rx="4" fill="#1c1f24" stroke="#111" stroke-width="1.6"/><rect class="b1" x="9" y="18" width="5" height="10" rx="1" fill="#35d07f"/><rect class="b2" x="17.5" y="12" width="5" height="16" rx="1" fill="#22c1ee"/><rect class="b3" x="26" y="8" width="5" height="20" rx="1" fill="#ff9f43"/></svg></span><span class="pill-txt"><b id="area-admin-title">Área administrativa</b><small>redes sociais, painel, anúncios, loja e muito mais</small></span></summary>
+          <!-- Ferramentas (Franklin, 29/12/2026): Conecte aqui as suas redes sociais e Área do usuário moram aqui, em cima dos
+               outros grupos, para diminuir os botões da tela inicial. Fora do grid, que é refeito a cada login. -->
+          <p class="tile-section-title">🧰 Ferramentas</p>
+  <details class="area-group area-redes" id="social-area">
+  <summary class="area-title pill pill-branco pill-verde"><span class="pill-dot"></span><span class="pill-svg redes-rot" aria-hidden="true"><span class="rr rr-ig on"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="17.3" cy="6.7" r="1.3" fill="#fff"/></svg></span><span class="rr rr-fb"><svg viewBox="0 0 24 24"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.5V14h2.7v8z" fill="#fff"/></svg></span><span class="rr rr-yt"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="#fff"/><path d="M10 8.8v6.4l5.6-3.2z" fill="#ff0000"/></svg></span><span class="rr rr-tt"><svg viewBox="0 0 24 24"><g transform="translate(-.7 -.6)"><path d="M12.6 3h3c.3 2.2 1.8 3.8 4 4v3c-1.5 0-2.8-.5-4-1.3v6.6a5.3 5.3 0 1 1-5.3-5.3h.5v3.1h-.5a2.2 2.2 0 1 0 2.3 2.2z" fill="#25f4ee"/></g><g transform="translate(.7 .6)"><path d="M12.6 3h3c.3 2.2 1.8 3.8 4 4v3c-1.5 0-2.8-.5-4-1.3v6.6a5.3 5.3 0 1 1-5.3-5.3h.5v3.1h-.5a2.2 2.2 0 1 0 2.3 2.2z" fill="#fe2c55"/></g><path d="M12.6 3h3c.3 2.2 1.8 3.8 4 4v3c-1.5 0-2.8-.5-4-1.3v6.6a5.3 5.3 0 1 1-5.3-5.3h.5v3.1h-.5a2.2 2.2 0 1 0 2.3 2.2z" fill="#fff"/></svg></span><span class="rr rr-wa"><svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5z" fill="#fff"/><path d="M9 7.5c-.3 0-.7.1-1 .5-.3.4-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.3 5.2 4.5 2.6 1 3.1.8 3.7.7.6-.1 1.8-.7 2-1.5.3-.7.3-1.3.2-1.5l-.6-.4-2-1c-.3-.1-.5-.1-.7.2l-.9 1.1c-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6.3-.5c.1-.2 0-.4 0-.5l-.9-2.2c-.2-.5-.5-.5-.6-.5z" fill="#25d366"/></svg></span><span class="rr rr-in"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="3.4" height="11" fill="#fff"/><circle cx="5.7" cy="5.6" r="2" fill="#fff"/><path d="M10 9h3.2v1.6c.5-.9 1.7-1.9 3.6-1.9 3.4 0 4 2.2 4 5.1V20h-3.4v-5.4c0-1.3 0-2.9-1.8-2.9s-2.1 1.4-2.1 2.8V20H10z" fill="#fff"/></svg></span><span class="rr rr-tg"><svg viewBox="0 0 24 24"><path d="M3 11.4l16.6-6.5c.8-.3 1.5.2 1.2 1.4l-2.8 13.3c-.2.9-.8 1.2-1.6.7l-4.3-3.2-2.1 2c-.2.2-.4.4-.9.4l.3-4.4 8-7.2c.3-.3-.1-.5-.5-.2l-9.9 6.2-4.2-1.3c-.9-.3-.9-.9.2-1.2z" fill="#fff"/></svg></span></span><span class="pill-txt"><b>Conecte aqui as suas redes sociais</b><small>Facebook, Instagram, TikTok e mais</small></span></summary>
+  <div class="social-networks-row">
+    <div class="social-item" data-platform="meta">
+      <div class="social-icon" style="background:#0866FF;"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></div>
+      <span class="social-label">Facebook</span>
+    </div>
+    <div class="social-item" data-platform="meta">
+      <div class="social-icon" style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></div>
+      <span class="social-label">Instagram</span>
+    </div>
+    <div class="social-item">
+      <div class="social-icon" style="background:#0A66C2;"><svg viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M100.3 448l-92.9 0 0-299.1 92.9 0 0 299.1zM53.8 108.1C24.1 108.1 0 83.5 0 53.8 0 39.5 5.7 25.9 15.8 15.8s23.8-15.8 38-15.8 27.9 5.7 38 15.8 15.8 23.8 15.8 38c0 29.7-24.1 54.3-53.8 54.3zM447.9 448l-92.7 0 0-145.6c0-34.7-.7-79.2-48.3-79.2-48.3 0-55.7 37.7-55.7 76.7l0 148.1-92.8 0 0-299.1 89.1 0 0 40.8 1.3 0c12.4-23.5 42.7-48.3 87.9-48.3 94 0 111.3 61.9 111.3 142.3l0 164.3-.1 0z"/></svg></div>
+      <span class="social-label">LinkedIn</span>
+    </div>
+    <div class="social-item" data-platform="tiktok">
+      <div class="social-icon" style="background:#000;"><svg viewBox="0 0 256 290" xmlns="http://www.w3.org/2000/svg"><path fill="#ff004f" d="M189.72 104.421c18.678 13.345 41.56 21.197 66.273 21.197v-47.53a67 67 0 0 1-13.918-1.456v37.413c-24.711 0-47.59-7.851-66.272-21.195v96.996c0 48.523-39.356 87.855-87.9 87.855c-18.113 0-34.949-5.473-48.934-14.86c15.962 16.313 38.222 26.432 62.848 26.432c48.548 0 87.905-39.332 87.905-87.857v-96.995zm17.17-47.952c-9.546-10.423-15.814-23.893-17.17-38.785v-6.113h-13.189c3.32 18.927 14.644 35.097 30.358 44.898M69.673 225.607a40 40 0 0 1-8.203-24.33c0-22.192 18.001-40.186 40.21-40.186a40.3 40.3 0 0 1 12.197 1.883v-48.593c-4.61-.631-9.262-.9-13.912-.801v37.822a40.3 40.3 0 0 0-12.203-1.882c-22.208 0-40.208 17.992-40.208 40.187c0 15.694 8.997 29.281 22.119 35.9"/><path fill="#fff" d="M175.803 92.849c18.683 13.344 41.56 21.195 66.272 21.195V76.631c-13.794-2.937-26.005-10.141-35.186-20.162c-15.715-9.802-27.038-25.972-30.358-44.898h-34.643v189.843c-.079 22.132-18.049 40.052-40.21 40.052c-13.058 0-24.66-6.221-32.007-15.86c-13.12-6.618-22.118-20.206-22.118-35.898c0-22.193 18-40.187 40.208-40.187c4.255 0 8.356.662 12.203 1.882v-37.822c-47.692.985-86.047 39.933-86.047 87.834c0 23.912 9.551 45.589 25.053 61.428c13.985 9.385 30.82 14.86 48.934 14.86c48.545 0 87.9-39.335 87.9-87.857z"/><path fill="#00f2ea" d="M242.075 76.63V66.516a66.3 66.3 0 0 1-35.186-10.047a66.47 66.47 0 0 0 35.186 20.163M176.53 11.57a68 68 0 0 1-.728-5.457V0h-47.834v189.845c-.076 22.13-18.046 40.05-40.208 40.05a40.06 40.06 0 0 1-18.09-4.287c7.347 9.637 18.949 15.857 32.007 15.857c22.16 0 40.132-17.918 40.21-40.05V11.571zM99.966 113.58v-10.769a89 89 0 0 0-12.061-.818C39.355 101.993 0 141.327 0 189.845c0 30.419 15.467 57.227 38.971 72.996c-15.502-15.838-25.053-37.516-25.053-61.427c0-47.9 38.354-86.848 86.048-87.833"/></svg></div>
+      <span class="social-label">TikTok</span>
+    </div>
+    <div class="social-item" data-platform="youtube">
+      <div class="social-icon" style="background:#FF0000;"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></div>
+      <span class="social-label">YouTube</span>
+    </div>
+    <div class="social-item">
+      <div class="social-icon" style="background:#000;"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></div>
+      <span class="social-label">X</span>
+    </div>
+    <div class="social-item" data-platform="telegram">
+      <div class="social-icon" style="background:#26A5E4;"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></div>
+      <span class="social-label">Telegram</span>
+    </div>
+    <div class="social-item" data-platform="wordpress">
+      <div class="social-icon" style="background:#21759B;"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M21.469 6.825c.84 1.537 1.318 3.3 1.318 5.175 0 3.979-2.156 7.456-5.363 9.325l3.295-9.527c.615-1.54.82-2.771.82-3.864 0-.405-.026-.78-.07-1.11m-7.981.105c.647-.03 1.232-.105 1.232-.105.582-.075.514-.93-.067-.899 0 0-1.755.135-2.88.135-1.064 0-2.85-.15-2.85-.15-.585-.03-.661.855-.075.885 0 0 .54.061 1.125.09l1.68 4.605-2.37 7.08L5.354 6.9c.649-.03 1.234-.1 1.234-.1.585-.075.516-.93-.065-.896 0 0-1.746.138-2.874.138-.2 0-.438-.008-.69-.015C4.911 3.15 8.235 1.215 12 1.215c2.809 0 5.365 1.072 7.286 2.833-.046-.003-.091-.009-.141-.009-1.06 0-1.812.923-1.812 1.914 0 .89.513 1.643 1.06 2.531.411.72.89 1.643.89 2.977 0 .915-.354 1.994-.821 3.479l-1.075 3.585-3.9-11.61.001.014zM12 22.784c-1.059 0-2.081-.153-3.048-.437l3.237-9.406 3.315 9.087c.024.053.05.101.078.149-1.12.393-2.325.609-3.582.609M1.211 12c0-1.564.336-3.05.935-4.39L7.29 21.709C3.694 19.96 1.212 16.271 1.211 12M12 0C5.385 0 0 5.385 0 12s5.385 12 12 12 12-5.385 12-12S18.615 0 12 0"/></svg></div>
+      <span class="social-label">WordPress</span>
+    </div>
+    <div class="social-item">
+      <div class="social-icon" style="background:none;"><svg viewBox="0 0 100 100" style="width:44px;height:44px;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gmbBg" x1="0" y1="0" x2="100" y2="100">
+            <stop offset="0%" stop-color="#FFDE1A"/>
+            <stop offset="100%" stop-color="#FFA400"/>
+          </linearGradient>
+          <clipPath id="gmbCircle"><circle cx="50" cy="50" r="50"/></clipPath>
+          <clipPath id="gmbAwning"><path d="M22,34 L50,20 L78,34 L78,41 A5.6,5.6 0 0 1 66.8,41 A5.6,5.6 0 0 1 55.6,41 A5.6,5.6 0 0 1 44.4,41 A5.6,5.6 0 0 1 33.2,41 A5.6,5.6 0 0 1 22,41 Z"/></clipPath>
+        </defs>
+        <circle cx="50" cy="50" r="50" fill="url(#gmbBg)"/>
+        <path d="M54,1 L99,46 L99,99 L46,99 Z" fill="#FFA400" opacity="0.55" clip-path="url(#gmbCircle)"/>
+        <g clip-path="url(#gmbAwning)">
+          <rect x="22" y="18" width="11.2" height="24" fill="#3F51B5"/>
+          <rect x="33.2" y="18" width="11.2" height="24" fill="#5C6BC0"/>
+          <rect x="44.4" y="18" width="11.2" height="24" fill="#3F51B5"/>
+          <rect x="55.6" y="18" width="11.2" height="24" fill="#5C6BC0"/>
+          <rect x="66.8" y="18" width="11.2" height="24" fill="#283593"/>
+        </g>
+        <rect x="27" y="41" width="46" height="34" rx="2" fill="#7986CB"/>
+        <path d="M73,41 L73,75 L58,75 Z" fill="#5C6BC0" opacity="0.6"/>
+        <rect x="49" y="52" width="21" height="21" rx="3" fill="#fff"/>
+        <g transform="translate(52.2,55.2) scale(0.58)" fill="#3F51B5"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></g>
+      </svg></div>
+      <span class="social-label">Google Meu Negócio</span>
+    </div>
+    <div class="social-item">
+      <div class="social-icon" style="background:#000;"><svg viewBox="0 0 256 284" xmlns="http://www.w3.org/2000/svg"><path fill="#f9ab00" d="M256.003 247.933a35.224 35.224 0 0 1-39.376 35.161c-18.044-2.67-31.266-18.371-30.826-36.606V36.845C185.365 18.591 198.62 2.881 216.687.24a35.22 35.22 0 0 1 39.316 35.16z"/><path fill="#e37400" d="M35.101 213.193c19.386 0 35.101 15.716 35.101 35.101c0 19.386-15.715 35.101-35.101 35.101S0 267.68 0 248.295s15.715-35.102 35.101-35.102m92.358-106.387c-19.477 1.068-34.59 17.406-34.137 36.908v94.285c0 25.588 11.259 41.122 27.755 44.433a35.16 35.16 0 0 0 42.146-34.56V142.089a35.22 35.22 0 0 0-35.764-35.282"/></svg></div>
+      <span class="social-label">Google Analytics</span>
+    </div>
+    <div style="flex-basis:100%;height:0;"></div>
+    <div class="social-item">
+      <div class="social-icon" style="background:#fff;"><svg viewBox="0 0 256 230" xmlns="http://www.w3.org/2000/svg"><path fill="#fbbc04" d="M5.888 166.405L90.88 20.9c10.796 6.356 65.236 36.484 74.028 42.214L79.916 208.627c-9.295 12.28-85.804-23.587-74.028-42.23z"/><path fill="#4285f4" d="M250.084 166.402L165.092 20.906C153.21 1.132 127.62-6.054 106.601 5.625S79.182 42.462 91.064 63.119l84.992 145.514c11.882 19.765 37.473 26.95 58.492 15.272c20.1-11.68 27.418-37.73 15.536-57.486z"/><ellipse cx="42.664" cy="187.924" fill="#34a853" rx="42.664" ry="41.604"/></svg></div>
+      <span class="social-label">Google Ads</span>
+    </div>
+    <div class="social-item">
+      <div class="social-icon" style="background:#004182;"><svg viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M100.3 448l-92.9 0 0-299.1 92.9 0 0 299.1zM53.8 108.1C24.1 108.1 0 83.5 0 53.8 0 39.5 5.7 25.9 15.8 15.8s23.8-15.8 38-15.8 27.9 5.7 38 15.8 15.8 23.8 15.8 38c0 29.7-24.1 54.3-53.8 54.3zM447.9 448l-92.7 0 0-145.6c0-34.7-.7-79.2-48.3-79.2-48.3 0-55.7 37.7-55.7 76.7l0 148.1-92.8 0 0-299.1 89.1 0 0 40.8 1.3 0c12.4-23.5 42.7-48.3 87.9-48.3 94 0 111.3 61.9 111.3 142.3l0 164.3-.1 0z"/></svg></div>
+      <span class="social-label">LinkedIn Ads</span>
+    </div>
+    <div class="social-item">
+      <div class="social-icon" style="background:#555;"><svg viewBox="0 0 256 290" xmlns="http://www.w3.org/2000/svg"><path fill="#ff004f" d="M189.72 104.421c18.678 13.345 41.56 21.197 66.273 21.197v-47.53a67 67 0 0 1-13.918-1.456v37.413c-24.711 0-47.59-7.851-66.272-21.195v96.996c0 48.523-39.356 87.855-87.9 87.855c-18.113 0-34.949-5.473-48.934-14.86c15.962 16.313 38.222 26.432 62.848 26.432c48.548 0 87.905-39.332 87.905-87.857v-96.995zm17.17-47.952c-9.546-10.423-15.814-23.893-17.17-38.785v-6.113h-13.189c3.32 18.927 14.644 35.097 30.358 44.898M69.673 225.607a40 40 0 0 1-8.203-24.33c0-22.192 18.001-40.186 40.21-40.186a40.3 40.3 0 0 1 12.197 1.883v-48.593c-4.61-.631-9.262-.9-13.912-.801v37.822a40.3 40.3 0 0 0-12.203-1.882c-22.208 0-40.208 17.992-40.208 40.187c0 15.694 8.997 29.281 22.119 35.9"/><path fill="#fff" d="M175.803 92.849c18.683 13.344 41.56 21.195 66.272 21.195V76.631c-13.794-2.937-26.005-10.141-35.186-20.162c-15.715-9.802-27.038-25.972-30.358-44.898h-34.643v189.843c-.079 22.132-18.049 40.052-40.21 40.052c-13.058 0-24.66-6.221-32.007-15.86c-13.12-6.618-22.118-20.206-22.118-35.898c0-22.193 18-40.187 40.208-40.187c4.255 0 8.356.662 12.203 1.882v-37.822c-47.692.985-86.047 39.933-86.047 87.834c0 23.912 9.551 45.589 25.053 61.428c13.985 9.385 30.82 14.86 48.934 14.86c48.545 0 87.9-39.335 87.9-87.857z"/><path fill="#00f2ea" d="M242.075 76.63V66.516a66.3 66.3 0 0 1-35.186-10.047a66.47 66.47 0 0 0 35.186 20.163M176.53 11.57a68 68 0 0 1-.728-5.457V0h-47.834v189.845c-.076 22.13-18.046 40.05-40.208 40.05a40.06 40.06 0 0 1-18.09-4.287c7.347 9.637 18.949 15.857 32.007 15.857c22.16 0 40.132-17.918 40.21-40.05V11.571zM99.966 113.58v-10.769a89 89 0 0 0-12.061-.818C39.355 101.993 0 141.327 0 189.845c0 30.419 15.467 57.227 38.971 72.996c-15.502-15.838-25.053-37.516-25.053-61.427c0-47.9 38.354-86.848 86.048-87.833"/></svg></div>
+      <span class="social-label">TikTok Ads</span>
+    </div>
+    <div class="social-item">
+      <div class="social-icon" style="background:#0467DF;"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M6.915 4.03c-1.968 0-3.683 1.28-4.871 3.113C.704 9.208 0 11.883 0 14.449c0 .706.07 1.369.21 1.973a6.624 6.624 0 0 0 .265.86 5.297 5.297 0 0 0 .371.761c.696 1.159 1.818 1.927 3.593 1.927 1.497 0 2.633-.671 3.965-2.444.76-1.012 1.144-1.626 2.663-4.32l.756-1.339.186-.325c.061.1.121.196.183.3l2.152 3.595c.724 1.21 1.665 2.556 2.47 3.314 1.046.987 1.992 1.22 3.06 1.22 1.075 0 1.876-.355 2.455-.843a3.743 3.743 0 0 0 .81-.973c.542-.939.861-2.127.861-3.745 0-2.72-.681-5.357-2.084-7.45-1.282-1.912-2.957-2.93-4.716-2.93-1.047 0-2.088.467-3.053 1.308-.652.57-1.257 1.29-1.82 2.05-.69-.875-1.335-1.547-1.958-2.056-1.182-.966-2.315-1.303-3.454-1.303zm10.16 2.053c1.147 0 2.188.758 2.992 1.999 1.132 1.748 1.647 4.195 1.647 6.4 0 1.548-.368 2.9-1.839 2.9-.58 0-1.027-.23-1.664-1.004-.496-.601-1.343-1.878-2.832-4.358l-.617-1.028a44.908 44.908 0 0 0-1.255-1.98c.07-.109.141-.224.211-.327 1.12-1.667 2.118-2.602 3.358-2.602zm-10.201.553c1.265 0 2.058.791 2.675 1.446.307.327.737.871 1.234 1.579l-1.02 1.566c-.757 1.163-1.882 3.017-2.837 4.338-1.191 1.649-1.81 1.817-2.486 1.817-.524 0-1.038-.237-1.383-.794-.263-.426-.464-1.13-.464-2.046 0-2.221.63-4.535 1.66-6.088.454-.687.964-1.226 1.533-1.533a2.264 2.264 0 0 1 1.088-.285z"/></svg></div>
+      <span class="social-label">Meta Ads</span>
+    </div>
+  </div>
+  </details>
         <details class="area-group area-user">
           <summary class="area-title pill pill-branco pill-verde"><span class="pill-dot"></span><span class="pill-svg verde pill-emoji">👤</span><span class="pill-txt"><b>Área do usuário</b><small>suas redes, relatório e indicação</small></span></summary>
           <div class="tile-grid">
@@ -3257,9 +3262,7 @@
             </button>
           </div>
         </details>
-
-        <details class="area-group">
-          <summary class="area-title pill pill-branco pill-verde"><span class="pill-dot"></span><span class="pill-svg"><svg class="adm-ico" viewBox="0 0 40 36" aria-hidden="true"><rect x="3" y="3" width="34" height="30" rx="4" fill="#1c1f24" stroke="#111" stroke-width="1.6"/><rect class="b1" x="9" y="18" width="5" height="10" rx="1" fill="#35d07f"/><rect class="b2" x="17.5" y="12" width="5" height="16" rx="1" fill="#22c1ee"/><rect class="b3" x="26" y="8" width="5" height="20" rx="1" fill="#ff9f43"/></svg></span><span class="pill-txt"><b id="area-admin-title">Área administrativa</b><small>painel, anúncios, loja e muito mais</small></span></summary>
+          <div class="tile-section-sep"></div>
           <div class="tile-grid" id="area-admin-grid"></div>
         </details>
 
@@ -6891,9 +6894,9 @@
       syncBottomNavSpacing();
       checkPendingApprovals(identifier, password);
       // Logado (Franklin, 2026-10-16): cartão de quem entrou → Postar como
-      // outro usuário (só admin) → Personalizar meu aplicativo → Conecte aqui
-      // as suas redes → Máquina de Vendas Estúdio.
-      brandBox.after(document.getElementById('fabrica-topo'), document.getElementById('social-area'));
+      // outro usuário (só admin) → Personalizar meu aplicativo → Fábrica
+      // de Conteúdo. As redes ficam na Área administrativa → Ferramentas.
+      brandBox.after(document.getElementById('fabrica-topo'));
       refreshSocialStatus();
       brandBox.classList.remove('hide');
       if (window.MVOBrand) MVOBrand.load(identifier, password, client).then((b) => { brandSaved = b; }).catch(() => {});
@@ -7104,7 +7107,7 @@
 
     function setLoggedOut() {
       session = null;
-      document.getElementById('contact-franklin-btn').after(document.getElementById('fabrica-topo'), document.getElementById('social-area'));
+      document.getElementById('contact-franklin-btn').after(document.getElementById('fabrica-topo'));
       paintSocialStatus({});
       brandBox.classList.add('hide');
       closeBrandPanel(false);
