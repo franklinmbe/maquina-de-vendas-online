@@ -864,6 +864,9 @@
   .fabrica-topo .fb-txt { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
   .fabrica-topo .fb-tit { font-size: clamp(1.1rem, 5vw, 1.45rem); font-weight: 900; line-height: 1.1; text-transform: uppercase; text-shadow: 0 0 8px rgba(51,214,203,.9); }
   .fabrica-topo .fb-sub { font-size: .9rem; line-height: 1.3; }
+  .fabrica-topo .fb-estudios { display: flex; gap: 6px; margin-top: 2px; }
+  .fabrica-topo .fb-estudios i { width: 36px; height: 32px; padding: 3px; border-radius: 8px; background: #fff; display: grid; place-items: center; }
+  .fabrica-topo .fb-estudios svg { width: 100%; height: 100%; }
   @media (prefers-reduced-motion: reduce) { a.fabrica-topo, .fabrica-topo .fb-fumaca circle { animation: none; } }
   /* Atendente de WhatsApp (Franklin, 2026-11-13): selo VERDE de ponta a ponta,
      com o balão do WhatsApp tocando, pontinhos de "digitando" e brilho pulsando
@@ -898,7 +901,6 @@
   @media (prefers-reduced-motion: reduce) { .zap-badge, .zap-ico * { animation: none !important; } }
   .area-loja .tile-section-desc { margin-top: 10px; }
   a.tile { text-decoration: none; }
-  .area-imagem .tile-section-desc { margin-top: 10px; }
   .cinema-box { margin-top: 12px; padding: 14px 16px; border: 2px solid rgba(245, 197, 66, 0.55); border-radius: 16px; background: rgba(245, 197, 66, 0.07); }
   .cinema-box h4 { margin: 0 0 8px; color: #f5c542; font-size: 1rem; }
   .cinema-box p, .cinema-box li { font-size: 0.95rem; line-height: 1.45; }
@@ -993,21 +995,6 @@
   .tile-demo video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; display: block; background: #0b0e14; pointer-events: none; }
   .tile-demo .tile-name { margin-top: 4px; }
   .tile-demo .demo-play { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; line-height: 26px; text-align: center; }
-  .demo-ov { position: fixed; inset: 0; z-index: 9999; background: rgba(5,7,12,.94); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; }
-  .demo-ov.hide { display: none; }
-  .demo-ov h3 { margin: 0; color: #fff; font-size: 1.15rem; font-weight: 900; text-align: center; }
-  .demo-ov { background: rgba(5,7,12,.82); }
-  .demo-box { position: relative; width: 100%; max-width: 420px; background: var(--panel); border: 2px solid #f5c542; border-radius: 18px; padding: 20px 16px 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; max-height: 92vh; overflow-y: auto; box-sizing: border-box; }
-  .demo-box h3 { padding: 0 36px; }
-  .demo-player { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
-  .demo-player[hidden] { display: none; }
-  .demo-ov video { width: auto; max-width: 100%; max-height: 52vh; aspect-ratio: 9 / 16; border-radius: 14px; border: 2px solid #f5c542; background: #000; }
-  .demo-ov .demo-ver { border-color: #f5c542; color: #f5c542; }
-  .demo-ov .demo-row { display: flex; gap: 10px; width: 100%; max-width: 420px; }
-  .demo-ov button { flex: 1; margin: 0; padding: 14px 10px; border-radius: 14px; font-size: 1rem; font-weight: 900; cursor: pointer; border: 2px solid #3a4150; background: #171b24; color: #fff; }
-  .demo-ov .demo-go { background: linear-gradient(90deg, #ff7a1a, #ff3d8a); border: none; font-size: 1.1rem; }
-  .demo-ov .demo-sound.on { border-color: #35d07f; color: #35d07f; }
-  .demo-ov .demo-x { position: absolute; top: 8px; right: 8px; width: 36px !important; height: 36px !important; flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 1.2rem; }
   #login-banner.show { display: flex; }
   #login-banner .logout-link {
     flex-shrink: 0;
@@ -3012,7 +2999,7 @@
   <!-- Fábrica de Conteúdo (Franklin, 29/12/2026): embaixo da Shopee e em cima do chat, para todos os empresários. -->
   <a class="fabrica-topo" id="fabrica-topo" href="/fabrica-de-conteudo.html">
     <span class="fb-ico" aria-hidden="true"><svg viewBox="0 0 120 100"><path d="M8 92V46l24 14V46l24 14V46l24 14V22h14v70z" fill="#33D6CB"/><path d="M80 22h14v70H80z" fill="#1FA79E"/><g fill="#0E1015"><rect x="16" y="70" width="12" height="10" rx="2"/><rect x="38" y="70" width="12" height="10" rx="2"/><rect x="60" y="70" width="12" height="10" rx="2"/></g><g class="fb-fumaca" fill="#fff"><circle cx="88" cy="13" r="5"/><circle cx="97" cy="8" r="4"/><circle cx="105" cy="5" r="3"/></g><path d="M4 94h112" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></span>
-    <span class="fb-txt"><b class="fb-tit">Fábrica de Conteúdo</b><span class="fb-sub">Todo dia, a melhor publicidade para a sua empresa. Junte a sua ideia e o app cria.</span></span>
+    <span class="fb-txt"><b class="fb-tit">Fábrica de Conteúdo</b><span class="fb-sub">A ideia do dia, vídeos, banners e histórias: tudo para criar está aqui dentro.</span><span class="fb-estudios" aria-hidden="true"><i><svg class="cut-cam" viewBox="0 0 50 40" aria-hidden="true"><defs><linearGradient id="fb-cut-flash" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0.95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="fb-cut-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4049"/><stop offset="1" stop-color="#1c1f24"/></linearGradient></defs><rect x="2" y="3" width="34" height="33" rx="5" fill="url(#fb-cut-body)" stroke="#111" stroke-width="1.6"/><rect x="5" y="6" width="28" height="16" rx="3" fill="#0f1114" stroke="#4a5059" stroke-width="0.8"/><circle cx="12" cy="14" r="6.2" fill="#3a3f47" stroke="#111" stroke-width="1.3"/><circle cx="12" cy="14" r="1.8" fill="#d6dbe2"/><g fill="#d6dbe2"><circle cx="12" cy="10.2" r="1.15"/><circle cx="8.7" cy="15.9" r="1.15"/><circle cx="15.3" cy="15.9" r="1.15"/><animateTransform attributeName="transform" type="rotate" from="0 12 14" to="360 12 14" dur="2s" repeatCount="indefinite"/></g><circle cx="26" cy="14" r="6.2" fill="#3a3f47" stroke="#111" stroke-width="1.3"/><circle cx="26" cy="14" r="1.8" fill="#d6dbe2"/><g fill="#d6dbe2"><circle cx="26" cy="10.2" r="1.15"/><circle cx="22.7" cy="15.9" r="1.15"/><circle cx="29.3" cy="15.9" r="1.15"/><animateTransform attributeName="transform" type="rotate" from="0 26 14" to="360 26 14" dur="2s" repeatCount="indefinite"/></g><path d="M12 20.2 C 16 22 22 22 26 20.2" fill="none" stroke="#8b929c" stroke-width="1.2"/><rect x="5" y="25" width="16" height="2.6" rx="1.3" fill="#4b515b"/><circle cx="29" cy="27" r="2" fill="#ff3b30"><animate attributeName="opacity" values="1;0.25;1" dur="1.2s" repeatCount="indefinite"/></circle><rect x="22" y="31.5" width="12" height="3" rx="1.2" fill="#08090b"/><path d="M36 13 L47 8 V31 L36 26 Z" fill="#a7aeb8" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><path d="M39 14.5 L44.5 12" stroke="#eef1f5" stroke-width="1.3" stroke-linecap="round"/><path d="M47 9 L74 1 V38 L47 30 Z" fill="url(#fb-cut-flash)" opacity="0"><animate attributeName="opacity" values="0;0;0.95;0;0" keyTimes="0;0.84;0.88;0.95;1" dur="3.6s" repeatCount="indefinite"/></path><circle cx="47.5" cy="19.5" r="3.6" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;0;0.95;0;0" keyTimes="0;0.84;0.88;0.95;1" dur="3.6s" repeatCount="indefinite"/></circle></svg></i><i><svg class="img-ico" viewBox="0 0 40 36" aria-hidden="true"><rect x="3" y="5" width="30" height="26" rx="3" fill="#1c1f24" stroke="#111" stroke-width="1.6"/><circle cx="12" cy="13" r="3.2" fill="#ffd60a"/><path d="M5 29l9-9 6 6 4-4 7 7z" fill="#35d07f"/><path class="img-spark" d="M33 2l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#ff4fa3"/></svg></i><i><svg class="cine-clap" viewBox="0 0 40 36" aria-hidden="true"><rect x="3" y="13" width="34" height="21" rx="2.5" fill="#1c1f24" stroke="#111" stroke-width="1.6"/><path d="M3 13h34v6H3z" fill="#fff" stroke="#111" stroke-width="1.4"/><path d="M8 13l4 6M16 13l4 6M24 13l4 6M32 13l4 6" stroke="#111" stroke-width="2.4"/><path d="M7 25h14M7 29h10" stroke="#8b929c" stroke-width="1.4" stroke-linecap="round"/><g class="cine-arm"><path d="M3 7h34v5.5H3z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 7l4 5.5M16 7l4 5.5M24 7l4 5.5M32 7l4 5.5" stroke="#111" stroke-width="2.4"/></g><circle cx="3.5" cy="12" r="1.6" fill="#ff3b30"/></svg></i></span></span>
   </a>
   <!-- Chat de Suporte (Franklin, 2026-11-23): deixou de flutuar. Virou um
        botão verde fixo, igual ao "Conheça nossos planos", logo abaixo da caixa
@@ -3314,145 +3301,8 @@
           </div>
         </details>
 
-        <!-- Título das áreas de criação (Franklin, 2026-11-07): Cut Studio, Estúdio
-             de Imagem e Estúdio de Cinema ficam embaixo de "Criação e edição de conteúdos". -->
-        
-        <details class="area-group area-estudio" style="--pc: #ffc93c">
-          <summary class="area-title pill pill-branco pill-cor"><span class="pill-dot"></span><span class="pill-svg"><svg class="cut-cam" viewBox="0 0 50 40" aria-hidden="true"><defs><linearGradient id="cut-flash" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0.95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="cut-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4049"/><stop offset="1" stop-color="#1c1f24"/></linearGradient></defs><rect x="2" y="3" width="34" height="33" rx="5" fill="url(#cut-body)" stroke="#111" stroke-width="1.6"/><rect x="5" y="6" width="28" height="16" rx="3" fill="#0f1114" stroke="#4a5059" stroke-width="0.8"/><circle cx="12" cy="14" r="6.2" fill="#3a3f47" stroke="#111" stroke-width="1.3"/><circle cx="12" cy="14" r="1.8" fill="#d6dbe2"/><g fill="#d6dbe2"><circle cx="12" cy="10.2" r="1.15"/><circle cx="8.7" cy="15.9" r="1.15"/><circle cx="15.3" cy="15.9" r="1.15"/><animateTransform attributeName="transform" type="rotate" from="0 12 14" to="360 12 14" dur="2s" repeatCount="indefinite"/></g><circle cx="26" cy="14" r="6.2" fill="#3a3f47" stroke="#111" stroke-width="1.3"/><circle cx="26" cy="14" r="1.8" fill="#d6dbe2"/><g fill="#d6dbe2"><circle cx="26" cy="10.2" r="1.15"/><circle cx="22.7" cy="15.9" r="1.15"/><circle cx="29.3" cy="15.9" r="1.15"/><animateTransform attributeName="transform" type="rotate" from="0 26 14" to="360 26 14" dur="2s" repeatCount="indefinite"/></g><path d="M12 20.2 C 16 22 22 22 26 20.2" fill="none" stroke="#8b929c" stroke-width="1.2"/><rect x="5" y="25" width="16" height="2.6" rx="1.3" fill="#4b515b"/><circle cx="29" cy="27" r="2" fill="#ff3b30"><animate attributeName="opacity" values="1;0.25;1" dur="1.2s" repeatCount="indefinite"/></circle><rect x="22" y="31.5" width="12" height="3" rx="1.2" fill="#08090b"/><path d="M36 13 L47 8 V31 L36 26 Z" fill="#a7aeb8" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><path d="M39 14.5 L44.5 12" stroke="#eef1f5" stroke-width="1.3" stroke-linecap="round"/><path d="M47 9 L74 1 V38 L47 30 Z" fill="url(#cut-flash)" opacity="0"><animate attributeName="opacity" values="0;0;0.95;0;0" keyTimes="0;0.84;0.88;0.95;1" dur="3.6s" repeatCount="indefinite"/></path><circle cx="47.5" cy="19.5" r="3.6" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;0;0.95;0;0" keyTimes="0;0.84;0.88;0.95;1" dur="3.6s" repeatCount="indefinite"/></circle></svg></span><span class="pill-txt"><b>Cut Studio Pro</b><small>criação e edição de conteúdos</small></span></summary>
-          <p class="tile-section-title">✂️ Criação e edição</p>
-          <p class="tile-section-desc">Use sua imaginação: crie banners e vídeos fantásticos.</p>
-          <!-- Botões normais de novo (Franklin, 2026-11-23): ao tocar abre "Ver como funciona" (vídeo) ou "Usar agora". -->
-          <div class="tile-grid">
-            <!-- Botão com vídeo (Franklin, 2026-11-11): igual CapCut/Canva, o próprio
-                 efeito é o botão. 1º toque abre o vídeo ensinando (com som se quiser),
-                 "Usar agora" leva à tela de edição. Vídeo em /video/demos/.
-                 Os botões com vídeo ficam juntos na mesma linha. -->
-            <button type="button" class="tile" data-tile="estudio-imagem" data-demo="/video/demos/banner.mp4" data-demo-title="Banner: sua foto vira banner">
-              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5L5 20"/></svg>
-              <span class="tile-name">Banner</span><span class="tile-sub">sua foto vira banner</span>
-            </button>
-            <button type="button" class="tile" data-tile="estudio-criar-img" data-demo="/video/demos/criar-imagem.mp4" data-demo-title="Criar imagem: descreva e a IA cria">
-              <svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4zM19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
-              <span class="tile-name">Criar imagem</span><span class="tile-sub">descreva e a IA cria</span>
-            </button>
-            <button type="button" class="tile" data-tile="estudio-lab" data-demo="/video/demos/lab-ia.mp4" data-demo-title="Lab. de IA: conte a sua ideia">
-              <svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 15h9"/></svg>
-              <span class="tile-name">Lab. de IA</span><span class="tile-sub">conte a sua ideia</span>
-            </button>
-            <button type="button" class="tile" data-tile="estudio-video" data-demo="/video/demos/modelos.mp4" data-demo-title="Modelos: pedidos prontos pra cada post">
-              <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 11h18M7 7l2 4M12 7l2 4M17 7l2 4"/></svg>
-              <span class="tile-name">Modelos</span><span class="tile-sub">pedidos prontos, automáticos e efeitos</span>
-            </button>
-            <button type="button" class="tile" data-tile="estudio-movimento" data-demo="/video/demos/movimento.mp4" data-demo-title="Vídeo em movimento: 11 efeitos pro seu produto">
-              <svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9z"/></svg>
-              <span class="tile-name">Vídeo em movimento</span><span class="tile-sub">promocional, até 90 s</span>
-            </button>
-            <button type="button" class="tile" data-tile="estudio-ferramentas" data-demo="/video/demos/ferramentas.mp4" data-demo-title="Ferramentas: o seu estúdio completo">
-              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-              <span class="tile-name">Ferramentas</span><span class="tile-sub">cortar, música, legenda…</span>
-            </button>
-            <button type="button" class="tile" data-tile="estudio-meus" data-demo="/video/demos/minhas-criacoes.mp4" data-demo-title="Minhas criações: tudo o que você cria fica aqui">
-              <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-              <span class="tile-name">Minhas criações</span><span class="tile-sub">aprovar e postar</span>
-            </button>
-            <button type="button" class="tile" data-tile="estudio-guia" data-demo="/video/demos/como-funciona.mp4" data-demo-title="Como funciona: o Cut Studio Pro inteiro">
-              <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7M8 11h7"/></svg>
-              <span class="tile-name">Como funciona</span><span class="tile-sub">o que cada ferramenta faz</span>
-            </button>
-          </div>
-        </details>
-
-        <!-- Estúdio de IMAGEM (Franklin, 2026-10-30): editor de banner no estilo
-             do Canva, só imagem, separado do Cut Studio Pro. Cada botão abre
-             /estudio-imagem.html já na aba certa. -->
-        
-        <details class="area-group area-estudio area-cinema area-imagem" style="--pc: #8b7cf6">
-          <summary class="area-title pill pill-branco pill-cor"><span class="pill-dot"></span><span class="pill-svg"><svg class="img-ico" viewBox="0 0 40 36" aria-hidden="true"><rect x="3" y="5" width="30" height="26" rx="3" fill="#1c1f24" stroke="#111" stroke-width="1.6"/><circle cx="12" cy="13" r="3.2" fill="#ffd60a"/><path d="M5 29l9-9 6 6 4-4 7 7z" fill="#35d07f"/><path class="img-spark" d="M33 2l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#ff4fa3"/></svg></span><span class="pill-txt"><b>Estúdio de Imagem</b><small>monte seus banners do seu jeito</small></span></summary>
-          <p class="tile-section-desc">Crie e edite imagens como um designer: modelos prontos, tirar fundo, textos, filtros e o tamanho certo de cada rede. Só imagem, nada de vídeo.</p>
-          <div class="tile-grid">
-            <a class="tile" href="/estudio-imagem.html#modelos">
-              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg>
-              <span class="tile-name">Modelos prontos</span><span class="tile-sub">oferta, stories, panfleto, logo</span>
-            </a>
-            <a class="tile" href="/estudio-imagem.html#editar">
-              <svg viewBox="0 0 24 24"><path d="M6 3l3 3M3 6l3-3M14 4l6 6-10 10H4v-6z"/></svg>
-              <span class="tile-name">Tirar fundo</span><span class="tile-sub">só o produto, sem fundo</span>
-            </a>
-            <a class="tile" href="/estudio-imagem.html#texto">
-              <svg viewBox="0 0 24 24"><path d="M4 6V4h16v2M12 4v16M9 20h6"/></svg>
-              <span class="tile-name">Textos e fontes</span><span class="tile-sub">títulos, contorno, faixas</span>
-            </a>
-            <a class="tile" href="/estudio-imagem.html#tamanho">
-              <svg viewBox="0 0 24 24"><rect x="3" y="7" width="10" height="14" rx="1"/><rect x="15" y="3" width="6" height="10" rx="1"/></svg>
-              <span class="tile-name">Tamanhos</span><span class="tile-sub">Instagram, Stories, YouTube…</span>
-            </a>
-            <a class="tile" href="/estudio-imagem.html#fundo">
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg>
-              <span class="tile-name">Fundos e cores</span><span class="tile-sub">cor, degradê ou foto</span>
-            </a>
-            <a class="tile" href="/estudio-imagem.html#elementos">
-              <svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>
-              <span class="tile-name">Elementos</span><span class="tile-sub">formas, selos, figurinhas</span>
-            </a>
-          </div>
-          <a class="cinema-cta" href="/estudio-imagem.html">🎨 Abrir o Estúdio de Imagem</a>
-        </details>
-
-        <!-- Cut Studio CINEMA (Franklin, 2026-10-26): quadro explicativo de
-             criação de histórias (real, fantasia ou ficção) pra canais de
-             conteúdo orgânico. A ferramenta de roteiro ainda vai ser feita;
-             por enquanto o quadro explica e leva pro WhatsApp. -->
-        
-        <details class="area-group area-estudio area-cinema" style="--pc: #4d9eff">
-          <summary class="area-title pill pill-branco pill-cor"><span class="pill-dot"></span><span class="pill-svg"><svg class="cine-clap" viewBox="0 0 40 36" aria-hidden="true"><rect x="3" y="13" width="34" height="21" rx="2.5" fill="#1c1f24" stroke="#111" stroke-width="1.6"/><path d="M3 13h34v6H3z" fill="#fff" stroke="#111" stroke-width="1.4"/><path d="M8 13l4 6M16 13l4 6M24 13l4 6M32 13l4 6" stroke="#111" stroke-width="2.4"/><path d="M7 25h14M7 29h10" stroke="#8b929c" stroke-width="1.4" stroke-linecap="round"/><g class="cine-arm"><path d="M3 7h34v5.5H3z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 7l4 5.5M16 7l4 5.5M24 7l4 5.5M32 7l4 5.5" stroke="#111" stroke-width="2.4"/></g><circle cx="3.5" cy="12" r="1.6" fill="#ff3b30"/></svg></span><span class="pill-txt"><b>Estúdio de Cinema</b><small>seja diretor, crie suas histórias</small></span></summary>
-          <div class="cinema-box">
-            <h4>🎥 O que é</h4>
-            <p>Um espaço pra você criar <strong>histórias em vídeo</strong> e montar o seu próprio <strong>canal de conteúdo orgânico</strong> (que cresce sem pagar anúncio). Real, fantasia ou ficção: você escolhe a história, a gente te ajuda com o <strong>roteiro</strong> e o Cut Studio Pro transforma em filme.</p>
-          </div>
-          <div class="cinema-box">
-            <h4>✨ O que você pode criar</h4>
-            <ul>
-              <li>📖 <strong>A história da sua vida</strong>: o seu livro ou o seu filme, capítulo por capítulo.</li>
-              <li>🏢 <strong>A história da sua empresa</strong>: como começou, as dificuldades, a virada e o hoje.</li>
-              <li>🎨 <strong>Desenho animado</strong>: histórias no estilo dos desenhos antigos, com personagens criados por você.</li>
-              <li>🧚 <strong>Fantasia e ficção</strong>: personagens, mundos e aventuras inventados.</li>
-              <li>🏙️ <strong>Histórias de lugares</strong>: o seu bairro, a sua cidade, a sua família.</li>
-              <li>🔥 <strong>Conteúdo viral pra empresa</strong>: histórias que prendem e fazem a marca ser lembrada.</li>
-              <li>📺 <strong>O seu próprio canal</strong>: série de episódios no YouTube, Reels, Shorts e TikTok.</li>
-            </ul>
-          </div>
-          <div class="cinema-box">
-            <h4>📝 O segredo é o roteiro</h4>
-            <p>Qualquer tipo de história segue o mesmo esqueleto. É ele que prende quem assiste até o fim:</p>
-            <ol>
-              <li><strong>Gancho</strong>: a primeira frase que faz a pessoa parar de rolar a tela.</li>
-              <li><strong>Começo</strong>: quem é o personagem e onde ele está.</li>
-              <li><strong>Dificuldade</strong>: o problema, a crise, o desafio.</li>
-              <li><strong>Virada</strong>: o que mudou tudo.</li>
-              <li><strong>Final</strong>: a lição e o convite pra próxima história.</li>
-            </ol>
-            <p>Uma história longa vira vários cortes curtos pras outras redes: um conteúdo alimenta todas.</p>
-          </div>
-          <div class="cinema-box">
-            <h4>🎬 Quer criar um vídeo como esse? Vai ser assim</h4>
-            <ol>
-              <li>Escolha o tipo de história: vida, empresa, desenho animado, fantasia…</li>
-              <li>Carregue as imagens dos seus personagens e do seu produto.</li>
-              <li>Escolha a duração do vídeo.</li>
-              <li>Escreva o roteiro com a nossa ajuda, ou cole o seu.</li>
-              <li>Toque em criar e dê o play. O filme fica em 📁 Minhas criações, pronto pra postar.</li>
-            </ol>
-            <p><strong>Em breve aqui no app.</strong> Enquanto isso, a gente te ensina e monta junto com você pelo WhatsApp.</p>
-          </div>
-          <div class="cinema-box">
-            <h4>⚠️ Crie com segurança</h4>
-            <p>Use personagens, fotos e músicas próprios ou liberados. Personagens de filmes, desenhos e marcas famosas têm dono. Se a ficção usar pessoas reais, deixe claro que é ficção.</p>
-          </div>
-          <!-- Meus projetos (Franklin, 2026-10-31): aprovar o vídeo bloco por bloco. Só admin por enquanto. -->
-          <a id="cinema-projetos-link" class="cinema-cta hide" href="/cinema-projetos.html" style="background:#35d07f">📁 Meus projetos — acompanhar e aprovar os vídeos</a>
-          <a class="cinema-cta" href="/estudio-de-cinema.html" style="background:#fff">📄 Ver tudo sobre o Estúdio de Cinema</a>
-          <a class="cinema-cta" href="https://wa.me/5521999059608?text=Ol%C3%A1!%20Quero%20aprender%20a%20criar%20hist%C3%B3rias%20no%20Cut%20Studio%20CINEMA." target="_blank" rel="noopener">🎓 Quer aprender a fazer esse tipo de vídeo? Fale com a gente no WhatsApp</a>
-        </details>
+        <!-- Cut Studio Pro, Estúdio de Imagem e Estúdio de Cinema moram na
+             Fábrica de Conteúdo (Franklin, 29/12/2026): /fabrica-de-conteudo.html -->
 
 
       </div>
@@ -6878,17 +6728,6 @@
       cerebros: '/mapa-cerebro.html?modo=usuario',
       'meu-cerebro': '/mapa-cerebro.html?modo=usuario',
       'mapa-cerebro': '/mapa-cerebro.html',
-      'estudio-video': '/estudio.html#modelos',
-      'estudio-imagem': '/estudio.html#tool-banner',
-      'estudio-produto': '/estudio.html#modelos-produto',
-      'estudio-jogo': '/estudio.html#modelos-jogo',
-      'estudio-gratis': '/estudio.html#modelos-gratis',
-      'estudio-movimento': '/estudio.html#tool-promo',
-      'estudio-criar-img': '/estudio.html#tool-criar-img',
-      'estudio-ferramentas': '/estudio.html#criar',
-      'estudio-meus': '/estudio.html#meus',
-      'estudio-lab': '/estudio.html#lab',
-      'estudio-guia': 'https://maquinadevendasonline.com.br/cut-estudio/',
       'treinamento-mvo': 'https://maquinadevendasonline.com.br/treinamento-maquina-de-vendas-online/',
       'loja-admin': '/trilha-wedrop.html',
       loja: '/conheca/site-ou-loja',
@@ -6902,51 +6741,6 @@
       'atd-como': '/conheca/atendente-whatsapp',
       'atd-projeto': '/atendente-whatsapp-projeto.html',
     };
-    // Vídeo de demonstração do botão (Franklin, 2026-11-11): começa sem som,
-    // "Ouvir explicação" liga a voz, "Usar agora" abre a tela de edição.
-    function openTileDemo(tile, page) {
-      let ov = document.getElementById('demo-ov');
-      if (!ov) {
-        ov = document.createElement('div');
-        ov.id = 'demo-ov'; ov.className = 'demo-ov hide';
-        ov.innerHTML = '<div class="demo-box"><button type="button" class="demo-x" aria-label="Fechar">✕</button><h3></h3>' +
-          '<div class="demo-row demo-escolha"><button type="button" class="demo-ver">🎬 Ver como funciona</button>' +
-          '<button type="button" class="demo-go">✨ Usar agora</button></div>' +
-          '<div class="demo-player" hidden><video playsinline loop controls></video>' +
-          '<div class="demo-row"><button type="button" class="demo-sound">🔊 Ouvir explicação</button></div></div></div>';
-        document.body.appendChild(ov);
-        const v = ov.querySelector('video'), snd = ov.querySelector('.demo-sound');
-        const close = () => { v.pause(); ov.classList.add('hide'); };
-        ov.querySelector('.demo-x').onclick = close;
-        ov.addEventListener('click', (ev) => { if (ev.target === ov) close(); });
-        ov.querySelector('.demo-ver').onclick = () => {
-          ov.querySelector('.demo-player').hidden = false;
-          if (v.getAttribute('src') !== ov.dataset.video) v.src = ov.dataset.video;
-          v.muted = true; v.currentTime = 0; v.play().catch(() => {});
-        };
-        snd.onclick = () => {
-          v.muted = !v.muted;
-          if (!v.muted) { v.currentTime = 0; v.play(); }
-          snd.classList.toggle('on', !v.muted);
-          snd.textContent = v.muted ? '🔊 Ouvir explicação' : '🔇 Tirar o som';
-        };
-        // Usar agora: sem conta abre a janela de cadastro (o vídeo é liberado pra todos).
-        ov.querySelector('.demo-go').onclick = () => {
-          close();
-          if (!session) { openVitrineGate(ov.dataset.nome); return; }
-          openReportTab(ov.dataset.page);
-        };
-      }
-      const v = ov.querySelector('video'), snd = ov.querySelector('.demo-sound');
-      v.pause();
-      ov.dataset.page = page;
-      ov.dataset.video = tile.dataset.demo;
-      ov.dataset.nome = (tile.querySelector('.tile-name') || tile).textContent.trim();
-      ov.querySelector('h3').textContent = tile.dataset.demoTitle || ov.dataset.nome;
-      ov.querySelector('.demo-player').hidden = true;
-      snd.classList.remove('on'); snd.textContent = '🔊 Ouvir explicação';
-      ov.classList.remove('hide');
-    }
     // ---- Vitrine sem login (Franklin, 2026-11-23) ----
     // Sem login, as áreas e os botões aparecem todos (a pessoa abre cada área e
     // vê o que tem dentro), mas tocar num botão abre o aviso pra assinar.
@@ -7044,7 +6838,6 @@
       if (!el) return;
       if (el.tagName === 'A' && /wa\.me\//.test(el.getAttribute('href') || '')) return;
       if (el.dataset && el.dataset.tile === 'indicar') return; // indicar o app pode, mesmo sem conta
-      if (el.dataset && el.dataset.demo) return; // vídeo "Ver como funciona" é liberado pra todos
       e.preventDefault();
       e.stopPropagation();
       const nomeEl = el.querySelector('.tile-name');
@@ -7055,7 +6848,6 @@
       if (!tile) return;
       flashTapped(tile);
       const id = tile.dataset.tile;
-      if (tile.dataset.demo && TILE_PAGES[id]) { openTileDemo(tile, TILE_PAGES[id]); return; }
       if (TILE_PAGES[id]) { openReportTab(TILE_PAGES[id]); return; }
       if (id === 'planos') { document.getElementById('plans-open-btn').click(); return; }
       if (id === 'config-globais' || id === 'redes-cadastradas') { alert('Em breve: esse recurso ainda está sendo construído.'); return; }
@@ -7097,7 +6889,6 @@
       loginBanner.classList.add('show');
       fillLoginCard(identifier, client);
       renderAreaTiles(client);
-      document.getElementById('cinema-projetos-link').classList.toggle('hide', client !== 'frank');
       // Rede de PRODUTOS: admin vê o controle da loja; cliente vê o convite de afiliado.
       document.getElementById('loja-admin').classList.toggle('hide', client !== 'frank');
       document.getElementById('loja-afiliado').classList.toggle('hide', client === 'frank');
@@ -7957,7 +7748,7 @@
     // fica salva em Minhas criações → postagem só escolhe as redes.
     function buildGuideHtml(opts) {
       const criar = [
-        guideStep('#8b5cf6', 'Na tela inicial, abra a área <strong>"Cut Studio PRO"</strong>, em <strong>Criação e edição de conteúdos</strong> (o ícone da câmera colorida). É lá que tudo é <strong>criado</strong>: banners, vídeos, narração, música e efeitos.'),
+        guideStep('#8b5cf6', 'Na tela inicial, abra a <strong>🏭 Fábrica de Conteúdo</strong> e toque em <strong>Cut Studio Pro</strong>.'),
         guideStep('#ff5a36', 'Escolha como criar: <strong>✨ Modelos</strong> (📝 Pedidos prontos com o texto já escrito, ⚡ Pedidos automáticos em que você só anexa, e os efeitos de vídeo), <strong>✂️ Ferramentas</strong> (🎬 Vídeo em movimento, 🔥 Cortes virais, AutoCut, legendas, texto em fala e música) ou <strong>🧪 Lab. de IA</strong> (escreva a sua ideia com as suas palavras).'),
         guideStep('#4d9eff', 'Anexe as suas fotos ou vídeos quando a ferramenta pedir. Se tiver narração, escolha a <strong>voz</strong> e a <strong>música</strong> na caixa "🎙️🎵 Voz e música" (toque em ▶ pra ouvir antes) — ou deixe sem escolher que o app escolhe por você.'),
         guideStep('#35d07f', 'Toque em <strong>Criar</strong>. O resultado vai para <strong>📁 Minhas criações</strong>. Quando aparecer <strong>"🔔 Ver e aprovar"</strong>, confira e aprove: aprovar só <strong>guarda</strong> a criação, ainda <strong>não publica</strong> nada. O que você edita na hora (cortes, AutoCut, filtros…) vai direto pra lá com o botão <strong>"💾 Salvar em Minhas criações"</strong>. ⏳ As criações ficam guardadas por <strong>30 dias</strong> e depois são apagadas sozinhas (o que já foi postado continua nas redes).'),
@@ -9956,27 +9747,6 @@
     dica.style.display = 'block';
     dica.querySelector('.x').onclick = function () { dica.style.display = 'none'; };
   });
-})();
-</script>
-<script>
-// Estúdio de Imagem: o ícone vira vitrine dos produtos da loja (sorteados, 2,5 s cada), igual ao Marketplace (Franklin, 15/12/2026)
-(function () {
-  var box = document.querySelector(".area-imagem > summary .pill-svg"); if (!box || !window.fetch) return;
-  fetch("https://maquinadevendasonline.com.br/wp-json/wc/store/v1/products?per_page=100").then(function (r) { return r.ok ? r.json() : []; }).then(function (ps) {
-    var l = (ps || []).filter(function (p) { return p && p.images && p.images.length; }).map(function (p) { return p.images[0].thumbnail || p.images[0].src; });
-    if (l.length < 2) return;
-    for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; }
-    box.classList.add("prod-rot"); box.innerHTML = "";
-    var sl = [0, 1].map(function () { var s = document.createElement("span"); s.className = "pr"; s.innerHTML = '<img alt="" decoding="async">'; box.appendChild(s); return s; });
-    var k = 0, vez = 0;
-    function mostra() {
-      var s = sl[vez], o = sl[1 - vez]; s.querySelector("img").src = l[k % l.length];
-      s.classList.remove("sai"); s.classList.add("on");
-      if (o.classList.contains("on")) { o.classList.remove("on"); o.classList.add("sai"); }
-      vez = 1 - vez; new Image().src = l[(k + 1) % l.length];
-    }
-    mostra(); setInterval(function () { if (!document.hidden) { k++; mostra(); } }, 2500);
-  }).catch(function () {});
 })();
 </script>
 <script>

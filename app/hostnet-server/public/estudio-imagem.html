@@ -156,7 +156,7 @@
 </head>
 <body>
 <header class="top">
-  <a class="ib" href="/" title="Voltar ao app">←</a>
+  <a class="ib" href="/" title="Voltar ao app">←</a><script>if (/\/fabrica-de-conteudo/.test(document.referrer)) { var hl = document.querySelector('a.ib[href="/"]'); hl.href = '/fabrica-de-conteudo.html#imagem'; hl.title = 'Voltar para a Fábrica'; }</script>
   <div class="title">🖼️ Estúdio de <b>IMAGEM</b></div>
   <button class="ib" id="undo" type="button" title="Desfazer">↶</button>
   <button class="ib" id="redo" type="button" title="Refazer">↷</button>
