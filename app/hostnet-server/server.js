@@ -171,7 +171,9 @@ app.post('/api/delete-pedido', route('delete-pedido'));
 app.post('/api/check-call-limit', route('check-call-limit'));
 app.post('/api/check-media-limit', route('check-media-limit'));
 app.post('/api/support-ask', route('support-ask'));
-app.post('/api/fabrica', route('fabrica')); // 🏭 Fábrica de Conteúdo (ideia do dia)
+const fabrica = require('./routes/fabrica'); // 🏭 Fábrica de Conteúdo (ideia do dia)
+app.post('/api/fabrica', fabrica.handler);
+app.get('/api/fabrica/foto/:id/:n', fabrica.foto);
 app.post('/api/creative-chat', route('creative-chat'));
 app.post('/api/chat-history', route('chat-history'));
 app.post('/api/chat-clear', route('chat-clear'));
