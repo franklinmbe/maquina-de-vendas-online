@@ -29,6 +29,75 @@ const MAX_IDEIAS = 90;
 const NEGOCIO_PADRAO = {
   frank: 'Máquina de Vendas Online (Franklin, Empreendedor Digital): agência de marketing com aplicativo próprio para pequenas empresas. Ecossistema: aplicativo que cria e publica banners e vídeos com IA nas redes sociais; gestão de tráfego pago (Meta, TikTok e Google); social media; criação de sites, lojas online e aplicativos; atendente de WhatsApp com IA; treinamento para criar aplicativos; marketplace com programa de afiliados.',
 };
+// O Franklin decide no dia sobre o que é o conteúdo (Franklin, 2026-12-29).
+// Só a conta dele tem as três linhas; as outras têm uma só, a da empresa.
+const LINHAS = {
+  agencia: { nome: 'Agência', sub: 'vender serviço' },
+  loja: {
+    nome: 'Loja',
+    sub: 'vender produto',
+    negocio: 'Loja online Máquina de Vendas Online (maquinadevendasonline.com.br): produtos nacionais e importados, de casa e ferramentas a esportes, beleza, eletrônicos e suplementos.',
+    regras: [
+      '- A ideia é sobre UM produto da lista abaixo, o melhor para hoje (época do ano, clima, utilidade). Devolva o número dele em "produtoId".',
+      '- Se a lista tiver mais de um produto, escolha outros 3 bons para vender hoje, de categorias diferentes, em "maisProdutos", com o motivo em uma frase curta.',
+      '- Use só o que está escrito na descrição do produto. Não invente função, medida, material, garantia nem prazo.',
+      '- Mostre o uso no dia a dia ou uma dica útil. Pode citar uma vez que o produto está na nossa loja.',
+      '- Suplemento e item de saúde: tom tranquilo, sem prometer resultado no corpo, cura ou diagnóstico.',
+    ],
+  },
+  marketplace: {
+    nome: 'Marketplace',
+    sub: 'atrair afiliados',
+    negocio: 'Marketplace da Máquina de Vendas Online: rede em que a pessoa vira afiliada e ganha comissão indicando os produtos da loja, e em que fornecedores e prestadores de serviço podem participar.',
+    regras: ['- Fale com quem quer ser afiliado, fornecedor ou prestador de serviço. Nunca cite percentual nem valor de ganho, e nunca prometa renda.'],
+  },
+};
+const LOJA_API = 'https://maquinadevendasonline.com.br/wp-json/wc/store/v1/products?stock_status=instock&per_page=100&page=';
+let vitrine = { em: 0, itens: [] };
+
+const semHtml = (h) => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+
+// Produtos em estoque da loja (API pública do WooCommerce), guardados por 30 min.
+async function produtosDaLoja() {
+  if (vitrine.itens.length && Date.now() - vitrine.em < 30 * 60000) return vitrine.itens;
+  const itens = [];
+  for (let pagina = 1; pagina <= 10; pagina += 1) {
+    const r = await fetch(LOJA_API + pagina, { signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error(`loja respondeu ${r.status}`);
+    const lista = await r.json();
+    for (const p of lista) {
+      const fotos = (p.images || []).map((i) => i.src).filter(Boolean).slice(0, 3);
+      if (p.is_in_stock && fotos.length) itens.push({ id: p.id, nome: semHtml(p.name), categoria: (p.categories || []).map((c) => semHtml(c.name)).join(', '), descricao: semHtml(p.short_description || p.description).slice(0, 700), fotos });
+    }
+    if (lista.length < 100) break;
+  }
+  if (!itens.length) throw new Error('loja sem produtos');
+  vitrine = { em: Date.now(), itens };
+  return itens;
+}
+
+function sortear(lista, n) {
+  const l = lista.slice();
+  for (let i = l.length - 1; i > 0; i -= 1) { const j = crypto.randomInt(i + 1); [l[i], l[j]] = [l[j], l[i]]; }
+  return l.slice(0, n);
+}
+
+// A foto do produto passa por aqui porque o navegador não consegue baixar
+// direto do site da loja. Só entrega foto de produto da própria loja.
+async function fotoDoProduto(id, n) {
+  const p = (await produtosDaLoja()).find((x) => x.id === Number(id));
+  const url = p && p.fotos[Number(n) || 0];
+  if (!url) return null;
+  const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
+  const tipo = r.headers.get('content-type') || '';
+  if (!r.ok || !/^image\/(jpeg|png|webp)/.test(tipo)) return null;
+  return { tipo, buffer: Buffer.from(await r.arrayBuffer()) };
+}
+
+const linhaDe = (client, body) => (client === 'frank' && Object.prototype.hasOwnProperty.call(LINHAS, body.linha) ? body.linha : 'agencia');
+const linhaDaIdeia = (i) => i.linha || 'agencia';
+const negocioDaLinha = (client, dados, linha) => LINHAS[linha].negocio || negocioDe(client, dados);
+
 const NEGOCIO_RJINOX = 'RJ Inox: fábrica de móveis e equipamentos em aço inox para cozinha industrial, no Rio de Janeiro.';
 
 function hoje() {
@@ -88,7 +157,7 @@ const REGRAS = [
   '- "legenda" termina com 4 a 6 hashtags.',
 ];
 
-const ESQUEMA = `Responda SOMENTE em JSON: {"formato":"banner"|"carrossel"|"video"|"movimento","titulo":string (até 70 letras),"porque":string (1 ou 2 frases: por que este formato e este assunto hoje),"abertura":string (a primeira frase, que prende a atenção),"cenas":[string] (o que aparece: banner 1 item; carrossel exatamente 4 itens, um por imagem, com o texto escrito em cada uma; video e movimento 3 a 5 itens),"texto":string (video e movimento: a narração inteira, 50 a 80 palavras; banner e carrossel: o texto que vai na arte),"legenda":string,"suaParte":string (uma pergunta ou sugestão curta do que a própria pessoa pode acrescentar de real: um caso, uma foto, uma opinião)}`;
+const ESQUEMA = `Responda SOMENTE em JSON: {"formato":"banner"|"carrossel"|"video"|"movimento","titulo":string (até 70 letras),"porque":string (1 ou 2 frases: por que este formato e este assunto hoje),"abertura":string (a primeira frase, que prende a atenção),"cenas":[string] (o que aparece: banner 1 item; carrossel exatamente 4 itens, um por imagem, com o texto escrito em cada uma; video e movimento 3 a 5 itens),"texto":string (video e movimento: a narração inteira, 50 a 80 palavras; banner e carrossel: o texto que vai na arte),"legenda":string,"produtoId":number (só quando houver lista de produtos),"maisProdutos":[{"produtoId":number,"motivo":string}] (só quando houver lista de produtos),"suaParte":string (uma pergunta ou sugestão curta do que a própria pessoa pode acrescentar de real: um caso, uma foto, uma opinião)}`;
 
 function limparIdeia(client, raw) {
   const t = (v, max) => stripPrices(sanitizeClientText(client, String(v == null ? '' : v)) || '').trim().slice(0, max);
@@ -116,30 +185,61 @@ async function contexto(client) {
   }
 }
 
-async function novaIdeia(client, dados) {
+async function novaIdeia(client, dados, { linha = 'agencia', formato, produtoId } = {}) {
   const agora = new Date();
   const extenso = agora.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  const recentes = dados.ideias.slice(0, 20).map((i) => `- ${i.dia} | ${i.formato} | ${i.titulo} | ${i.pasta || (i.criacoes || []).length ? 'criou' : i.status === 'descartada' ? 'não gostou' : 'só viu'}${i.minha ? ` | a pessoa acrescentou: ${i.minha.slice(0, 160)}` : ''}`);
+  const daLinha = dados.ideias.filter((i) => linhaDaIdeia(i) === linha);
+  const recentes = daLinha.slice(0, 20).map((i) => `- ${i.dia} | ${i.formato} | ${i.titulo} | ${i.pasta || (i.criacoes || []).length ? 'criou' : i.status === 'descartada' ? 'não gostou' : 'só viu'}${i.minha ? ` | a pessoa acrescentou: ${i.minha.slice(0, 160)}` : ''}`);
+  let produtos = [];
+  if (linha === 'loja') {
+    const todos = await produtosDaLoja();
+    const escolhido = produtoId && todos.find((p) => p.id === Number(produtoId));
+    const usados = new Set(daLinha.slice(0, 40).map((i) => i.produto && i.produto.id));
+    const livres = todos.filter((p) => !usados.has(p.id));
+    produtos = escolhido ? [escolhido] : sortear(livres.length ? livres : todos, 40);
+  }
   const numeros = await contexto(client);
   const prompt = [
     'Você é o diretor de criação de uma agência de marketing. Escolha a MELHOR publicidade para esta empresa postar HOJE e escreva a ideia pronta.',
     `Hoje é ${extenso} (Rio de Janeiro). Use data comemorativa só se ela for hoje ou nos próximos 3 dias e combinar com o negócio.`,
-    `Empresa: ${negocioDe(client, dados)}`,
+    `Empresa: ${negocioDaLinha(client, dados, linha)}`,
+    produtos.length ? `Produtos da loja:\n${produtos.map((p) => `[${p.id}] ${p.nome} (${p.categoria}): ${p.descricao.slice(0, produtos.length === 1 ? 700 : 260)}`).join('\n')}` : '',
     numeros ? `Números reais das redes (use só estes; se não houver dado de resultado, não diga que algo "deu mais resultado"):\n${numeros}` : 'Sem números das redes: não cite resultado.',
     recentes.length ? `Ideias dos últimos dias. Não repita assunto; aprenda com o que a pessoa criou, acrescentou ou não gostou; varie o formato:\n${recentes.join('\n')}` : 'É a primeira ideia desta empresa.',
     'Formatos: "banner" (1 imagem), "carrossel" (4 imagens que ensinam algo passo a passo), "video" (vídeo curto narrado), "movimento" (vídeo com abertura em movimento; é o mais caro, use no máximo 1 vez por semana).',
+    FORMATOS[formato] ? `A pessoa pediu: use o formato "${formato}".` : '',
     ...REGRAS,
+    ...(LINHAS[linha].regras || []),
     ...promptRulesFor(client),
     ESQUEMA,
   ].join('\n');
-  const ideia = limparIdeia(client, await generateJson(prompt));
-  return { id: crypto.randomBytes(6).toString('hex'), dia: hoje(), status: 'nova', versoes: [], criacoes: [], ...ideia };
+  const raw = await generateJson(prompt);
+  const ideia = limparIdeia(client, FORMATOS[formato] ? { ...raw, formato } : raw);
+  let produto;
+  if (linha === 'loja') {
+    const p = produtos.length === 1 ? produtos[0] : produtos.find((x) => x.id === Number(raw.produtoId));
+    if (!p) throw new Error('a IA não disse qual produto da loja');
+    produto = { id: p.id, nome: p.nome, descricao: p.descricao, fotos: p.fotos.length };
+    // Dicas de produtos para vender no dia: só produto que existe na lista.
+    if (produtos.length > 1) {
+      const vistos = new Set([p.id]);
+      const dicas = (Array.isArray(raw.maisProdutos) ? raw.maisProdutos : []).map((d) => {
+        const x = d && produtos.find((y) => y.id === Number(d.produtoId));
+        if (!x || vistos.has(x.id)) return null;
+        vistos.add(x.id);
+        return { id: x.id, nome: x.nome, motivo: stripPrices(String(d.motivo || '')).slice(0, 200) };
+      }).filter(Boolean).slice(0, 3);
+      dados.dicasLoja = { dia: hoje(), itens: [{ id: p.id, nome: p.nome, motivo: ideia.porque }, ...dicas] };
+    }
+  }
+  return { id: crypto.randomBytes(6).toString('hex'), dia: hoje(), linha, ...(produto ? { produto } : {}), status: 'nova', versoes: [], criacoes: [], ...ideia };
 }
 
 // Texto do pedido que vai pro /api/commit (mesmo caminho do Cut Studio Pro).
 function montarPedido(i) {
   const cenas = i.cenas.map((c, n) => `${n + 1}. ${c}`).join('\n');
-  const base = `Assunto: ${i.titulo}.\nFrase de abertura: "${i.abertura}"\nO que aparece:\n${cenas}\n`;
+  const produto = i.produto ? `Produto: ${i.produto.nome}. As fotos anexadas são dele: use-as, e o produto continua exatamente igual, sem mudar formato, cor nem letras.\n` : '';
+  const base = `${produto}Assunto: ${i.titulo}.\nFrase de abertura: "${i.abertura}"\nO que aparece:\n${cenas}\n`;
   const fim = `Use esta legenda como base, com hashtags, diferente em cada rede: ${i.legenda}`;
   if (i.formato === 'banner') return `Crie exatamente 1 banner, sem vídeo.\n${base}Texto da arte: ${i.texto}\n${fim}`;
   if (i.formato === 'carrossel') return `Crie um carrossel de exatamente ${i.cenas.length} banners, sem vídeo: um banner para cada item da lista, na ordem, todos com o mesmo estilo visual.\n${base}${fim}`;
@@ -147,14 +247,20 @@ function montarPedido(i) {
   return `Movimento do vídeo: ${i.cenas[0] || i.abertura}\nCrie 1 vídeo em movimento, sem banner separado.\n${base}${fim}`;
 }
 
-function paraTela(client, dados) {
+function paraTela(client, dados, linha) {
   const negocio = negocioDe(client, dados);
   const ideias = dados.ideias.map((i) => {
     const f = FORMATOS[i.formato];
-    return { ...i, versoes: undefined, temAnterior: (i.versoes || []).length > 0, formatoNome: f.nome, format: f.format, creditos: f.creditos, reais: client === 'frank' ? f.reais : undefined, pedido: montarPedido(i) };
+    return { ...i, versoes: undefined, temAnterior: (i.versoes || []).length > 0, linhaNome: client === 'frank' ? LINHAS[linhaDaIdeia(i)].nome : undefined, formatoNome: f.nome, format: f.format, creditos: f.creditos, reais: client === 'frank' ? f.reais : undefined, pedido: montarPedido(i) };
   });
-  const atual = ideias.find((i) => i.dia === hoje() && i.status !== 'descartada') || null;
-  return { client, negocio, precisaNegocio: !negocio, hoje: atual, anteriores: ideias.filter((i) => !atual || i.id !== atual.id).slice(0, 14) };
+  const atual = ideias.find((i) => i.dia === hoje() && i.status !== 'descartada' && linhaDaIdeia(i) === linha) || null;
+  const escolhas = client === 'frank' ? {
+    linha,
+    linhas: Object.entries(LINHAS).map(([id, l]) => ({ id, nome: l.nome, sub: l.sub })),
+    dicasLoja: linha === 'loja' && dados.dicasLoja && dados.dicasLoja.dia === hoje() ? dados.dicasLoja.itens : [],
+    produtos: linha === 'loja' ? vitrine.itens.map((p) => ({ id: p.id, nome: p.nome })) : [],
+  } : {};
+  return { client, negocio, ...escolhas, precisaNegocio: !negocio, hoje: atual, anteriores: ideias.filter((i) => !atual || i.id !== atual.id).slice(0, 14) };
 }
 
 // Uma operação por vez por conta: dois toques seguidos não geram duas ideias
@@ -177,11 +283,13 @@ const CAMPOS = ['formato', 'titulo', 'porque', 'abertura', 'cenas', 'texto', 'le
 const foto = (i) => Object.fromEntries(CAMPOS.map((k) => [k, i[k]]));
 
 const acoes = {
-  async hoje(client, dados) {
+  async hoje(client, dados, body) {
     if (!negocioDe(client, dados)) return;
-    if (dados.ideias.some((i) => i.dia === hoje() && i.status !== 'descartada')) return;
+    const linha = linhaDe(client, body);
+    if (linha === 'loja') await produtosDaLoja();
+    if (dados.ideias.some((i) => i.dia === hoje() && i.status !== 'descartada' && linhaDaIdeia(i) === linha)) return;
     gastar(client, dados, 'ideias');
-    dados.ideias.unshift(await novaIdeia(client, dados));
+    dados.ideias.unshift(await novaIdeia(client, dados, { linha }));
   },
   async negocio(client, dados, body) {
     const texto = String(body.negocio || '').trim().slice(0, 800);
@@ -190,9 +298,10 @@ const acoes = {
   },
   async outra(client, dados, body) {
     gastar(client, dados, 'ideias');
+    const nova = await novaIdeia(client, dados, { linha: linhaDe(client, body), formato: body.formato, produtoId: body.produtoId });
     const atual = body.id && dados.ideias.find((i) => i.id === body.id);
     if (atual && !atual.pasta) atual.status = 'descartada';
-    dados.ideias.unshift(await novaIdeia(client, dados));
+    dados.ideias.unshift(nova);
   },
   async misturar(client, dados, body) {
     const i = achar(dados, body.id);
@@ -201,10 +310,13 @@ const acoes = {
     gastar(client, dados, 'misturas');
     const raw = await generateJson([
       'Você é o diretor de criação de uma agência. Junte a ideia atual com a ideia da pessoa e devolva UMA ideia nova, melhor que as duas. O que a pessoa escreveu manda: mantenha os fatos, a opinião e o jeito de falar dela, e troque o formato se ela pedir.',
-      `Empresa: ${negocioDe(client, dados)}`,
+      `Empresa: ${negocioDaLinha(client, dados, linhaDaIdeia(i))}`,
+      i.produto ? `O produto continua sendo este, use só estes fatos sobre ele: ${i.produto.nome}. ${i.produto.descricao}` : '',
       `Ideia atual: ${JSON.stringify(foto(i))}`,
       `Ideia da pessoa: """${minha}"""`,
       ...REGRAS,
+      ...(linhaDaIdeia(i) === 'marketplace' ? LINHAS.marketplace.regras : []),
+      i.produto ? '- Suplemento e item de saúde: sem prometer resultado no corpo, cura ou diagnóstico.' : '',
       ...promptRulesFor(client),
       'Em "porque", explique em uma frase como as duas ideias foram juntadas.',
       ESQUEMA,
@@ -237,8 +349,8 @@ function executar(client, action, body) {
     await fn(client, dados, body);
     dados.ideias = dados.ideias.slice(0, MAX_IDEIAS);
     gravar(client, dados);
-    return paraTela(client, dados);
+    return paraTela(client, dados, linhaDe(client, body));
   });
 }
 
-module.exports = { executar };
+module.exports = { executar, fotoDoProduto };
