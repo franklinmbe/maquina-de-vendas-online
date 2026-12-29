@@ -362,7 +362,7 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
   var ICO = { banner: '🖼️', carrossel: '🔄', video: '🎬', movimento: '✨' };
   var NOME = { facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube', telegram: 'Telegram', tiktok: 'TikTok' };
   // O app ainda não publica no TikTok: só o Franklin vê, e quem posta é o Claude no computador dele.
-  var TIKTOK_FRANK = { platform: 'tiktok', name: '@franklin_morais_influenc', client: 'frank' };
+  var TIKTOK_FRANK = ['@franklin_morais_influenc', '@academia.vip.saude'].map(function (n) { return { platform: 'tiktok', name: n, client: 'frank' }; });
   var cred = null, dados = null, ideia = null, contas = null, ocupado = false, relogio = null, linha = 'agencia';
   var FORMATOS = [['banner', 'Banner', 'imagem única'], ['carrossel', 'Carrossel', 'várias imagens'], ['video', 'Vídeo narrado', 'Reels com voz'], ['movimento', 'Vídeo em movimento', 'Reels com cenas']];
   var LINHA_ICO = { agencia: '📣', loja: '🛒', marketplace: '🤝', academia: '🏋️' };
@@ -443,7 +443,7 @@ dialog::backdrop{background:rgba(5,7,12,.82)}
       try {
         var j = await api('/api/connected-accounts', {});
         contas = (j.accounts || []).filter(function (a) { return a.client === dados.client && !a.outroCliente && NOME[a.platform] && a.platform !== 'tiktok' && !/^⚠️/.test(a.name); });
-        if (dados.client === 'frank') contas.push(TIKTOK_FRANK);
+        if (dados.client === 'frank') contas = contas.concat(TIKTOK_FRANK);
       } catch (e) { $('redes-lista').innerHTML = '<p class="nota">Não consegui carregar as suas redes. Recarregue a página.</p>'; return; }
     }
     var video = ideia.format[0] === 'reels';
