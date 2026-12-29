@@ -273,7 +273,8 @@ function paraTela(client, dados, linha) {
     dicasLoja: linha === 'loja' && dados.dicasLoja && dados.dicasLoja.dia === hoje() ? dados.dicasLoja.itens : [],
     produtos: linha === 'loja' ? vitrine.itens.map((p) => ({ id: p.id, nome: p.nome })) : [],
   } : {};
-  return { client, negocio, ...escolhas, precisaNegocio: !negocio, hoje: atual, anteriores: ideias.filter((i) => !atual || i.id !== atual.id).slice(0, 14) };
+  const formatos = Object.entries(FORMATOS).map(([id, f]) => ({ id, creditos: f.creditos, reais: client === 'frank' ? f.reais : undefined }));
+  return { client, negocio, formatos, ...escolhas, precisaNegocio: !negocio, hoje: atual, anteriores: ideias.filter((i) => !atual || i.id !== atual.id).slice(0, 14) };
 }
 
 // Uma operação por vez por conta: dois toques seguidos não geram duas ideias
@@ -301,6 +302,8 @@ const acoes = {
     const linha = linhaDe(client, body);
     if (linha === 'loja') await produtosDaLoja();
     if (dados.ideias.some((i) => i.dia === hoje() && i.status !== 'descartada' && linhaDaIdeia(i) === linha)) return;
+    // A tela mostra os formatos primeiro; a ideia só nasce depois da escolha.
+    if (body.esperar) return;
     gastar(client, dados, 'ideias');
     dados.ideias.unshift(await novaIdeia(client, dados, { linha }));
   },
@@ -310,10 +313,17 @@ const acoes = {
     dados.negocio = texto;
   },
   async outra(client, dados, body) {
+    // Toque num formato (Franklin, 29/12/2026): se ele já tem ideia hoje, ela volta
+    // para a frente sem gastar; se não tem, nasce uma e as dos outros formatos ficam.
+    if (body.reaproveitar && FORMATOS[body.formato]) {
+      const linha = linhaDe(client, body);
+      const n = dados.ideias.findIndex((i) => i.dia === hoje() && i.status !== 'descartada' && linhaDaIdeia(i) === linha && i.formato === body.formato && (!body.produtoId || (i.produto && i.produto.id === Number(body.produtoId))));
+      if (n >= 0) { dados.ideias.unshift(...dados.ideias.splice(n, 1)); return; }
+    }
     gastar(client, dados, 'ideias');
     const nova = await novaIdeia(client, dados, { linha: linhaDe(client, body), formato: body.formato, produtoId: body.produtoId });
     const atual = body.id && dados.ideias.find((i) => i.id === body.id);
-    if (atual && !atual.pasta) atual.status = 'descartada';
+    if (atual && !atual.pasta && !body.reaproveitar) atual.status = 'descartada';
     dados.ideias.unshift(nova);
   },
   async misturar(client, dados, body) {
@@ -351,6 +361,7 @@ const acoes = {
     const i = achar(dados, body.id);
     i.pasta = pasta;
     i.status = 'criada';
+    i.tiktok = client === 'frank' && body.tiktok === true;
   },
 };
 
