@@ -78,11 +78,76 @@ select{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid 
 details summary{cursor:pointer;font-weight:800}
 .ant{border-top:1px solid var(--line);padding:12px 0}
 .ant p{margin-top:6px}
+/* Menu e estúdios (Franklin, 29/12/2026): cada área mantém a sua cor. */
+.ver{display:grid;gap:18px}.ver>*{min-width:0}
+.hero-ico svg{width:46px;height:42px;overflow:visible}
+.estudio .hero{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 20%,#14181C),#14181C 70%);border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.estudio .hero-ico{background:#fff;animation:none;box-shadow:0 0 18px color-mix(in srgb,var(--accent) 45%,transparent)}
+.estudio h1{color:#fff;animation:none;text-shadow:0 0 6px var(--accent),0 0 18px color-mix(in srgb,var(--accent) 60%,transparent)}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.menu button,.tile{font:inherit;color:var(--ink);background:var(--surface);border:2px solid color-mix(in srgb,var(--accent) 60%,transparent);border-radius:16px;box-shadow:0 0 8px color-mix(in srgb,var(--accent) 30%,transparent);cursor:pointer;text-align:center;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;transition:border-color .15s,box-shadow .15s}
+.menu button{min-height:172px;padding:14px 8px}
+.menu button:hover,.menu button:active,.tile:hover,.tile:active{border-color:var(--accent);box-shadow:0 0 6px var(--accent),0 0 18px color-mix(in srgb,var(--accent) 65%,transparent)}
+.menu i{font-style:normal;font-size:2.4rem;line-height:1;width:76px;height:68px;border-radius:14px;background:#fff;display:grid;place-items:center;padding:8px}
+.menu i svg{width:100%;height:100%;overflow:visible}
+.menu b{font-size:1.08rem;font-weight:800;line-height:1.15}
+.menu small{color:var(--muted);font-size:.88rem;line-height:1.25}
+.bloco{display:grid;gap:10px}
+.bloco+.bloco{border-top:2px solid var(--line);padding-top:20px;margin-top:4px}
+.bloco h2{font-size:1.35rem}
+.menu .larga{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:16px;min-height:112px;padding:14px;text-align:left}
+.menu .larga span{display:grid;gap:4px;min-width:0}
+#menu-auto button{background:var(--soft)}
+#menu-auto button:not(.larga){min-height:140px}
+#menu-auto i{background:#0A1F1E}
+.manual{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.manual button{justify-content:flex-start;min-height:164px;padding:14px 6px}
+.manual i{width:66px;height:60px}
+.manual b{font-size:1rem}.manual small{font-size:.8rem}
+.tile-section-desc{color:var(--muted)}
+.tile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:380px){.tile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{min-height:112px;padding:12px 5px;gap:4px;border-width:1.5px}
+.tile svg{width:30px;height:30px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:4px}
+.tile-name{font-size:.74rem;font-weight:800;text-transform:uppercase;line-height:1.15;max-width:100%;overflow-wrap:anywhere}
+.tile-sub{font-size:.78rem;color:var(--muted);line-height:1.2}
+.cinema-box{padding:14px 16px;border:2px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:16px;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.cinema-box h4{margin:0 0 8px;color:var(--accent);font-size:1.05rem}
+.cinema-box ul,.cinema-box ol{margin:6px 0;padding-left:20px}
+.cinema-cta{display:block;padding:14px 16px;border-radius:16px;background:var(--accent);color:#111;font-weight:800;text-align:center;text-decoration:none;font-size:1.05rem}
+.cine-clap .cine-arm{transform-origin:3px 12.5px;animation:cineClap 2.4s ease-in-out infinite}
+@keyframes cineClap{0%,50%,80%,100%{transform:rotate(-28deg)}62%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.cine-clap .cine-arm{animation:none}}
+dialog{border:2px solid var(--accent);border-radius:18px;background:var(--surface);color:var(--ink);width:min(420px,calc(100vw - 32px));max-height:92vh;padding:18px 16px}
+dialog::backdrop{background:rgba(5,7,12,.82)}
+#demo{--accent:#ffc93c}
+#demo form{display:flex;gap:10px;align-items:start;justify-content:space-between;margin-bottom:14px}
+#demo .x{font:inherit;font-weight:800;width:42px;height:42px;flex:none;border-radius:50%;border:2px solid #47505A;background:transparent;color:var(--ink);cursor:pointer}
+#demo-player{margin-top:14px;display:grid;gap:10px;justify-items:center}
+#demo video{max-width:100%;max-height:52vh;aspect-ratio:9/16;border-radius:14px;background:#000}
 </style>
 </head>
 <body>
 <main class="wrap">
-  <div class="top"><a class="back" href="/" aria-label="Voltar para o início">←</a><span class="badge"><i></i>Fábrica de Conteúdo</span></div>
+  <div class="top"><a class="back" id="back" href="/" aria-label="Voltar">←</a><span class="badge"><i></i>Fábrica de Conteúdo</span></div>
+  <div class="ver" id="ver-menu">
+  <div class="hero"><div class="hero-ico" aria-hidden="true">🏭</div><div><h1>O que vamos criar hoje?</h1><p class="lead">Escolha por onde começar.</p></div></div>
+  <section class="bloco">
+    <h2>⚡ Criação automática</h2>
+    <p class="nota">O app traz a ideia do dia e cria. Você aprova.</p>
+    <div class="menu" id="menu-auto"><button type="button" class="larga" data-ver="ideia"><i aria-hidden="true">💡</i><span><b>Ideia do dia</b><small>a melhor publicidade para a sua empresa hoje</small></span></button></div>
+  </section>
+  <section class="bloco">
+    <h2>✋ Criação manual</h2>
+    <p class="nota">Você mesmo faz os seus banners, vídeos e imagens.</p>
+    <div class="menu manual">
+    <button type="button" data-ver="cut" style="--accent:#ffc93c"><i aria-hidden="true"><svg class="cut-cam" viewBox="0 0 50 40" aria-hidden="true"><defs><linearGradient id="cut-flash" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0.95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="cut-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4049"/><stop offset="1" stop-color="#1c1f24"/></linearGradient></defs><rect x="2" y="3" width="34" height="33" rx="5" fill="url(#cut-body)" stroke="#111" stroke-width="1.6"/><rect x="5" y="6" width="28" height="16" rx="3" fill="#0f1114" stroke="#4a5059" stroke-width="0.8"/><circle cx="12" cy="14" r="6.2" fill="#3a3f47" stroke="#111" stroke-width="1.3"/><circle cx="12" cy="14" r="1.8" fill="#d6dbe2"/><g fill="#d6dbe2"><circle cx="12" cy="10.2" r="1.15"/><circle cx="8.7" cy="15.9" r="1.15"/><circle cx="15.3" cy="15.9" r="1.15"/><animateTransform attributeName="transform" type="rotate" from="0 12 14" to="360 12 14" dur="2s" repeatCount="indefinite"/></g><circle cx="26" cy="14" r="6.2" fill="#3a3f47" stroke="#111" stroke-width="1.3"/><circle cx="26" cy="14" r="1.8" fill="#d6dbe2"/><g fill="#d6dbe2"><circle cx="26" cy="10.2" r="1.15"/><circle cx="22.7" cy="15.9" r="1.15"/><circle cx="29.3" cy="15.9" r="1.15"/><animateTransform attributeName="transform" type="rotate" from="0 26 14" to="360 26 14" dur="2s" repeatCount="indefinite"/></g><path d="M12 20.2 C 16 22 22 22 26 20.2" fill="none" stroke="#8b929c" stroke-width="1.2"/><rect x="5" y="25" width="16" height="2.6" rx="1.3" fill="#4b515b"/><circle cx="29" cy="27" r="2" fill="#ff3b30"><animate attributeName="opacity" values="1;0.25;1" dur="1.2s" repeatCount="indefinite"/></circle><rect x="22" y="31.5" width="12" height="3" rx="1.2" fill="#08090b"/><path d="M36 13 L47 8 V31 L36 26 Z" fill="#a7aeb8" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><path d="M39 14.5 L44.5 12" stroke="#eef1f5" stroke-width="1.3" stroke-linecap="round"/><path d="M47 9 L74 1 V38 L47 30 Z" fill="url(#cut-flash)" opacity="0"><animate attributeName="opacity" values="0;0;0.95;0;0" keyTimes="0;0.84;0.88;0.95;1" dur="3.6s" repeatCount="indefinite"/></path><circle cx="47.5" cy="19.5" r="3.6" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;0;0.95;0;0" keyTimes="0;0.84;0.88;0.95;1" dur="3.6s" repeatCount="indefinite"/></circle></svg></i><b>Cut Studio Pro</b><small>vídeos e banners com IA</small></button>
+    <button type="button" data-ver="imagem" style="--accent:#8b7cf6"><i aria-hidden="true"><svg class="img-ico" viewBox="0 0 40 36" aria-hidden="true"><rect x="3" y="5" width="30" height="26" rx="3" fill="#1c1f24" stroke="#111" stroke-width="1.6"/><circle cx="12" cy="13" r="3.2" fill="#ffd60a"/><path d="M5 29l9-9 6 6 4-4 7 7z" fill="#35d07f"/><path class="img-spark" d="M33 2l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#ff4fa3"/></svg></i><b>Estúdio de Imagem</b><small>monte seus banners do seu jeito</small></button>
+    <button type="button" data-ver="cinema" style="--accent:#4d9eff"><i aria-hidden="true"><svg class="cine-clap" viewBox="0 0 40 36" aria-hidden="true"><rect x="3" y="13" width="34" height="21" rx="2.5" fill="#1c1f24" stroke="#111" stroke-width="1.6"/><path d="M3 13h34v6H3z" fill="#fff" stroke="#111" stroke-width="1.4"/><path d="M8 13l4 6M16 13l4 6M24 13l4 6M32 13l4 6" stroke="#111" stroke-width="2.4"/><path d="M7 25h14M7 29h10" stroke="#8b929c" stroke-width="1.4" stroke-linecap="round"/><g class="cine-arm"><path d="M3 7h34v5.5H3z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 7l4 5.5M16 7l4 5.5M24 7l4 5.5M32 7l4 5.5" stroke="#111" stroke-width="2.4"/></g><circle cx="3.5" cy="12" r="1.6" fill="#ff3b30"/></svg></i><b>Estúdio de Cinema</b><small>crie as suas histórias</small></button>
+    </div>
+  </section>
+  </div>
+  <div class="ver" id="ver-ideia" hidden>
   <div class="hero"><div class="hero-ico" aria-hidden="true">🏭</div><div><h1>A melhor publicidade do dia</h1><p class="lead">O app traz a ideia. Você junta com a sua. Só depois a gente cria.</p></div></div>
   <section id="linhas-box" hidden>
     <h2>Hoje o conteúdo é de quê?</h2>
@@ -146,7 +211,140 @@ details summary{cursor:pointer;font-weight:800}
   </section>
 
   <details class="card" id="ant-box" hidden><summary>Ideias dos outros dias</summary><div id="ant"></div></details>
+  </div>
+  <div class="ver estudio" id="ver-cut" style="--accent:#ffc93c" hidden>
+  <div class="hero"><div class="hero-ico" aria-hidden="true"><svg class="cut-cam" viewBox="0 0 50 40" aria-hidden="true"><defs><linearGradient id="h-flash" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0.95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="h-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4049"/><stop offset="1" stop-color="#1c1f24"/></linearGradient></defs><rect x="2" y="3" width="34" height="33" rx="5" fill="url(#h-body)" stroke="#111" stroke-width="1.6"/><rect x="5" y="6" width="28" height="16" rx="3" fill="#0f1114" stroke="#4a5059" stroke-width="0.8"/><circle cx="12" cy="14" r="6.2" fill="#3a3f47" stroke="#111" stroke-width="1.3"/><circle cx="12" cy="14" r="1.8" fill="#d6dbe2"/><g fill="#d6dbe2"><circle cx="12" cy="10.2" r="1.15"/><circle cx="8.7" cy="15.9" r="1.15"/><circle cx="15.3" cy="15.9" r="1.15"/><animateTransform attributeName="transform" type="rotate" from="0 12 14" to="360 12 14" dur="2s" repeatCount="indefinite"/></g><circle cx="26" cy="14" r="6.2" fill="#3a3f47" stroke="#111" stroke-width="1.3"/><circle cx="26" cy="14" r="1.8" fill="#d6dbe2"/><g fill="#d6dbe2"><circle cx="26" cy="10.2" r="1.15"/><circle cx="22.7" cy="15.9" r="1.15"/><circle cx="29.3" cy="15.9" r="1.15"/><animateTransform attributeName="transform" type="rotate" from="0 26 14" to="360 26 14" dur="2s" repeatCount="indefinite"/></g><path d="M12 20.2 C 16 22 22 22 26 20.2" fill="none" stroke="#8b929c" stroke-width="1.2"/><rect x="5" y="25" width="16" height="2.6" rx="1.3" fill="#4b515b"/><circle cx="29" cy="27" r="2" fill="#ff3b30"><animate attributeName="opacity" values="1;0.25;1" dur="1.2s" repeatCount="indefinite"/></circle><rect x="22" y="31.5" width="12" height="3" rx="1.2" fill="#08090b"/><path d="M36 13 L47 8 V31 L36 26 Z" fill="#a7aeb8" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><path d="M39 14.5 L44.5 12" stroke="#eef1f5" stroke-width="1.3" stroke-linecap="round"/><path d="M47 9 L74 1 V38 L47 30 Z" fill="url(#h-flash)" opacity="0"><animate attributeName="opacity" values="0;0;0.95;0;0" keyTimes="0;0.84;0.88;0.95;1" dur="3.6s" repeatCount="indefinite"/></path><circle cx="47.5" cy="19.5" r="3.6" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;0;0.95;0;0" keyTimes="0;0.84;0.88;0.95;1" dur="3.6s" repeatCount="indefinite"/></circle></svg></div><div><h1>Cut Studio Pro</h1><p class="lead">Criação e edição de conteúdos.</p></div></div>
+          <p class="tile-section-desc">Use sua imaginação: crie banners e vídeos fantásticos.</p>
+          <!-- Botões normais de novo (Franklin, 2026-11-23): ao tocar abre "Ver como funciona" (vídeo) ou "Usar agora". -->
+          <div class="tile-grid">
+            <!-- Botão com vídeo (Franklin, 2026-11-11): igual CapCut/Canva, o próprio
+                 efeito é o botão. 1º toque abre o vídeo ensinando (com som se quiser),
+                 "Usar agora" leva à tela de edição. Vídeo em /video/demos/.
+                 Os botões com vídeo ficam juntos na mesma linha. -->
+            <button type="button" class="tile" data-tile="estudio-imagem" data-demo="/video/demos/banner.mp4" data-demo-title="Banner: sua foto vira banner">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5L5 20"/></svg>
+              <span class="tile-name">Banner</span><span class="tile-sub">sua foto vira banner</span>
+            </button>
+            <button type="button" class="tile" data-tile="estudio-criar-img" data-demo="/video/demos/criar-imagem.mp4" data-demo-title="Criar imagem: descreva e a IA cria">
+              <svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4zM19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+              <span class="tile-name">Criar imagem</span><span class="tile-sub">descreva e a IA cria</span>
+            </button>
+            <button type="button" class="tile" data-tile="estudio-lab" data-demo="/video/demos/lab-ia.mp4" data-demo-title="Lab. de IA: conte a sua ideia">
+              <svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 15h9"/></svg>
+              <span class="tile-name">Lab. de IA</span><span class="tile-sub">conte a sua ideia</span>
+            </button>
+            <button type="button" class="tile" data-tile="estudio-video" data-demo="/video/demos/modelos.mp4" data-demo-title="Modelos: pedidos prontos pra cada post">
+              <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 11h18M7 7l2 4M12 7l2 4M17 7l2 4"/></svg>
+              <span class="tile-name">Modelos</span><span class="tile-sub">pedidos prontos, automáticos e efeitos</span>
+            </button>
+            <button type="button" class="tile" data-tile="estudio-movimento" data-demo="/video/demos/movimento.mp4" data-demo-title="Vídeo em movimento: 11 efeitos pro seu produto">
+              <svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9z"/></svg>
+              <span class="tile-name">Vídeo em movimento</span><span class="tile-sub">promocional, até 90 s</span>
+            </button>
+            <button type="button" class="tile" data-tile="estudio-ferramentas" data-demo="/video/demos/ferramentas.mp4" data-demo-title="Ferramentas: o seu estúdio completo">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              <span class="tile-name">Ferramentas</span><span class="tile-sub">cortar, música, legenda…</span>
+            </button>
+            <button type="button" class="tile" data-tile="estudio-meus" data-demo="/video/demos/minhas-criacoes.mp4" data-demo-title="Minhas criações: tudo o que você cria fica aqui">
+              <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              <span class="tile-name">Minhas criações</span><span class="tile-sub">aprovar e postar</span>
+            </button>
+            <button type="button" class="tile" data-tile="estudio-guia" data-demo="/video/demos/como-funciona.mp4" data-demo-title="Como funciona: o Cut Studio Pro inteiro">
+              <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7M8 11h7"/></svg>
+              <span class="tile-name">Como funciona</span><span class="tile-sub">o que cada ferramenta faz</span>
+            </button>
+          </div>
+        
+  </div>
+  <div class="ver estudio" id="ver-imagem" style="--accent:#8b7cf6" hidden>
+  <div class="hero"><div class="hero-ico" aria-hidden="true"><svg class="img-ico" viewBox="0 0 40 36" aria-hidden="true"><rect x="3" y="5" width="30" height="26" rx="3" fill="#1c1f24" stroke="#111" stroke-width="1.6"/><circle cx="12" cy="13" r="3.2" fill="#ffd60a"/><path d="M5 29l9-9 6 6 4-4 7 7z" fill="#35d07f"/><path class="img-spark" d="M33 2l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#ff4fa3"/></svg></div><div><h1>Estúdio de Imagem</h1><p class="lead">Monte seus banners do seu jeito.</p></div></div>
+          <p class="tile-section-desc">Crie e edite imagens como um designer: modelos prontos, tirar fundo, textos, filtros e o tamanho certo de cada rede. Só imagem, nada de vídeo.</p>
+          <div class="tile-grid">
+            <a class="tile" href="/estudio-imagem.html#modelos">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg>
+              <span class="tile-name">Modelos prontos</span><span class="tile-sub">oferta, stories, panfleto, logo</span>
+            </a>
+            <a class="tile" href="/estudio-imagem.html#editar">
+              <svg viewBox="0 0 24 24"><path d="M6 3l3 3M3 6l3-3M14 4l6 6-10 10H4v-6z"/></svg>
+              <span class="tile-name">Tirar fundo</span><span class="tile-sub">só o produto, sem fundo</span>
+            </a>
+            <a class="tile" href="/estudio-imagem.html#texto">
+              <svg viewBox="0 0 24 24"><path d="M4 6V4h16v2M12 4v16M9 20h6"/></svg>
+              <span class="tile-name">Textos e fontes</span><span class="tile-sub">títulos, contorno, faixas</span>
+            </a>
+            <a class="tile" href="/estudio-imagem.html#tamanho">
+              <svg viewBox="0 0 24 24"><rect x="3" y="7" width="10" height="14" rx="1"/><rect x="15" y="3" width="6" height="10" rx="1"/></svg>
+              <span class="tile-name">Tamanhos</span><span class="tile-sub">Instagram, Stories, YouTube…</span>
+            </a>
+            <a class="tile" href="/estudio-imagem.html#fundo">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg>
+              <span class="tile-name">Fundos e cores</span><span class="tile-sub">cor, degradê ou foto</span>
+            </a>
+            <a class="tile" href="/estudio-imagem.html#elementos">
+              <svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>
+              <span class="tile-name">Elementos</span><span class="tile-sub">formas, selos, figurinhas</span>
+            </a>
+          </div>
+          <a class="cinema-cta" href="/estudio-imagem.html">🎨 Abrir o Estúdio de Imagem</a>
+        
+  </div>
+  <div class="ver estudio" id="ver-cinema" style="--accent:#4d9eff" hidden>
+  <div class="hero"><div class="hero-ico" aria-hidden="true"><svg class="cine-clap" viewBox="0 0 40 36" aria-hidden="true"><rect x="3" y="13" width="34" height="21" rx="2.5" fill="#1c1f24" stroke="#111" stroke-width="1.6"/><path d="M3 13h34v6H3z" fill="#fff" stroke="#111" stroke-width="1.4"/><path d="M8 13l4 6M16 13l4 6M24 13l4 6M32 13l4 6" stroke="#111" stroke-width="2.4"/><path d="M7 25h14M7 29h10" stroke="#8b929c" stroke-width="1.4" stroke-linecap="round"/><g class="cine-arm"><path d="M3 7h34v5.5H3z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 7l4 5.5M16 7l4 5.5M24 7l4 5.5M32 7l4 5.5" stroke="#111" stroke-width="2.4"/></g><circle cx="3.5" cy="12" r="1.6" fill="#ff3b30"/></svg></div><div><h1>Estúdio de Cinema</h1><p class="lead">Seja diretor, crie suas histórias.</p></div></div>
+          <div class="cinema-box">
+            <h4>🎥 O que é</h4>
+            <p>Um espaço pra você criar <strong>histórias em vídeo</strong> e montar o seu próprio <strong>canal de conteúdo orgânico</strong> (que cresce sem pagar anúncio). Real, fantasia ou ficção: você escolhe a história, a gente te ajuda com o <strong>roteiro</strong> e o Cut Studio Pro transforma em filme.</p>
+          </div>
+          <div class="cinema-box">
+            <h4>✨ O que você pode criar</h4>
+            <ul>
+              <li>📖 <strong>A história da sua vida</strong>: o seu livro ou o seu filme, capítulo por capítulo.</li>
+              <li>🏢 <strong>A história da sua empresa</strong>: como começou, as dificuldades, a virada e o hoje.</li>
+              <li>🎨 <strong>Desenho animado</strong>: histórias no estilo dos desenhos antigos, com personagens criados por você.</li>
+              <li>🧚 <strong>Fantasia e ficção</strong>: personagens, mundos e aventuras inventados.</li>
+              <li>🏙️ <strong>Histórias de lugares</strong>: o seu bairro, a sua cidade, a sua família.</li>
+              <li>🔥 <strong>Conteúdo viral pra empresa</strong>: histórias que prendem e fazem a marca ser lembrada.</li>
+              <li>📺 <strong>O seu próprio canal</strong>: série de episódios no YouTube, Reels, Shorts e TikTok.</li>
+            </ul>
+          </div>
+          <div class="cinema-box">
+            <h4>📝 O segredo é o roteiro</h4>
+            <p>Qualquer tipo de história segue o mesmo esqueleto. É ele que prende quem assiste até o fim:</p>
+            <ol>
+              <li><strong>Gancho</strong>: a primeira frase que faz a pessoa parar de rolar a tela.</li>
+              <li><strong>Começo</strong>: quem é o personagem e onde ele está.</li>
+              <li><strong>Dificuldade</strong>: o problema, a crise, o desafio.</li>
+              <li><strong>Virada</strong>: o que mudou tudo.</li>
+              <li><strong>Final</strong>: a lição e o convite pra próxima história.</li>
+            </ol>
+            <p>Uma história longa vira vários cortes curtos pras outras redes: um conteúdo alimenta todas.</p>
+          </div>
+          <div class="cinema-box">
+            <h4>🎬 Quer criar um vídeo como esse? Vai ser assim</h4>
+            <ol>
+              <li>Escolha o tipo de história: vida, empresa, desenho animado, fantasia…</li>
+              <li>Carregue as imagens dos seus personagens e do seu produto.</li>
+              <li>Escolha a duração do vídeo.</li>
+              <li>Escreva o roteiro com a nossa ajuda, ou cole o seu.</li>
+              <li>Toque em criar e dê o play. O filme fica em 📁 Minhas criações, pronto pra postar.</li>
+            </ol>
+            <p><strong>Em breve aqui no app.</strong> Enquanto isso, a gente te ensina e monta junto com você pelo WhatsApp.</p>
+          </div>
+          <div class="cinema-box">
+            <h4>⚠️ Crie com segurança</h4>
+            <p>Use personagens, fotos e músicas próprios ou liberados. Personagens de filmes, desenhos e marcas famosas têm dono. Se a ficção usar pessoas reais, deixe claro que é ficção.</p>
+          </div>
+          <!-- Meus projetos (Franklin, 2026-10-31): aprovar o vídeo bloco por bloco. Só admin por enquanto. -->
+          <a id="cinema-projetos-link" class="cinema-cta" hidden href="/cinema-projetos.html" style="--accent:#35d07f">📁 Meus projetos — acompanhar e aprovar os vídeos</a>
+          <a class="cinema-cta" href="/estudio-de-cinema.html" style="--accent:#fff">📄 Ver tudo sobre o Estúdio de Cinema</a>
+          <a class="cinema-cta" href="https://wa.me/5521999059608?text=Ol%C3%A1!%20Quero%20aprender%20a%20criar%20hist%C3%B3rias%20no%20Cut%20Studio%20CINEMA." target="_blank" rel="noopener">🎓 Quer aprender a fazer esse tipo de vídeo? Fale com a gente no WhatsApp</a>
+        
+  </div>
 </main>
+<dialog id="demo" aria-labelledby="demo-nome">
+  <form method="dialog"><h2 id="demo-nome"></h2><button class="x" aria-label="Fechar">✕</button></form>
+  <div class="linha"><button type="button" class="btn" id="demo-ver">🎬 Ver como funciona</button><button type="button" class="btn main" id="demo-usar">✨ Usar agora</button></div>
+  <div id="demo-player" hidden><video id="demo-video" playsinline loop controls></video><button type="button" class="btn" id="demo-som">🔊 Ouvir explicação</button></div>
+</dialog>
 <script>
 (function () {
   'use strict';
@@ -192,7 +390,7 @@ details summary{cursor:pointer;font-weight:800}
     $('visitante').hidden = true;
     $('negocio-box').hidden = !dados.precisaNegocio;
     ideia = dados.hoje;
-    if (dados.linha) linha = dados.linha;
+    if (dados.linha) linha = linhaPedida = dados.linha;
     $('linhas-box').hidden = !dados.linhas;
     $('linhas').innerHTML = (dados.linhas || []).map(function (l) { return '<button type="button" data-linha="' + l.id + '" aria-pressed="' + (l.id === linha) + '"><span aria-hidden="true">' + LINHA_ICO[l.id] + '</span>' + esc(l.nome) + '<small>' + esc(l.sub) + '</small></button>'; }).join('');
     var dicas = dados.dicasLoja || [];
@@ -344,7 +542,57 @@ details summary{cursor:pointer;font-weight:800}
   $('fotos').onchange = function () { var n = this.files.length; $('fotos-nome').textContent = n ? n + (n === 1 ? ' foto escolhida' : ' fotos escolhidas') : ''; };
   $('criar').onclick = criar;
 
-  if (cred) acao('hoje', {}, 'Pensando na melhor publicidade para hoje...'); else visitante();
+  // Menu da Fábrica: o endereço (#cut, #imagem...) guarda a área aberta, então o voltar do celular funciona.
+  // A ideia do dia só é pedida à IA quando a pessoa abre a área dela.
+  var VER = ['menu', 'ideia', 'cut', 'imagem', 'cinema'], linhaPedida = linha;
+  var CUT = { 'estudio-video': '#modelos', 'estudio-imagem': '#tool-banner', 'estudio-movimento': '#tool-promo', 'estudio-criar-img': '#tool-criar-img', 'estudio-ferramentas': '#criar', 'estudio-meus': '#meus', 'estudio-lab': '#lab' };
+  function area() { var h = location.hash.slice(1); return VER.indexOf(h) > 0 ? h : 'menu'; }
+  function abrir() {
+    var v = area();
+    VER.forEach(function (n) { $('ver-' + n).hidden = n !== v; });
+    if ($('demo').open) $('demo').close();
+    $('back').href = v === 'menu' ? '/' : '#';
+    window.scrollTo(0, 0);
+    if (v === 'ideia') { if (!cred) visitante(); else if (!dados || linhaPedida !== linha) acao('hoje', { linha: linhaPedida }, 'Pensando na melhor publicidade para hoje...'); }
+  }
+  // Só a conta do Franklin tem quatro escolhas no automático e os projetos do Cinema.
+  var AUTO = [['agencia', 'Agência', 'vender serviço'], ['loja', 'Loja', 'vender produto'], ['marketplace', 'Marketplace', 'atrair afiliados'], ['academia', 'Academia', 'VIP Saúde']];
+  if (cred) api('/api/brand', { action: 'get' }).then(function (j) {
+    if (j.client !== 'frank') return;
+    $('cinema-projetos-link').hidden = false;
+    $('menu-auto').innerHTML = AUTO.map(function (a) { return '<button type="button" data-ver="ideia" data-linha="' + a[0] + '"><i aria-hidden="true">' + LINHA_ICO[a[0]] + '</i><b>' + a[1] + '</b><small>' + a[2] + '</small></button>'; }).join('');
+  }).catch(function () { /* sem resposta: fica o botão único */ });
+  // Leva a pessoa para a ferramenta já com o login; sem conta, vai para o cadastro.
+  function usar(url) {
+    if (!cred) { location.href = '/#cadastrar'; return; }
+    try { localStorage.setItem('mvo_report_handoff', JSON.stringify(cred)); } catch (e) { /* aparelho sem espaço: a tela pede o login */ }
+    location.href = url;
+  }
+  $('ver-menu').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; linhaPedida = b.dataset.linha || linha; location.hash = b.dataset.ver; };
+  document.querySelectorAll('.estudio').forEach(function (t) {
+    t.onclick = function (e) {
+      var el = e.target.closest('.tile, a'); if (!el) return;
+      if (el.dataset.demo) { demonstrar(el); return; }
+      var url = el.getAttribute('href'); if (/^https:/.test(url)) return;
+      e.preventDefault(); usar(url);
+    };
+  });
+  var video = $('demo-video');
+  function demonstrar(el) {
+    var id = el.dataset.tile;
+    $('demo-nome').textContent = el.dataset.demoTitle;
+    $('demo-player').hidden = true; video.dataset.src = el.dataset.demo;
+    $('demo-usar').onclick = function () { if (id === 'estudio-guia') location.href = 'https://maquinadevendasonline.com.br/cut-estudio/'; else usar('/estudio.html' + CUT[id]); };
+    $('demo').showModal();
+  }
+  function somDemo() { $('demo-som').textContent = video.muted ? '🔊 Ouvir explicação' : '🔇 Tirar o som'; }
+  $('demo-ver').onclick = function () { $('demo-player').hidden = false; if (video.getAttribute('src') !== video.dataset.src) video.src = video.dataset.src; video.muted = true; video.currentTime = 0; somDemo(); video.play().catch(function () {}); };
+  $('demo-som').onclick = function () { video.muted = !video.muted; if (!video.muted) { video.currentTime = 0; video.play().catch(function () {}); } somDemo(); };
+  $('demo').onclose = function () { video.pause(); };
+  $('demo').onclick = function (e) { if (e.target === this) this.close(); };
+  $('back').onclick = function (e) { if (area() === 'menu') return; e.preventDefault(); history.replaceState(null, '', location.pathname + location.search); abrir(); };
+  window.addEventListener('hashchange', abrir);
+  abrir();
 })();
 </script>
 </body>
