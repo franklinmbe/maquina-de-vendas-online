@@ -107,7 +107,9 @@ async function fotoDoProduto(id, n) {
   return { tipo, buffer: Buffer.from(await r.arrayBuffer()) };
 }
 
-const linhaDe = (client, body) => (client === 'frank' && Object.prototype.hasOwnProperty.call(LINHAS, body.linha) ? body.linha : 'agencia');
+// O aluno da Academia VIP Saúde fala da academia ou de produto da loja, que ele vende como afiliado (Franklin, 2026-12-29).
+const linhasDe = (client) => (client === 'frank' ? Object.keys(LINHAS) : /^academia-/.test(client) ? ['academia', 'loja'] : ['agencia']);
+const linhaDe = (client, body) => { const l = linhasDe(client); return l.includes(body.linha) ? body.linha : l[0]; };
 const linhaDaIdeia = (i) => i.linha || 'agencia';
 const negocioDaLinha = (client, dados, linha) => LINHAS[linha].negocio || negocioDe(client, dados);
 
@@ -146,6 +148,7 @@ function gravar(client, dados) {
 function negocioDe(client, dados) {
   if (dados.negocio) return dados.negocio;
   if (NEGOCIO_PADRAO[client]) return NEGOCIO_PADRAO[client];
+  if (/^academia-/.test(client)) return LINHAS.academia.negocio;
   return String(client).endsWith('-rjinox') ? NEGOCIO_RJINOX : '';
 }
 
@@ -264,12 +267,12 @@ function paraTela(client, dados, linha) {
   const negocio = negocioDe(client, dados);
   const ideias = dados.ideias.map((i) => {
     const f = FORMATOS[i.formato];
-    return { ...i, versoes: undefined, temAnterior: (i.versoes || []).length > 0, linhaNome: client === 'frank' ? LINHAS[linhaDaIdeia(i)].nome : undefined, formatoNome: f.nome, format: f.format, creditos: f.creditos, reais: client === 'frank' ? f.reais : undefined, pedido: montarPedido(i) };
+    return { ...i, versoes: undefined, temAnterior: (i.versoes || []).length > 0, linhaNome: linhasDe(client).length > 1 ? LINHAS[linhaDaIdeia(i)].nome : undefined, formatoNome: f.nome, format: f.format, creditos: f.creditos, reais: client === 'frank' ? f.reais : undefined, pedido: montarPedido(i) };
   });
   const atual = ideias.find((i) => i.dia === hoje() && i.status !== 'descartada' && linhaDaIdeia(i) === linha) || null;
-  const escolhas = client === 'frank' ? {
+  const escolhas = linhasDe(client).length > 1 ? {
     linha,
-    linhas: Object.entries(LINHAS).map(([id, l]) => ({ id, nome: l.nome, sub: l.sub })),
+    linhas: linhasDe(client).map((id) => ({ id, nome: LINHAS[id].nome, sub: LINHAS[id].sub })),
     dicasLoja: linha === 'loja' && dados.dicasLoja && dados.dicasLoja.dia === hoje() ? dados.dicasLoja.itens : [],
     produtos: linha === 'loja' ? vitrine.itens.map((p) => ({ id: p.id, nome: p.nome })) : [],
   } : {};
