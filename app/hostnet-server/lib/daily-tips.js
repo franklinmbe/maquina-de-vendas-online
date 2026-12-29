@@ -119,4 +119,4 @@ async function runDailyTips({ onlyClient = null, date = todayInBrazil() } = {}) 
   return { date, summary };
 }
 
-module.exports = { runDailyTips };
+module.exports = { runDailyTips, summarizePanel };

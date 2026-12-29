@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Fábrica de Conteúdo</title>
+<script src="/js/brand.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+/* Mesmo modelo de topo da página Anúncios online, no turquesa da Fábrica. */
+:root{--ground:#111315;--surface:#1A1D21;--ink:#E9EBEE;--muted:#A9B2BC;--line:#2E3339;--accent:#33D6CB;--soft:#0F2928;--good:#5CC98A;--warn:#F0B35A;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:Archivo,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 90px;display:grid;gap:18px}
+.wrap>*{min-width:0}
+[hidden]{display:none!important}
+p,h1,h2,h3{margin:0}
+.top{display:flex;align-items:center;gap:12px}
+.back{color:var(--ink);text-decoration:none;font-size:1.8rem;line-height:1;padding:4px 8px 4px 0}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:var(--soft);border:1px solid var(--accent);color:var(--accent);font-weight:800;font-size:.85rem}
+.badge i{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:pisca 1.6s ease-in-out infinite}
+.hero{display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,var(--soft),#14181C 70%);border:1px solid #1D5550;border-radius:18px;padding:18px}
+.hero-ico{font-size:2.4rem;width:70px;height:70px;flex:none;display:grid;place-items:center;border-radius:18px;background:#0A1F1E;border:2px solid var(--accent);box-shadow:0 0 18px rgba(51,214,203,.45);animation:balanca 2.4s ease-in-out infinite}
+h1{font-size:clamp(1.5rem,7vw,2.2rem);line-height:1.1;color:#E9FFFD;text-shadow:0 0 6px rgba(51,214,203,.9),0 0 18px rgba(51,214,203,.5);animation:acende 2.2s ease-in-out infinite}
+.lead{color:var(--muted);margin-top:6px}
+@keyframes acende{50%{text-shadow:0 0 3px rgba(51,214,203,.4)}}
+@keyframes pisca{50%{opacity:.3}}
+@keyframes balanca{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){h1,.hero-ico,.badge i{animation:none}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:14px}
+.card.dia{border:2px solid var(--accent)}
+.card>*{min-width:0}
+h2{font-size:1.25rem;font-weight:800;line-height:1.25}
+h3{font-size:.95rem;color:var(--accent);font-weight:800;margin-bottom:3px}
+.fmt{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-weight:800}
+.fmt b{background:var(--accent);color:#052220;border-radius:999px;padding:6px 14px}
+.fmt span{color:var(--muted);font-weight:600;font-size:.95rem}
+.abre{font-size:1.15rem;font-weight:800;color:#fff}
+ol{margin:0;padding-left:1.3em}
+.leg{white-space:pre-line;overflow-wrap:anywhere}
+.dica{background:var(--soft);border-radius:12px;padding:12px 14px}
+textarea{font:inherit;width:100%;min-height:96px;resize:vertical;padding:12px;border-radius:12px;border:1px solid #47505A;background:#111417;color:var(--ink)}
+textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.linha{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:inherit;font-weight:800;padding:13px 18px;border-radius:12px;border:2px solid var(--accent);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;text-align:center;flex:1 1 160px}
+.btn:hover{box-shadow:0 0 16px rgba(51,214,203,.55)}
+.btn.main{background:var(--accent);color:#052220;font-size:1.1rem}
+.btn.fraco{border-color:#47505A}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.rec{background:#C62828;border-color:#FF8A8A;color:#fff}
+.redes{display:grid;gap:8px;border:0;padding:0;margin:0}
+.redes legend{padding:0;margin-bottom:6px}
+.redes label{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid #47505A;border-radius:12px;cursor:pointer;overflow-wrap:anywhere}
+.redes input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.msg{border-radius:12px;padding:13px 15px}
+.msg.ok{background:#15291E;color:#8FE3B1}
+.msg.err{background:#3A1919;color:#FFB4B4}
+.msg.info{background:var(--soft)}
+.nota{color:var(--muted);font-size:.92rem}
+details summary{cursor:pointer;font-weight:800}
+.ant{border-top:1px solid var(--line);padding:12px 0}
+.ant p{margin-top:6px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top"><a class="back" href="/" aria-label="Voltar para o início">←</a><span class="badge"><i></i>Fábrica de Conteúdo</span></div>
+  <div class="hero"><div class="hero-ico" aria-hidden="true">🏭</div><div><h1>A melhor publicidade do dia</h1><p class="lead">O app traz a ideia. Você junta com a sua. Só depois a gente cria.</p></div></div>
+  <div id="aviso" role="status" aria-live="polite"></div>
+
+  <section class="card" id="visitante" hidden>
+    <div class="fmt"><b>🎬 Vídeo narrado</b><span>exemplo de ideia do dia</span></div>
+    <h2>Quem demora a responder perde a venda</h2>
+    <p class="abre">“Seu cliente mandou mensagem. E agora?”</p>
+    <ol><li>Celular tocando no balcão, com a loja cheia</li><li>A mensagem esperando resposta</li><li>O dono respondendo com calma, tudo organizado</li></ol>
+    <p class="dica"><b>A sua parte:</b> conte uma vez em que isso aconteceu com você.</p>
+    <p>Todo dia uma ideia feita para a sua empresa. Você mistura com a sua, aprova e publica nas suas redes.</p>
+    <div class="linha"><a class="btn main" href="/#cadastrar">Cadastrar e receber a minha ideia</a></div>
+  </section>
+
+  <section class="card" id="negocio-box" hidden>
+    <h2>O que a sua empresa vende?</h2>
+    <p class="nota">Escreva uma vez só. As ideias do dia vão sair daqui.</p>
+    <textarea id="negocio" maxlength="800" aria-label="O que a sua empresa vende" placeholder="Ex.: Pizzaria de bairro em Madureira, entrega à noite, famosa pela borda recheada."></textarea>
+    <div class="linha"><button class="btn main" id="negocio-salvar">Ver a ideia de hoje</button></div>
+  </section>
+
+  <section class="card" id="pronto-box" hidden></section>
+
+  <section class="card dia" id="dia" hidden></section>
+
+  <section class="card" id="sua" hidden>
+    <h2>Junte a sua ideia</h2>
+    <p class="nota" id="sua-parte"></p>
+    <textarea id="minha" maxlength="1500" aria-label="A sua ideia" placeholder="Escreva ou fale: o que você mudaria? Que caso real quer contar?"></textarea>
+    <div class="linha">
+      <button class="btn" id="falar">🎤 Falar a minha ideia</button>
+      <button class="btn main" id="misturar">Juntar as duas ideias</button>
+    </div>
+    <div class="linha">
+      <button class="btn fraco" id="voltar">↩️ Voltar à versão anterior</button>
+      <button class="btn fraco" id="outra">🔄 Me dá outra ideia</button>
+    </div>
+  </section>
+
+  <section class="card" id="criar-box" hidden>
+    <h2 id="criar-tit">Gostou? Então vamos criar</h2>
+    <fieldset class="redes" id="redes"><legend class="nota">Onde publicar depois que você aprovar:</legend><div id="redes-lista" class="redes"></div></fieldset>
+    <div><button class="btn fraco" id="foto-btn" style="width:100%">📷 Usar fotos minhas (opcional)</button><input type="file" id="fotos" accept="image/*" multiple hidden><p class="nota" id="fotos-nome"></p></div>
+    <div class="linha"><button class="btn main" id="criar"></button></div>
+    <p class="nota">Nada é publicado agora. Você vê pronto e aprova antes.</p>
+  </section>
+
+  <details class="card" id="ant-box" hidden><summary>Ideias dos outros dias</summary><div id="ant"></div></details>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var ICO = { banner: '🖼️', carrossel: '🔄', video: '🎬', movimento: '✨' };
+  var NOME = { facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube', telegram: 'Telegram' };
+  var cred = null, dados = null, ideia = null, contas = null, ocupado = false, relogio = null;
+
+  function lerSessao(k) { try { var s = JSON.parse(localStorage.getItem(k) || 'null'); return s && s.identifier && s.password ? { identifier: s.identifier, password: s.password } : null; } catch (e) { return null; } }
+  cred = lerSessao('mvo_session') || (/[?&]visitante=1/.test(location.search) ? null : lerSessao('mvo_report_handoff'));
+
+  function aviso(tipo, texto) { $('aviso').innerHTML = texto ? '<p class="msg ' + tipo + '">' + esc(texto) + '</p>' : ''; if (texto && tipo === 'err') $('aviso').scrollIntoView({ block: 'center' }); }
+  function travar(sim) { ocupado = sim; ['misturar', 'voltar', 'outra', 'criar', 'negocio-salvar'].forEach(function (id) { $(id).disabled = sim; }); }
+
+  async function api(url, corpo) {
+    var r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({}, cred, corpo)) });
+    var j = await r.json().catch(function () { return {}; });
+    if (!r.ok) { var e = new Error(j.error || 'Não deu certo. Tente de novo.'); e.status = r.status; throw e; }
+    return j;
+  }
+  async function acao(nome, corpo, esperando) {
+    if (ocupado) return false;
+    travar(true); aviso('info', esperando);
+    try { dados = await api('/api/fabrica', Object.assign({ action: nome }, corpo)); aviso(); desenhar(); return true; }
+    catch (e) { if (e.status === 401) { cred = null; aviso(); visitante(); } else aviso('err', e instanceof TypeError ? 'Sem conexão agora. Tente de novo.' : e.message); return false; }
+    finally { travar(false); }
+  }
+
+  function visitante() { ['negocio-box', 'dia', 'sua', 'criar-box', 'pronto-box', 'ant-box'].forEach(function (id) { $(id).hidden = true; }); $('visitante').hidden = false; }
+
+  function corpoIdeia(i) {
+    var falado = i.formato === 'video' || i.formato === 'movimento';
+    return '<p class="abre">“' + esc(i.abertura) + '”</p>' +
+      '<div><h3>O que aparece</h3><ol>' + (i.cenas || []).map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ol></div>' +
+      '<div><h3>' + (falado ? 'O que é falado' : 'Texto da arte') + '</h3><p>' + esc(i.texto) + '</p></div>' +
+      '<details><summary>Legenda do post</summary><p class="leg">' + esc(i.legenda) + '</p></details>';
+  }
+  function custo(i) { return i.reais ? 'cerca de R$ ' + i.reais.toFixed(2).replace('.', ',') : 'cerca de ' + i.creditos + ' créditos'; }
+
+  function desenhar() {
+    $('visitante').hidden = true;
+    $('negocio-box').hidden = !dados.precisaNegocio;
+    ideia = dados.hoje;
+    ['dia', 'sua', 'criar-box'].forEach(function (id) { $(id).hidden = !ideia; });
+    clearTimeout(relogio); $('pronto-box').hidden = true;
+    if (ideia) {
+      $('dia').innerHTML = '<div class="fmt"><b>' + ICO[ideia.formato] + ' ' + esc(ideia.formatoNome) + '</b><span>' + custo(ideia) + ' para criar</span></div>' +
+        '<h2>' + esc(ideia.titulo) + '</h2><p class="dica"><b>' + (ideia.minha ? 'Como juntei as duas: ' : 'Por que hoje: ') + '</b>' + esc(ideia.porque) + '</p>' + corpoIdeia(ideia);
+      $('sua-parte').textContent = ideia.suaParte || '';
+      $('voltar').hidden = !ideia.temAnterior;
+      $('criar').textContent = (ideia.pasta ? 'Criar de novo: ' : 'Criar ') + ideia.formatoNome.toLowerCase() + ' (' + custo(ideia) + ')';
+      $('criar-tit').textContent = ideia.pasta ? 'Quer fazer outra versão?' : 'Gostou? Então vamos criar';
+      if (ideia.pasta) acompanhar(ideia.pasta);
+      carregarContas();
+    }
+    $('ant-box').hidden = !dados.anteriores.length;
+    $('ant').innerHTML = dados.anteriores.map(function (i) {
+      return '<div class="ant"><details><summary>' + ICO[i.formato] + ' ' + esc(i.dia.split('-').reverse().slice(0, 2).join('/')) + ' · ' + esc(i.titulo) + '</summary><div style="display:grid;gap:12px;margin-top:10px">' + corpoIdeia(i) + '</div></details></div>';
+    }).join('');
+  }
+
+  // Só as contas da própria pessoa. No login do Franklin a autorização da Meta
+  // traz junto as páginas dos clientes: elas nunca aparecem nem entram aqui.
+  async function carregarContas() {
+    if (!contas) {
+      $('redes-lista').innerHTML = '<p class="nota">Carregando as suas redes...</p>';
+      try {
+        var j = await api('/api/connected-accounts', {});
+        contas = (j.accounts || []).filter(function (a) { return a.client === dados.client && !a.outroCliente && NOME[a.platform] && !/^⚠️/.test(a.name); });
+      } catch (e) { $('redes-lista').innerHTML = '<p class="nota">Não consegui carregar as suas redes. Recarregue a página.</p>'; return; }
+    }
+    var video = ideia.format[0] === 'reels';
+    var lista = contas.map(function (a, n) { return { a: a, n: n }; }).filter(function (x) { return x.a.platform !== 'youtube' || video; });
+    $('redes-lista').innerHTML = lista.length ? lista.map(function (x) {
+      var marcado = x.a.platform !== 'telegram' && !(dados.client === 'frank' && /academia/i.test(x.a.name));
+      return '<label><input type="checkbox" value="' + x.n + '"' + (marcado ? ' checked' : '') + '><span><b>' + NOME[x.a.platform] + '</b> · ' + esc(x.a.name) + '</span></label>';
+    }).join('') : '<p class="msg info">Você ainda não conectou uma rede social. Conecte na tela inicial, em “Conecte aqui as suas redes sociais”.</p>';
+  }
+
+  async function criar() {
+    if (ocupado || !ideia) return;
+    var marcadas = Array.prototype.map.call($('redes-lista').querySelectorAll('input:checked'), function (i) { var a = contas[+i.value]; return { platform: a.platform, name: a.name, viaPostiz: false }; });
+    // Sem lista de redes o servidor publicaria em TODAS as contas conectadas.
+    if (!marcadas.length) { aviso('err', 'Marque pelo menos uma rede para publicar depois.'); return; }
+    var fotos = Array.prototype.slice.call($('fotos').files || []);
+    var atual = ideia;
+    travar(true); aviso('info', 'Enviando para a fábrica...');
+    try {
+      var fd = new FormData();
+      fd.append('identifier', cred.identifier); fd.append('password', cred.password);
+      fd.append('instruction', 'Cliente: ' + atual.pedido + (fotos.length ? '\nUse as fotos que anexei.' : ''));
+      fd.append('networks', JSON.stringify(marcadas));
+      fd.append('format', JSON.stringify(atual.format));
+      if (dados.client === 'frank') fd.append('targetClient', 'frank');
+      if (atual.formato === 'video' || atual.formato === 'movimento') fd.append('narrationText', atual.texto);
+      if (atual.formato === 'movimento') { fd.append('motionVideo', 'true'); fd.append('motionExtend', 'true'); }
+      fotos.forEach(function (f) { fd.append('files', f, f.name); });
+      fd.append('requestId', (crypto.randomUUID && crypto.randomUUID()) || Date.now() + '-' + Math.random().toString(36).slice(2));
+      var r = await fetch('/api/commit', { method: 'POST', body: fd });
+      var j = await r.json().catch(function () { return {}; });
+      if (!r.ok) throw new Error(j.error || 'Não consegui enviar. Tente de novo.');
+      dados = await api('/api/fabrica', { action: 'criada', id: atual.id, pasta: String(j.subfolder).split('/').pop() });
+      $('fotos').value = ''; $('fotos-nome').textContent = '';
+      aviso(); desenhar(); $('pronto-box').scrollIntoView({ block: 'center' });
+    } catch (e) { aviso('err', e instanceof TypeError ? 'A conexão caiu no envio. Antes de repetir, veja na tela inicial se o pedido já chegou.' : e.message); }
+    finally { travar(false); }
+  }
+
+  async function acompanhar(pasta) {
+    clearTimeout(relogio);
+    var box = $('pronto-box'); box.hidden = false;
+    var link = '/aprovacao.html?client=' + encodeURIComponent(dados.client) + '&pasta=' + encodeURIComponent(pasta);
+    if (box.dataset.pasta !== pasta) { box.dataset.pasta = pasta; box.innerHTML = '<h2>⚙️ Criando agora</h2><p>Leva alguns minutos. Pode sair desta tela: quando ficar pronto, aparece aqui e na tela inicial.</p>'; }
+    try {
+      var j = await api('/api/pedido-folder', { client: dados.client, pasta: pasta });
+      if (!ideia || ideia.pasta !== pasta) return;
+      var nomes = (j.revisao || []).map(function (f) { return f.name; });
+      var st = (j.root || []).find(function (f) { return f.name === 'geracao-status.json'; });
+      var status = st ? await fetch(st.download_url + '?t=' + Date.now()).then(function (r) { return r.json(); }).catch(function () { return {}; }) : {};
+      if (nomes.indexOf('publicacao-resultado.json') >= 0) { box.innerHTML = '<h2>✅ Aprovado</h2><p>Veja o resultado em cada rede.</p><div class="linha"><a class="btn" href="' + link + '">Ver o resultado</a></div>'; return; }
+      if (nomes.length && /^done/.test(status.status || '')) { box.innerHTML = '<h2>🎉 Ficou pronto</h2><p>Veja, e se gostar, aprove para publicar. Se quiser mudar, escreva em “Junte a sua ideia” e crie de novo.</p><div class="linha"><a class="btn main" href="' + link + '">Ver e aprovar</a></div>'; return; }
+      if (/^(failed|quota|blocked)/.test(status.status || '')) { box.innerHTML = '<h2>⚠️ Não foi criado</h2><p>' + esc(/^quota/.test(status.status) ? (status.lastError || 'Seus créditos do mês acabaram.') : 'A criação não deu certo desta vez. Toque em criar de novo.') + '</p>'; return; }
+    } catch (e) { /* oscilou: tenta de novo na próxima volta */ }
+    relogio = setTimeout(function () { acompanhar(pasta); }, 20000);
+  }
+
+  // Voz: grava, vira texto e entra na caixa para a pessoa conferir.
+  var gravador = null;
+  async function falar() {
+    var b = $('falar');
+    if (gravador) { gravador.stop(); return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) { aviso('err', 'Este aparelho não grava por aqui. Use o microfone do teclado.'); return; }
+    try {
+      var som = await navigator.mediaDevices.getUserMedia({ audio: true }), partes = [], g = new MediaRecorder(som);
+      var limite = setTimeout(function () { if (g.state !== 'inactive') g.stop(); }, 120000);
+      g.ondataavailable = function (e) { if (e.data.size) partes.push(e.data); };
+      g.onstop = async function () {
+        clearTimeout(limite); gravador = null; som.getTracks().forEach(function (t) { t.stop(); });
+        b.classList.remove('rec'); b.disabled = true; b.textContent = 'Escrevendo o que você falou...';
+        try {
+          var fd = new FormData(), tipo = g.mimeType || 'audio/webm';
+          fd.append('identifier', cred.identifier); fd.append('password', cred.password);
+          fd.append('audio', new Blob(partes, { type: tipo }), 'ideia.' + (/mp4/.test(tipo) ? 'm4a' : /ogg/.test(tipo) ? 'ogg' : 'webm'));
+          var r = await fetch('/api/transcrever-audio', { method: 'POST', body: fd }), j = await r.json();
+          if (!r.ok) throw new Error(j.error);
+          $('minha').value = ($('minha').value + ' ' + j.texto).trim(); aviso();
+        } catch (e) { aviso('err', e.message || 'Não entendi o áudio. Tente de novo.'); }
+        b.disabled = false; b.textContent = '🎤 Falar a minha ideia';
+      };
+      g.start(); gravador = g; b.classList.add('rec'); b.textContent = '⏹️ Parar de gravar';
+    } catch (e) { aviso('err', 'Libere o microfone para falar a sua ideia.'); }
+  }
+
+  $('falar').onclick = falar;
+  $('misturar').onclick = async function () {
+    if (!$('minha').value.trim()) { aviso('err', 'Escreva ou fale a sua ideia primeiro.'); return; }
+    if (await acao('misturar', { id: ideia.id, minha: $('minha').value }, 'Juntando as duas ideias...')) { $('minha').value = ''; $('dia').scrollIntoView({ block: 'start' }); }
+  };
+  $('voltar').onclick = function () { acao('voltar', { id: ideia.id }, 'Voltando...'); };
+  $('outra').onclick = async function () { if (await acao('outra', { id: ideia.id }, 'Pensando em outra ideia...')) $('dia').scrollIntoView({ block: 'start' }); };
+  $('negocio-salvar').onclick = async function () { if (await acao('negocio', { negocio: $('negocio').value }, 'Salvando...')) acao('hoje', {}, 'Pensando na melhor publicidade para hoje...'); };
+  $('foto-btn').onclick = function () { $('fotos').click(); };
+  $('fotos').onchange = function () { var n = this.files.length; $('fotos-nome').textContent = n ? n + (n === 1 ? ' foto escolhida' : ' fotos escolhidas') : ''; };
+  $('criar').onclick = criar;
+
+  if (cred) acao('hoje', {}, 'Pensando na melhor publicidade para hoje...'); else visitante();
+})();
+</script>
+</body>
+</html>

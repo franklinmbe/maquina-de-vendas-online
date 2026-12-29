@@ -169,6 +169,10 @@ Franklin pediu que o cliente possa escolher a voz e a música de fundo da narra�
 
 **Como chega no pedido**: a escolha (voz, música, texto) vai junto no `POST /api/commit` (ou `/api/schedule-post`), e `lib/publish-pedido.js` grava um `narracao.json` na pasta do pedido, ao lado de `instrucoes.txt`/`redes.json` — ver instruções de uso em `gestor-de-geracao-ia-google/SKILL.md`. Sem nenhuma escolha feita, o arquivo nem é criado (comportamento de antes, sem mudança).
 
+### 🏭 Fábrica de Conteúdo (Franklin, 2026-12-29)
+
+Botão turquesa na tela inicial, entre a Shopee e o chat, visível pra todos (visitante vê exemplo + cadastro). Tela `public/fabrica-de-conteudo.html`, código `lib/fabrica.js` e `routes/fabrica.js`, dados em `DATA_DIR/fabrica/<cliente>.json`. Decisão do Franklin: **não é piloto automático**. Todo dia o app diz a melhor publicidade do dia e dá a ideia; a pessoa junta a dela; só então cria e aprova. A ideia nasce ao abrir a tela (quem não abre não gasta). Criar usa o `/api/commit` normal (cota, aprovação) e **sempre manda a lista de redes**: a conta frank tem Páginas de clientes na autorização da Meta, e pedido sem `redes.json` publica em todas.
+
 ### 🎬 Estúdio de Cinema (Franklin, 2026-10-26)
 
 Quadro na tela inicial logo abaixo do Cut Studio Pro (`area-cinema` em `app/hostnet-server/public/index.html`): selo branco com claquete aberta + "Estúdio de CINEMA"; entre os dois botões, a frase sem clique "Seja o seu diretor de cinema. Crie suas histórias." (branca, grande). Dentro: o que é (histórias reais, fantasia ou ficção pra canais de conteúdo orgânico), tipos de história, esqueleto do roteiro (gancho, começo, dificuldade, virada, final), passo a passo "em breve no app", aviso de direitos autorais, link pra página `public/estudio-de-cinema.html` e WhatsApp. **A ferramenta de roteiro em si ainda NÃO existe** — só construir quando o Franklin pedir.
