@@ -1,0 +1,92 @@
+[
+  {
+    "channel": "facebook",
+    "name": "Academia VIP Saúde",
+    "file": "1000458856.mp4",
+    "status": "erro",
+    "error": "Falha ao transferir o vídeo pro Facebook Reels: 400 {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}"
+  },
+  {
+    "channel": "facebook-stories",
+    "name": "Academia VIP Saúde",
+    "file": "1000458856.mp4",
+    "status": "ok",
+    "postId": "1905264870654145"
+  },
+  {
+    "channel": "facebook-stories",
+    "name": "Franklin Morais",
+    "file": "1000458856.mp4",
+    "status": "ok",
+    "postId": "1542060757818280"
+  },
+  {
+    "channel": "facebook",
+    "name": "Franklin Morais",
+    "file": "1000458856.mp4",
+    "status": "ok",
+    "postId": "1861463609316988"
+  },
+  {
+    "channel": "instagram-stories",
+    "name": "academia.vip.saude",
+    "file": "1000458856.mp4 (1000458856-parte1.mp4)",
+    "status": "ok",
+    "postId": "18116142071223544",
+    "aviso": "O vídeo 1000458856.mp4 tem 90 segundos e o Stories do Instagram aceita até 60. Saiu em 2 cortes (os que você aprovou), em sequência."
+  },
+  {
+    "channel": "instagram-stories",
+    "name": "franklin_empreendedor_digital",
+    "file": "1000458856.mp4 (1000458856-parte1.mp4)",
+    "status": "ok",
+    "postId": "18148097128615186",
+    "aviso": "O vídeo 1000458856.mp4 tem 90 segundos e o Stories do Instagram aceita até 60. Saiu em 2 cortes (os que você aprovou), em sequência."
+  },
+  {
+    "channel": "instagram",
+    "name": "academia.vip.saude",
+    "file": "1000458856.mp4",
+    "status": "ok",
+    "postId": "17934781725179701"
+  },
+  {
+    "channel": "youtube",
+    "status": "erro",
+    "error": "Google recusou: Token has been expired or revoked."
+  },
+  {
+    "channel": "telegram",
+    "file": "1000458856.mp4",
+    "status": "ok",
+    "messageId": 14
+  },
+  {
+    "channel": "instagram-stories",
+    "name": "academia.vip.saude",
+    "file": "1000458856.mp4 (1000458856-parte2.mp4)",
+    "status": "ok",
+    "postId": "18135051388969256",
+    "aviso": "O vídeo 1000458856.mp4 tem 90 segundos e o Stories do Instagram aceita até 60. Saiu em 2 cortes (os que você aprovou), em sequência."
+  },
+  {
+    "channel": "instagram",
+    "name": "franklin_empreendedor_digital",
+    "file": "1000458856.mp4",
+    "status": "ok",
+    "postId": "18124364123278631"
+  },
+  {
+    "channel": "instagram-stories",
+    "name": "franklin_empreendedor_digital",
+    "file": "1000458856.mp4 (1000458856-parte2.mp4)",
+    "status": "ok",
+    "postId": "18016103796007784",
+    "aviso": "O vídeo 1000458856.mp4 tem 90 segundos e o Stories do Instagram aceita até 60. Saiu em 2 cortes (os que você aprovou), em sequência."
+  },
+  {
+    "channel": "meta-ads",
+    "name": "Meta Ads",
+    "status": "pendente"
+  }
+]
