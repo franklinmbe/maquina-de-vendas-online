@@ -9562,14 +9562,18 @@
       setTimeout(caber, 0);
     })();
     // Celular-vitrine na caixa amarela (Franklin 26/11/2026): todos os produtos da loja, sorteados, 3 s cada.
-    // Lê a lista pública da loja (mvo-cors-app.php libera só isso para o app). Se falhar, fica a lojinha de antes.
+    // Lê a lista pública da loja (mvo-cors-app.php libera só isso para o app). Abre na hora com 60 produtos guardados
+    // (js/vitrine.json + img/vitrine) e troca pela lista ao vivo quando a loja responde (Franklin, 30/12/2026).
     (function () {
       var box = document.querySelector('details.loja-topo');
       if (!box || !window.fetch) return;
       var API = 'https://maquinadevendasonline.com.br/wp-json/wc/store/v1/products?per_page=100&page=';
+      var lista = [], ligado = false;
+      function sorteia(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+      fetch('/js/vitrine.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (g) { if (!ligado && g.length > 1) { lista = sorteia(g); liga(); } }).catch(function () {});
       function pagina(n) { return fetch(API + n).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }); }
       Promise.all([pagina(1), pagina(2), pagina(3)]).then(function (ps) {
-        var lista = [].concat(ps[0] || [], ps[1] || [], ps[2] || []).filter(function (p) {
+        var vivo = [].concat(ps[0] || [], ps[1] || [], ps[2] || []).filter(function (p) {
           return p && p.images && p.images.length && p.prices && +p.prices.price > 0;
         }).map(function (p) {
           var m = Math.pow(10, p.prices.currency_minor_unit || 2);
@@ -9577,8 +9581,11 @@
           return { n: div.textContent, img: p.images[0].thumbnail || p.images[0].src, url: p.permalink,
                    pr: 'R$ ' + (+p.prices.price / m).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) };
         });
-        if (lista.length < 2) return;
-        for (var i = lista.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = lista[i]; lista[i] = lista[j]; lista[j] = t; }
+        if (vivo.length < 2) return;
+        lista = sorteia(vivo); liga();
+      });
+      function liga() {
+        if (ligado) return; ligado = true;
         var cel = document.createElement('span'); cel.className = 'lp-cel'; cel.setAttribute('role', 'link'); cel.setAttribute('aria-label', 'Produtos da loja passando');
         var tela = document.createElement('span'); tela.className = 'tela'; cel.appendChild(tela);
         var slides = [0, 1].map(function () {
@@ -9602,7 +9609,7 @@
         if (window.mvoCaberMarketplace) window.mvoCaberMarketplace(); // o celular entrou: sobra menos largura
         mostra(atual);
         setInterval(function () { if (!document.hidden) mostra(++atual); }, 3000);
-      });
+      }
     })();
     // Convites de fornecedor e prestador de serviço (Franklin 26/11/2026): mesmo estilo do convite de afiliado.
     var MVO_CONVITES = {
