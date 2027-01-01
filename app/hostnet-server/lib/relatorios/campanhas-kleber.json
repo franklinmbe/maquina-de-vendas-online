@@ -1,11 +1,11 @@
 {
-  "atualizadoEm": "2026-12-31",
+  "atualizadoEm": "2027-01-01",
   "conta": "1015471806745415",
   "fonte": "Conta de anúncios do Kleber, lida pelo Claude pela API da Meta. Resultado = conversa por mensagem iniciada no WhatsApp.",
   "vendedores": [],
   "periodos": {
     "7": {
-      "rotulo": "Últimos 7 dias (24/12 a 30/12/2026)",
+      "rotulo": "Últimos 7 dias (25/12 a 31/12/2026)",
       "campanhas": [],
       "total": {
         "conversas": 0,
@@ -15,68 +15,68 @@
       "anuncios": []
     },
     "15": {
-      "rotulo": "Últimos 15 dias (16/12 a 30/12/2026)",
+      "rotulo": "Últimos 15 dias (17/12 a 31/12/2026)",
       "campanhas": [
         {
           "nome": "Vendas P.A.M.D 10-10-2025",
           "curto": "Vendas",
-          "conversas": 44,
-          "gasto": 132.22,
-          "custo": 3.01,
-          "alcance": 7405
+          "conversas": 36,
+          "gasto": 103.22,
+          "custo": 2.87,
+          "alcance": 5765
         },
         {
           "nome": "Engajamento P.A.M.D 2KM 05-02-2026",
           "curto": "Engajamento",
-          "conversas": 47,
-          "gasto": 131.33,
-          "custo": 2.79,
-          "alcance": 6109
+          "conversas": 42,
+          "gasto": 108.74,
+          "custo": 2.59,
+          "alcance": 5014
         }
       ],
       "total": {
-        "conversas": 91,
-        "gasto": 263.55,
-        "custo": 2.9
+        "conversas": 78,
+        "gasto": 211.96,
+        "custo": 2.72
       }
     },
     "30": {
-      "rotulo": "Últimos 30 dias (01/12 a 30/12/2026)",
+      "rotulo": "Últimos 30 dias (02/12 a 31/12/2026)",
       "campanhas": [
         {
           "nome": "Vendas P.A.M.D 10-10-2025",
           "curto": "Vendas",
           "conversas": 133,
-          "gasto": 398.07,
-          "custo": 2.99,
-          "alcance": 15021
+          "gasto": 395.18,
+          "custo": 2.97,
+          "alcance": 14968
         },
         {
           "nome": "Engajamento P.A.M.D 2KM 05-02-2026",
           "curto": "Engajamento",
           "conversas": 123,
-          "gasto": 399.75,
-          "custo": 3.25,
-          "alcance": 13888
+          "gasto": 395.48,
+          "custo": 3.22,
+          "alcance": 13617
         }
       ],
       "total": {
         "conversas": 256,
-        "gasto": 797.82,
-        "custo": 3.12
+        "gasto": 790.66,
+        "custo": 3.09
       }
     }
   },
   "sugestoes": [
     {
-      "quem": "Leitura de 31/12",
+      "quem": "Leitura de 01/01",
       "titulo": "Sem gasto nos últimos 7 dias",
-      "texto": "De 24/12 a 30/12 as campanhas aparecem como ativas, mas não gastaram nada e não trouxeram conversa nova. Nos últimos 30 dias foram 256 conversas a R$ 3,12 cada (R$ 797,82), então o custo por conversa não dá pra comparar com a última semana. Vale conferir forma de pagamento, limite de gasto da conta ou anúncio reprovado."
+      "texto": "De 25/12 a 31/12 as campanhas aparecem como ativas, mas não gastaram nada e não trouxeram conversa nova. Nos últimos 30 dias foram 256 conversas a R$ 3,09 cada (R$ 790,66), então não dá pra comparar com a última semana. Vale conferir forma de pagamento, limite de gasto da conta ou anúncio reprovado."
     },
     {
       "quem": "Destaques",
       "titulo": "Anúncios com conversa mais barata",
-      "texto": "Sem gasto na última semana, não dá pra apontar os anúncios com conversa mais barata. Nos últimos 15 dias, a campanha de Engajamento ficou em R$ 2,79 por conversa e a de Vendas em R$ 3,01."
+      "texto": "Sem gasto na última semana, não dá pra apontar os anúncios com conversa mais barata. Nos últimos 15 dias, o Engajamento ficou em R$ 2,59 por conversa e o de Vendas em R$ 2,87."
     },
     {
       "quem": "Agenda",
