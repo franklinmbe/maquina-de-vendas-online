@@ -1,0 +1,74 @@
+[
+  {
+    "channel": "facebook",
+    "name": "Academia VIP Saúde",
+    "file": "1000461731.mp4",
+    "status": "ok",
+    "postId": "122137059261497955"
+  },
+  {
+    "channel": "facebook-stories",
+    "name": "Academia VIP Saúde",
+    "file": "1000461731.mp4",
+    "status": "ok",
+    "postId": "1377454871109126"
+  },
+  {
+    "channel": "facebook-stories",
+    "name": "Franklin Morais",
+    "file": "1000461731.mp4",
+    "status": "ok",
+    "postId": "2184374955504353"
+  },
+  {
+    "channel": "facebook",
+    "name": "Franklin Morais",
+    "file": "1000461731.mp4",
+    "status": "ok",
+    "postId": "1865019622294720"
+  },
+  {
+    "channel": "instagram-stories",
+    "name": "academia.vip.saude",
+    "file": "1000461731.mp4",
+    "status": "ok",
+    "postId": "18120926246334887"
+  },
+  {
+    "channel": "youtube",
+    "status": "erro",
+    "error": "Google recusou: Token has been expired or revoked."
+  },
+  {
+    "channel": "telegram",
+    "file": "1000461731.mp4",
+    "status": "ok",
+    "messageId": 15
+  },
+  {
+    "channel": "instagram",
+    "name": "academia.vip.saude",
+    "file": "1000461731.mp4",
+    "status": "ok",
+    "postId": "18033391742868976"
+  },
+  {
+    "channel": "instagram-stories",
+    "name": "franklin_empreendedor_digital",
+    "file": "1000461731.mp4",
+    "status": "ok",
+    "postId": "17886226053553429"
+  },
+  {
+    "channel": "instagram",
+    "name": "franklin_empreendedor_digital",
+    "file": "1000461731.mp4",
+    "status": "ok",
+    "postId": "18187536343428377"
+  },
+  {
+    "channel": "meta-ads",
+    "name": "Meta Ads",
+    "status": "pendente"
+  }
+]
