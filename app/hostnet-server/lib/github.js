@@ -3,7 +3,7 @@
 // rule" na primeira tentativa e o pedido saía só com a foto, sem o vídeo.
 function isTransientGithubError(status, body) {
   if (status >= 500 || status === 409 || status === 429) return true;
-  return status === 403 && /timed out|secondary rate|abuse/i.test(body || '');
+  return status === 403 && /timed out|timeout|secondary rate|abuse/i.test(body || '');
 }
 
 const PUT_RETRY_DELAYS_MS = [3000, 8000, 15000];
