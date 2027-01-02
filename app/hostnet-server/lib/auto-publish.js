@@ -786,6 +786,11 @@ async function preparePedidoBundle({ client, pasta, rootEntries, revisaoEntries 
     try {
       const raw = (await fetchText(instructionEntry.download_url)).replace(/^Enviado por:.*\n+/, '').trim();
       caption = extractCleanCaption(raw);
+      // Ordem do pedido pronto não é legenda: sem IA (créditos do Gemini) ela saiu
+      // publicada como descrição (02/01/2027). Melhor sair sem texto.
+      if (/só publique minhas fotos\/vídeos do jeito que estão/i.test(caption)) {
+        caption = caption.replace(/só publique minhas fotos\/vídeos do jeito que estão[\s\S]*?com hashtags\.?/i, '').trim();
+      }
     } catch {
       // Sem legenda não impede a publicação — só sai sem texto.
     }
