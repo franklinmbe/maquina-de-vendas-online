@@ -22,14 +22,14 @@ const RECORRENTES_MENSAIS = [
     id: 'hostinger-vps',
     nome: 'Hostinger VPS (KVM 2)',
     categoria: 'Infraestrutura',
-    nota: 'servidor do app (app.maquinadevendasonline.com.br), da loja maquinadevendasonline.com.br e da academia. Atualizado de KVM 1 para KVM 2 em 21/10/2026, no mesmo servidor (2 vCPU, 8 GB, 100 GB): pago R$ 78,00 (R$ 89,99 do mês − R$ 11,99 de saldo Hostinger), cartão Visa •••• 0307, plano mensal. Renovação automática DESLIGADA. No anual sairia R$ 69,49/mês (R$ 833,88 de uma vez).',
+    nota: 'servidor do app (app.maquinadevendasonline.com.br), da loja maquinadevendasonline.com.br e da academia. Atualizado de KVM 1 para KVM 2 em 21/10/2026, no mesmo servidor (2 vCPU, 8 GB, 100 GB): pago R$ 78,00 (R$ 89,99 do mês − R$ 11,99 de saldo Hostinger), cartão Visa •••• 0307, plano mensal. Renovação automática LIGADA: R$ 108,99 cobrados no cartão em 21/12/2026. No anual sairia R$ 69,49/mês (R$ 833,88 de uma vez).',
     oQueE: 'O "computador na internet" onde o seu aplicativo e a loja rodam. Se vencer sem pagar, tudo sai do ar, com todos os clientes.',
-    valor: 89.99,
+    valor: 108.99,
     moeda: 'BRL',
     diaVencimento: 21,
-    autoRenovacao: false,
+    autoRenovacao: true,
     critico: true, // se vencer sem renovar, o app inteiro sai do ar
-    ultimoPagamento: { referencia: '2026-10', informadoEm: '2026-10-21' },
+    ultimoPagamento: { referencia: '2026-12', informadoEm: '2026-12-21' },
   },
   {
     id: 'claude',
@@ -41,18 +41,6 @@ const RECORRENTES_MENSAIS = [
     moeda: 'BRL',
     diaVencimento: 16,
     autoRenovacao: true,
-    ultimoPagamento: { referencia: '2026-09', informadoEm: '2026-09-20' },
-  },
-  {
-    id: 'hostnet',
-    nome: 'Hostnet',
-    categoria: 'Infraestrutura',
-    nota: 'hospedagem tradicional (franklinmorais.com) + DNS do domínio · Boleto/Pix · MANTIDA (decisão de 20/10: "é baratinha"): vira o site pessoal do Franklin e a loja com AliExpress',
-    oQueE: 'A hospedagem do seu site pessoal e da loja franklinmorais.com (ligada ao AliExpress). Paga por boleto ou Pix, não é automática.',
-    valor: 47.32,
-    moeda: 'BRL',
-    diaVencimento: 20,
-    autoRenovacao: false,
     ultimoPagamento: { referencia: '2026-09', informadoEm: '2026-09-20' },
   },
   {
@@ -93,6 +81,7 @@ const RECORRENTES_MENSAIS = [
     moeda: 'BRL',
     diaVencimento: 23,
     autoRenovacao: null,
+    ultimoPagamento: { referencia: '2026-12', informadoEm: '2027-01-02' },
   },
   // `parcelas`: conta com fim. Some da lista depois da última parcela.
   {
@@ -106,6 +95,7 @@ const RECORRENTES_MENSAIS = [
     diaVencimento: 21,
     parcelas: { total: 12, primeira: '2026-12-21' },
     autoRenovacao: null,
+    ultimoPagamento: { referencia: '2026-12', informadoEm: '2027-01-02' },
   },
 ];
 
@@ -178,6 +168,12 @@ const DATAS_FIXAS = [
 // Pontuais, pendentes ou fora de uso — sem data de vencimento recorrente
 // pra calcular contagem regressiva, só status.
 const PONTUAIS = [
+  {
+    nome: 'Hostnet — CANCELADA (cobrança de R$ 97,28 a conferir)',
+    nota: 'Franklin pagou R$ 46,64 e pediu o cancelamento em 18/12/2026 (chamado #2389966). Mesmo assim a Hostnet cobrou R$ 97,28 (venceu 20/12) e avisou de novo em 29/12 (chamado #2392973). Ler a resposta no painel da Hostnet antes de pagar.',
+    oQueE: 'A hospedagem antiga do site franklinmorais.com, que você cancelou. Falta confirmar com eles que essa última cobrança não vale.',
+    status: 'cancelada em 18/12/2026, cobrança a conferir',
+  },
   {
     nome: 'WeDrop Start - Shopee (Hubla)',
     nota: 'comprado em 26/09/2026 pela Hubla (vendedor Marcelo Menezes): produto R$ 297,00, total cobrado R$ 368,64 (diferença provavelmente é juros de parcelamento, não conferido). Inclui o MarketPro (20 créditos). Ver Trilha WeDrop.',
